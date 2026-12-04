@@ -89,7 +89,26 @@ test('replay restarts a focused preview at its nested route: fresh CSS, script a
   assert.equal(new URL(p.url()).searchParams.get('lr'), 'r1');
   await p.locator('.heading-label p', { hasText: 'Locked to r1' }).waitFor();
 
-  // Rapid replays leave exactly one fresh preview at the same route.
+  // Two replays in one browser turn: the second runs before the first fresh preview has reported
+  // its location, and must still keep the nested route, query and hash.
+  await p.waitForFunction(() => /detail\.html/.test(document.querySelector('.viewport iframe').dataset.location || ''));
+  await p.evaluate(() => {
+    const button = document.querySelector('button[data-action="replay"][data-side="single"]');
+    button.click();
+    button.click();
+  });
+  assert.equal(await p.locator('.viewport iframe').count(), 1);
+  assert.equal(await viewportFrame(p).getAttribute('src'), '/preview/loader/r1/screens/detail.html?step=2#panel');
+  frame = await frameOf(viewportFrame(p));
+  await frame.locator('#status').waitFor();
+  assert.equal((await runtime(frame)).route, '/preview/loader/r1/screens/detail.html?step=2#panel');
+  // Once that preview reports, the pending route is gone; only measured locations remain.
+  await p.waitForFunction(() => {
+    const el = document.querySelector('.viewport iframe');
+    return !el.dataset.pendingRoute && /detail\.html/.test(el.dataset.location || '');
+  });
+
+  // Rapid replays across turns also leave exactly one fresh preview at the same route.
   for (let i = 0; i < 4; i++) await replay.click();
   assert.equal(await p.locator('.viewport iframe').count(), 1);
   frame = await frameOf(viewportFrame(p));
@@ -137,6 +156,14 @@ test('replay rejects reports outside the locked bundle and falls back to the can
   // The real bridge then reports the genuine in-bundle route again, which replay may use.
   await frame.evaluate(() => scrollTo(0, 40));
   await p.waitForFunction(() => /detail\.html/.test(document.querySelector('.viewport iframe').dataset.location || ''));
+  // Replay once, so the fresh preview starts with a pending route, and let its bridge report.
+  await p.getByRole('button', { name: 'Replay motion', exact: true }).click();
+  frame = await frameOf(viewportFrame(p));
+  await frame.locator('#escape').waitFor();
+  await p.waitForFunction(() => {
+    const el = document.querySelector('.viewport iframe');
+    return !el.dataset.pendingRoute && /detail\.html/.test(el.dataset.location || '');
+  });
   // Leaving the locked revision for real clears the route; replay falls back to the locked entry page.
   await frame.locator('#escape').click();
   await frame.waitForURL(/\/preview\/loader\/r2\/index\.html$/);

@@ -135,9 +135,14 @@ function routeInBundle(path, prefix) {
 function replayFrame(old) {
   if (!old?.isConnected || state.marking || state.draft || dialog.open) return null;
   const location = annotationLocation({state: old.dataset.location});
-  const route = routeInBundle(location?.path, old.dataset.bundle) || old.dataset.preview || old.getAttribute('src');
+  // Until a fresh replay's bridge reports, the route it was asked to open is still the intended one,
+  // so a second replay in quick succession keeps it. Any report from that iframe clears this.
+  const measured = routeInBundle(location?.path, old.dataset.bundle) || routeInBundle(old.dataset.pendingRoute, old.dataset.bundle);
+  const route = measured || old.dataset.preview || old.getAttribute('src');
   const fresh = old.cloneNode(false);
   delete fresh.dataset.location;
+  if (measured) fresh.dataset.pendingRoute = measured;
+  else delete fresh.dataset.pendingRoute;
   fresh.setAttribute('src', route);
   old.replaceWith(fresh);
   componentTarget?.focused.add(fresh); // A replay starts at the top; it does not re-scroll to a linked component.
@@ -1359,6 +1364,7 @@ window.addEventListener('message', (event) => {
   for (const iframe of main.querySelectorAll('.viewport iframe')) {
     if (iframe.contentWindow !== event.source) continue;
     // A preview that leaves its saved revision no longer has a trustworthy location.
+    delete iframe.dataset.pendingRoute; // The bridge has spoken; only measured routes count from here.
     const route = routeInBundle(path, iframe.dataset.bundle);
     if (route) iframe.dataset.location = JSON.stringify({path: route, scrollX, scrollY});
     else delete iframe.dataset.location;
