@@ -33,21 +33,65 @@ const json = (res, status, body) => {
 };
 
 // Sandboxed frames have an opaque origin. The viewer matches messages by iframe window.
-const locationBridge = `<script>(() => {
+function previewBridge() {
   if (parent === window) return;
   let scheduled = false;
   const report = () => {
     scheduled = false;
     parent.postMessage({type: 'workbench-location', path: location.pathname + location.search + location.hash, scrollX, scrollY}, '*');
   };
+  function componentAt(element) {
+    const explicit = element.closest('[data-wb-id]');
+    const id = explicit?.getAttribute('data-wb-id');
+    if (id) return {id, element: explicit};
+
+    const walker = document.createTreeWalker(document, NodeFilter.SHOW_COMMENT);
+    let marker = null;
+    let componentId = null;
+    for (let comment = walker.nextNode(); comment; comment = walker.nextNode()) {
+      if (!(comment.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING)) {
+        if (!marker) break;
+        if (comment.nodeValue.trim() === '/wb:component') return {id: componentId, start: marker, end: comment};
+        continue;
+      }
+      const value = comment.nodeValue.trim();
+      const opening = /^wb:component +([A-Za-z0-9][A-Za-z0-9_-]{0,79})$/.exec(value);
+      if (opening) {
+        marker = comment;
+        componentId = opening[1];
+      } else if (value === '/wb:component') {
+        marker = null;
+        componentId = null;
+      }
+    }
+    return marker ? {id: componentId} : null;
+  }
+  function componentBounds(component) {
+    let rect = component?.element?.getBoundingClientRect();
+    if (!rect && component?.start && component?.end) {
+      const range = document.createRange();
+      range.setStartAfter(component.start);
+      range.setEndBefore(component.end);
+      rect = range.getBoundingClientRect();
+    }
+    if (!rect) return null;
+    const left = Math.max(0, rect.left);
+    const top = Math.max(0, rect.top);
+    const right = Math.min(innerWidth, rect.right);
+    const bottom = Math.min(innerHeight, rect.bottom);
+    if (right <= left || bottom <= top) return null;
+    return [left / innerWidth, top / innerHeight, (right - left) / innerWidth, (bottom - top) / innerHeight];
+  }
+
   addEventListener('message', event => {
+    if (event.source !== parent) return;
     const m = event.data;
-    if (event.source === parent && m?.type === 'workbench-focus-component' && typeof m.id === 'string' && m.id.length <= 300) {
+    if (m?.type === 'workbench-focus-component' && typeof m.id === 'string' && m.id.length <= 300) {
       let target=Array.from(document.querySelectorAll('[data-wb-id]')).find(el=>el.getAttribute('data-wb-id')===m.id);
       if(!target){
         const it=document.createTreeWalker(document,NodeFilter.SHOW_COMMENT);
         for(let c=it.nextNode();c;c=it.nextNode()){
-          if(c.nodeValue.trim().split(/\\s+/).join(' ') !== 'wb:component '+m.id)continue;
+          if(c.nodeValue.trim().split(/\s+/).join(' ') !== 'wb:component '+m.id)continue;
           for(let next=c.nextSibling;next;next=next.nextSibling){
             if(next.nodeType===8 && next.nodeValue.trim()==='/wb:component')break;
             if(next.nodeType===1){target=next;break;}
@@ -63,24 +107,18 @@ const locationBridge = `<script>(() => {
       }
       return;
     }
-    if (event.source !== parent || m?.type !== 'workbench-hit' ||
-        typeof m.requestId !== 'string' || !Number.isFinite(m.x) || !Number.isFinite(m.y)) return;
-    const el = document.elementFromPoint(m.x * innerWidth, m.y * innerHeight);
-    if (!el || !el.parentElement) return;
-    const explicit = el.closest('[data-wb-id]');
-    let componentId = explicit?.getAttribute('data-wb-id') || null;
-    if (!componentId) {
-      const walker = document.createTreeWalker(document, NodeFilter.SHOW_COMMENT);
-      let marker = null;
-      for (let c = walker.nextNode(); c; c = walker.nextNode()) {
-        if (!(c.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING)) continue;
-        const text = c.nodeValue.trim();
-        const opening = /^wb:component +([A-Za-z0-9][A-Za-z0-9_-]{0,79})$/.exec(text);
-        if (opening) marker = opening[1];
-        else if (text === '/wb:component') marker = null;
-      }
-      componentId = marker;
+    const hover = m?.type === 'workbench-hover';
+    if ((!hover && m?.type !== 'workbench-hit') || typeof m.requestId !== 'string' ||
+      !Number.isFinite(m.x) || !Number.isFinite(m.y) || m.x < 0 || m.x > 1 || m.y < 0 || m.y > 1) return;
+    const el = document.elementFromPoint(Math.min(innerWidth - .5, m.x * innerWidth), Math.min(innerHeight - .5, m.y * innerHeight));
+    const component = el && componentAt(el);
+    if (hover) {
+      parent.postMessage({type: 'workbench-hover-result', requestId: m.requestId,
+        componentId: component?.id || null, bounds: componentBounds(component)}, '*');
+      return;
     }
+    if (!el || !el.parentElement) return;
+    const componentId = component?.id || null;
     const target = el.closest('[data-testid],[id],button,a,input,select,textarea,label') || el;
     let selector;
     if (target.id) selector = '#' + CSS.escape(target.id);
@@ -97,12 +135,25 @@ const locationBridge = `<script>(() => {
     parent.postMessage({type:'workbench-hit-result', requestId:m.requestId,
       componentId, selector:selector.slice(0,400), label:label.trim().slice(0,100)}, '*');
   });
+  const signalInteraction = (event) => {
+    if (event.isTrusted) parent.postMessage({type: 'workbench-preview-interaction'}, '*');
+  };
+  addEventListener('pointerdown', signalInteraction, {capture: true});
+  addEventListener('keydown', signalInteraction, {capture: true});
+  let lastWheel = -Infinity;
+  addEventListener('wheel', (event) => {
+    const now = performance.now();
+    if (now - lastWheel < 150) return;
+    lastWheel = now;
+    signalInteraction(event);
+  }, {capture: true, passive: true});
   addEventListener('pageshow', report);
   addEventListener('hashchange', report);
   addEventListener('scroll', () => {
     if (!scheduled) { scheduled = true; requestAnimationFrame(report); }
   }, {passive: true});
-})();</script>`;
+}
+const locationBridge = '<script>(' + previewBridge.toString() + ')();</script>';
 
 async function body(req) {
   let size = 0;

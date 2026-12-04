@@ -21,6 +21,8 @@ const icons = {
   component: '<path d="m12 3 3 3-3 3-3-3zM12 15l3 3-3 3-3-3zM6 9l3 3-3 3-3-3zM18 9l3 3-3 3-3-3z"/>',
   lock: '<rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
   live: '<circle cx="12" cy="12" r="3"/><path d="M6.3 17.7a8 8 0 0 1 0-11.4M17.7 6.3a8 8 0 0 1 0 11.4"/>',
+  loop: '<path d="m17 2 4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4m14-1v2a3 3 0 0 1-3 3H3"/>',
+  settings: '<rect x="3.5" y="5" width="17" height="12" rx="1.5"/><path d="M8 21h8m-4-4v4"/>',
   play: '<path d="M8.5 6.2v11.6a.6.6 0 0 0 .9.5l9.3-5.8a.6.6 0 0 0 0-1L9.4 5.7a.6.6 0 0 0-.9.5z"/>',
   edit: '<path d="M14.5 5.5l4 4L9 19H5v-4z"/><path d="M12.5 7.5l4 4"/>',
 };
@@ -37,6 +39,7 @@ const presets = [
   {name: 'Tablet', width: 768, height: 1024},
   {name: 'Phone', width: 375, height: 812},
 ];
+const loopPeriods = [2, 3, 5, 8, 12, 20, 30];
 const state = {
   doc: null, pins: [], pinsError: '', view: 'overview', scope: 'all', page: null,
   single: null, pair: null, pinId: null, width: presets[0].width, height: presets[0].height,
@@ -46,6 +49,9 @@ const state = {
 const ui = {expanded: new Set(), sheetFull: false, flip: 'right', previewOptions: false};
 let hitRequest = null;
 let preferredViewport = null;
+let loopPeriod = 5;
+let motionLoop = false;
+let motionTimer;
 const phone = () => matchMedia('(max-width: 760px)').matches;
 const overlayNav = () => matchMedia('(max-width: 1100px)').matches;
 function applySingleViewport(width, height) {
@@ -54,6 +60,9 @@ function applySingleViewport(width, height) {
   state.height = height || fallback.height;
 }
 let pickRequest = null;
+let pickerHover = null;
+let pickerFrame = 0;
+let pickerSequence = 0;
 let componentTarget = null;
 let pickMode = false;
 let refreshQueued = false;
@@ -149,14 +158,49 @@ function replayFrame(old) {
   if (fresh.closest('.viewport')) updateMarkerVisibility(fresh);
   return fresh;
 }
-function replayPreview(side) {
+function replayPreview(side, silent = false) {
   const sides = side === 'both' ? ['left', 'right'] : [side === 'visible' ? ui.flip : side];
   const frames = state.view === 'compare'
     ? sides.map((s) => main.querySelector(`.viewport[data-side="${s}"] iframe`))
     : [main.querySelector('.viewport iframe')];
   const replayed = frames.filter(Boolean).map(replayFrame).filter(Boolean);
-  if (replayed.length) announce(replayed.length > 1 ? 'Replaying motion in both previews.' : 'Replaying motion from the start.');
+  if (!silent && replayed.length) announce(replayed.length > 1 ? 'Replaying motion in both previews.' : 'Replaying motion from the start.');
+  return replayed.length > 0;
 }
+function loopSide() {
+  return state.view === 'compare' ? (phone() ? 'visible' : 'both') : 'single';
+}
+function syncLoopControl() {
+  const button = main.querySelector('[data-action="loop-motion"]');
+  if (!button) return;
+  button.setAttribute('aria-pressed', motionLoop);
+  button.title = motionLoop ? `Stop looping (every ${loopPeriod} s)` : `Loop motion every ${loopPeriod} s`;
+}
+function stopMotionLoop(message) {
+  if (!motionLoop) return;
+  motionLoop = false;
+  clearTimeout(motionTimer);
+  syncLoopControl();
+  if (message) announce(message);
+}
+function scheduleMotionLoop() {
+  clearTimeout(motionTimer);
+  if (!motionLoop || document.hidden) return;
+  motionTimer = setTimeout(() => {
+    if (document.hidden) return;
+    if (!replayPreview(loopSide(), true)) { stopMotionLoop(); return; }
+    scheduleMotionLoop();
+  }, loopPeriod * 1000);
+}
+function toggleMotionLoop() {
+  if (motionLoop) { stopMotionLoop('Loop stopped.'); return; }
+  if (!replayPreview(loopSide(), true)) return;
+  motionLoop = true;
+  syncLoopControl();
+  scheduleMotionLoop();
+  announce(`Looping motion every ${loopPeriod} seconds.`);
+}
+document.addEventListener('visibilitychange', scheduleMotionLoop);
 function readPins(result) { return Array.isArray(result) ? result : result?.pins || []; }
 function selection(condition) { return condition ? ' selected' : ''; }
 function commentsFor(frameId) { return state.doc.comments.filter((comment) => comment.frame === frameId); }
@@ -371,53 +415,93 @@ function renderOverview() {
 function isBeforeAfter() {
   return state.view === 'compare' && state.pair.left.frame === state.pair.right.frame && revisionIndex(state.pair.left) < revisionIndex(state.pair.right);
 }
-function replayButton(side, label, text = '') {
+function replayButton(side, label) {
   const blocked = state.marking || state.draft;
-  return `<button class="replay${text ? ' with-text' : ''}" data-action="replay" data-side="${side}" aria-label="${escapeHtml(label)}" title="${text ? escapeHtml(text) : 'Replay motion'}"${blocked ? ' disabled' : ''}>${icon('play')}${text ? `<span>${escapeHtml(text)}</span>` : ''}</button>`;
+  return `<button class="replay" data-action="replay" data-side="${side}" aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}"${blocked ? ' disabled' : ''}>${icon('play')}</button>`;
+}
+function viewportSummary() {
+  const preset = presets.find(item => item.width === state.width && item.height === state.height);
+  const zoom = state.zoom === 'fit' ? 'Fit' : Number(state.zoom) * 100 + '%';
+  return `${preset?.name || 'Custom'} · ${zoom}`;
+}
+function showPreviewSettings(open) {
+  ui.previewOptions = open;
+  const button = main.querySelector('[data-action="preview-options"]');
+  const settings = main.querySelector('#preview-dimensions');
+  if (!button || !settings) return;
+  button.setAttribute('aria-expanded', open);
+  settings.hidden = !open;
+}
+function updateViewportSummary() {
+  const button = main.querySelector('[data-action="preview-options"]');
+  if (button) button.querySelector('.viewport-summary').textContent = viewportSummary();
 }
 function toolbar() {
   const presetOptions = presets.map((preset) => `<option value="${preset.width}x${preset.height}"${selection(
-    state.width === preset.width && state.height === preset.height)}>${preset.name} · ${preset.width}</option>`).join('');
+    state.width === preset.width && state.height === preset.height)}>${preset.name} · ${preset.width} × ${preset.height}</option>`).join('');
   const isCustom = !presets.some((preset) => preset.width === state.width && preset.height === state.height);
   const zooms = [['fit', 'Fit'], ['1', '100%'], ['0.75', '75%'], ['0.5', '50%'], ['0.25', '25%']];
   const zoomOptions = zooms.map(([value, label]) => `<option value="${value}"${selection(state.zoom === value)}>${label}</option>`).join('');
-  let revisionControl = '';
-  let compareControl = '';
+  const loopOptions = loopPeriods.map(seconds => `<option value="${seconds}"${selection(loopPeriod === seconds)}>${seconds} seconds</option>`).join('');
+  const comparing = state.view === 'compare';
+  const hasPreview = comparing || state.single.revision;
+  const blocked = state.marking || state.draft;
+  let versionControls = '';
   let replayControl = '';
-  if (state.view === 'frame' && state.single.revision) replayControl = replayButton('single', 'Replay motion');
-  if (state.view === 'compare') {
-    const visible = ui.flip === 'left' ? state.pair.left.revision : state.pair.right.revision;
-    // Wide layouts show both previews (each heading has its own replay); phones show one side.
-    replayControl = `<span class="replay-wide">${replayButton('both', 'Replay both', 'Replay both')}</span>` +
-      `<span class="replay-narrow">${replayButton('visible', `Replay motion: ${isBeforeAfter() ? (ui.flip === 'left' ? 'Before' : 'After') : (ui.flip === 'left' ? 'Left' : 'Right')} ${visible}`)}</span>`;
-  }
-  if (state.view === 'frame') {
+  if (comparing) {
+    const names = isBeforeAfter() ? ['Before', 'After'] : ['Left', 'Right'];
+    const visible = state.pair[ui.flip].revision;
+    replayControl = `<span class="replay-wide">${replayButton('both', 'Replay both')}</span>` +
+      `<span class="replay-narrow">${replayButton('visible', `Replay motion: ${names[ui.flip === 'left' ? 0 : 1]} ${visible}`)}</span>`;
+    versionControls = `<div class="seg flip-seg" role="group" aria-label="Which side to show">
+      <button data-action="flip" data-id="left" aria-pressed="${ui.flip === 'left'}">${escapeHtml(state.pair.left.revision)} ${names[0]}</button>
+      <button data-action="flip" data-id="right" aria-pressed="${ui.flip === 'right'}">${escapeHtml(state.pair.right.revision)} ${names[1]}</button></div>`;
+  } else if (hasPreview) {
     const frame = frameById(state.single.frame);
-    if (frame.revisions.length) revisionControl = `<label><span class="sr-only">Revision</span><select data-change="revision" aria-label="Revision"><option value="live"${selection(followLatest)}>Live · ${escapeHtml(frame.latest)}</option>${frame.revisions.map((revision) =>
-      `<option value="${escapeHtml(revision.id)}"${selection(!followLatest && state.single.revision === revision.id)}>${escapeHtml(describeRevision(revision))}</option>`).join('')}</select></label>`;
-    const prior = state.single.revision && previousRevision(frame, state.single.revision);
-    if (prior) compareControl = `<button data-action="compare-previous" aria-label="Compare with ${escapeHtml(prior.id)}" title="Show ${escapeHtml(prior.id)} and ${escapeHtml(state.single.revision)} side by side">${icon('compare')}<span class="long">Compare with ${escapeHtml(prior.id)}</span><span class="short">Compare</span></button>`;
-    else if (state.doc.frames.some((f) => f.revisions.length) && state.single.revision) compareControl = `<button data-action="compare">${icon('compare')}Compare…</button>`;
+    const current = followLatest ? 'Live ' + frame.latest : state.single.revision;
+    const prior = previousRevision(frame, state.single.revision);
+    replayControl = replayButton('single', 'Replay motion');
+    versionControls = `<label class="revision-select">
+      <span aria-hidden="true">${escapeHtml(current)}${icon('chev')}</span>
+      <select data-change="revision" aria-label="Revision">
+        <option value="live"${selection(followLatest)}>Live · ${escapeHtml(frame.latest)}</option>
+        ${frame.revisions.map(revision => `<option value="${escapeHtml(revision.id)}"${selection(!followLatest && state.single.revision === revision.id)}>${escapeHtml(describeRevision(revision))}</option>`).join('')}
+      </select></label>`;
+    if (prior) {
+      const label = `Compare with ${prior.id}`;
+      versionControls += `<button class="tool-quiet" data-action="compare-previous" aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}">${icon('compare')}Compare</button>`;
+    } else if (state.doc.frames.some(frame => frame.revisions.length)) {
+      versionControls += `<button class="tool-quiet" data-action="compare">${icon('compare')}Compare</button>`;
+    }
   }
   const comments = activeComments().length;
-  if (state.view === 'compare') {
-    const named = isBeforeAfter() ? ['Before', 'After'] : ['Left', 'Right'];
-    compareControl = `<div class="seg flip-seg" role="group" aria-label="Which side to show">
-      <button data-action="flip" data-id="left" aria-pressed="${ui.flip === 'left'}">${escapeHtml(state.pair.left.revision)} ${named[0]}</button>
-      <button data-action="flip" data-id="right" aria-pressed="${ui.flip === 'right'}">${escapeHtml(state.pair.right.revision)} ${named[1]}</button></div>`;
-  }
-  return `<div class="toolbar${ui.previewOptions ? ' show-preview-options' : ''}"><div class="control-group">${replayControl}${revisionControl}${compareControl}</div>
-    <div class="control-group grow"><label><span class="sr-only">Viewport</span><select data-change="preset" aria-label="Viewport preset">
-    ${presetOptions}<option value="custom"${selection(isCustom)}>Custom</option></select></label>
-    <button class="preview-options-toggle" data-action="preview-options" aria-controls="preview-dimensions" aria-expanded="${ui.previewOptions}">Size &amp; zoom</button>
-    <div class="preview-dimensions" id="preview-dimensions">
-    <input data-change="size" name="width" type="number" min="1" max="4096" value="${state.width}" aria-label="Viewport width in pixels">
-    <span class="multiply" aria-hidden="true">×</span>
-    <input data-change="size" name="height" type="number" min="1" max="4096" value="${state.height}" aria-label="Viewport height in pixels">
-    <label><span class="sr-only">Zoom</span><select data-change="zoom" aria-label="Zoom">${zoomOptions}</select></label></div></div>
-    <div class="control-group">${state.view === 'frame' && !state.single.revision ? '' : `<button data-action="mark" class="${state.marking && !pickMode ? '' : 'primary'}" aria-pressed="${state.marking&&!pickMode}">${icon('point')}${state.marking&&!pickMode ? 'Cancel placement' : 'Add comment'}</button>`}
-    <button data-action="pick-component" title="Find and copy a stable component ID" aria-label="Pick component" aria-pressed="${pickMode}" ${state.view==='frame'&&!state.single.revision?'disabled':''}>${icon('component')}<span class="long">Pick component</span><span class="short">Pick</span></button>
-    <button data-action="comments" aria-controls="comments" aria-label="Comments${comments ? ` (${comments})` : ''}">${icon('comment')}<span class="long">Comments${comments ? ` (${comments})` : ''}</span><span class="short">${comments ? comments : 'Comments'}</span></button></div></div>`;
+  const commentLabel = comments ? `Comments (${comments})` : 'Comments';
+  return `<div class="toolbar">
+    ${versionControls ? `<div class="control-group revision-tools">${versionControls}</div>` : ''}
+    <div class="control-group preview-tools">
+      ${hasPreview ? `<div class="motion-tools" role="group" aria-label="Motion playback">${replayControl}
+        <button class="tool-quiet" data-action="loop-motion" aria-label="Loop motion" aria-pressed="${motionLoop}" title="${motionLoop ? `Stop looping (every ${loopPeriod} s)` : `Loop motion every ${loopPeriod} s`}"${blocked ? ' disabled' : ''}>${icon('loop')}</button></div>` : ''}
+      <div class="viewport-control">
+        <button class="tool-quiet preview-options-toggle" data-action="preview-options" aria-label="Size &amp; zoom" aria-controls="preview-dimensions" aria-expanded="${ui.previewOptions}" title="Size &amp; zoom">${icon('settings')}<span class="viewport-summary">${viewportSummary()}</span>${icon('chev')}</button>
+        <div class="preview-dimensions" id="preview-dimensions"${ui.previewOptions ? '' : ' hidden'}>
+          <label>Viewport <select data-change="preset" aria-label="Viewport preset">${presetOptions}<option value="custom"${selection(isCustom)}>Custom</option></select></label>
+          <div class="viewport-size">
+            <label>Width <input data-change="size" name="width" type="number" min="1" max="4096" value="${state.width}" aria-label="Viewport width in pixels"></label>
+            <label>Height <input data-change="size" name="height" type="number" min="1" max="4096" value="${state.height}" aria-label="Viewport height in pixels"></label>
+          </div>
+          <div class="viewport-size">
+            <label>Zoom <select data-change="zoom" aria-label="Zoom">${zoomOptions}</select></label>
+            ${hasPreview ? `<label>Loop interval <select data-change="loop-period" aria-label="Loop interval">${loopOptions}</select></label>` : ''}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="control-group review-tools">
+      ${hasPreview ? `<button data-action="mark" class="${state.marking && !pickMode ? '' : pickMode ? 'tool-quiet' : 'primary'}" aria-pressed="${state.marking&&!pickMode}">${icon('point')}${state.marking&&!pickMode ? 'Cancel placement' : 'Add comment'}</button>` : ''}
+      <button class="tool-quiet" data-action="pick-component" title="Find and copy a stable component ID" aria-label="Pick component" aria-pressed="${pickMode}"${hasPreview ? '' : ' disabled'}>${icon('component')}<span>${pickMode ? 'Picking' : 'Pick'}</span></button>
+      <button class="tool-quiet" data-action="comments" aria-controls="comments" aria-label="${commentLabel}" title="${commentLabel}">${icon('comment')}${comments ? `<span aria-hidden="true">${comments}</span>` : ''}</button>
+    </div>
+  </div>`;
 }
 
 function activeRefs() { return state.view === 'compare' ? [state.pair.left, state.pair.right] : [state.single]; }
@@ -456,7 +540,7 @@ function panel(ref, side) {
       ${comments.map(({comment, label}) => markerAt(comment, label, 'show')).join('')}
       ${state.draft?.side === side ? markerAt(state.draft) : ''}
       ${state.marking ? `<button class="point-layer${pickMode ? ' picking' : ''}" data-action="place-point" data-side="${side}"
-      aria-label="${pickMode ? 'Pick a component in' : 'Place comment in'} ${side ? `the ${side} preview` : 'the preview'}" aria-describedby="comment-hint"></button>` : ''}</div>` :
+      aria-label="${pickMode ? 'Pick a component in' : 'Place comment in'} ${side ? `the ${side} preview` : 'the preview'}" aria-describedby="comment-hint">${pickMode ? '<span class="pick-outline" aria-hidden="true" hidden><span></span></span>' : ''}</button>` : ''}</div>` :
       '<div class="empty"><h2>No revisions yet</h2><p>Previews appear when a revision is added to this frame.</p></div>'}
     </div></section>`;
 }
@@ -499,7 +583,7 @@ function workspaceMarkup() {
   const title = comparison ? (pin?.title || (sameFrame ? frameTitle(frameId) : `${frameTitle(state.pair.left.frame)} ↔ ${frameTitle(state.pair.right.frame)}`)) : frameTitle(frameId);
   const subtitle = comparison
     ? `${pin ? 'Pinned' : 'Temporary comparison'} · ${state.pair.left.revision} → ${state.pair.right.revision}`
-    : !state.single.revision ? 'No revisions yet' : followLatest ? `Live · follows the latest revision (${state.single.revision})` : `Locked to ${state.single.revision} · latest is ${frame.latest}`;
+    : !state.single.revision ? 'No revisions yet' : followLatest ? `Live · follows the latest revision (${state.single.revision})` : `Locked to ${state.single.revision}${state.single.revision === frame.latest ? '' : ` · latest is ${frame.latest}`}`;
   const left = comparison ? panel(state.pair.left, 'left') : panel(state.single, '');
   const right = comparison ? panel(state.pair.right, 'right') : '';
   return `<section class="workspace"><header class="workspace-header"><div class="workspace-heading">
@@ -509,7 +593,7 @@ function workspaceMarkup() {
     ${comparison ? `<button data-action="compare">Edit pair</button><button data-action="pin"${pin ? ' disabled' : ''}>${icon('pin')}${pin ? 'Pinned' : 'Pin comparison'}</button>` : ''}
     ${inspectorToggle()}
     </div>${toolbar()}</header>
-    ${state.marking ? `<p class="comment-hint" id="comment-hint" role="status">${pickMode ? 'Select a component in the preview to copy its stable ID.' : 'Select a point in the preview.'} On the keyboard, move with the arrow keys and press Enter. Press Escape to cancel.</p>` : ''}
+    ${state.marking ? `<p class="comment-hint${pickMode ? ' pick-hint' : ''}" id="comment-hint" role="status">${pickMode ? 'Choose an outlined component.' : 'Choose where to place your comment.'}<span>Arrows + Enter · Esc to cancel</span></p>` : ''}
     <div class="screen"><div class="stage${comparison ? ' compare' : ''}" data-flip="${ui.flip}">${left}${right}</div></div></section>`;
 }
 
@@ -526,8 +610,10 @@ function renderWorkspace() {
       const next = nextPanels[index].querySelector('iframe')?.dataset.preview;
       return previous === next;
     });
+  clearPickerHover();
   if (!canReuse) {
     main.replaceChildren(next);
+    stopMotionLoop();
     return;
   }
   // Background repaints (activity, pins) must not take focus away from the control in use.
@@ -748,6 +834,8 @@ function render(focusMain = false) {
 }
 
 function resetInteraction() {
+  stopMotionLoop();
+  showPreviewSettings(false);
   componentTarget=null;
   pickMode = false;pickRequest=null;
   state.marking = false;
@@ -829,6 +917,7 @@ function dialogFooter(submitLabel) {
     <button type="button" data-action="close-dialog">Cancel</button><button class="primary" type="submit">${submitLabel}</button></div>`;
 }
 function compareDialog() {
+  stopMotionLoop();
   const frames = state.doc.frames.filter((frame) => frame.revisions.length);
   if (!frames.length) return;
   dialog.classList.remove('palette');
@@ -852,6 +941,66 @@ function revisionOptions(ref) {
   return frameById(ref.frame).revisions.map((revision) =>
     `<option value="${escapeHtml(revision.id)}"${selection(ref.revision === revision.id)}>${escapeHtml(describeRevision(revision))}</option>`).join('');
 }
+function clearPickerHover() {
+  if (!pickerHover) return;
+  pickerHover.layer.querySelector('.pick-outline').hidden = true;
+  pickerHover = null;
+}
+function queuePickerHover(layer, clientX, clientY) {
+  if (!pickMode || !layer?.isConnected) return;
+  if (pickerHover?.layer !== layer) {
+    clearPickerHover();
+    pickerHover = {layer};
+  }
+  Object.assign(pickerHover, {clientX, clientY});
+  if (pickerFrame) return;
+  pickerFrame = requestAnimationFrame(() => {
+    pickerFrame = 0;
+    if (!pickMode || !pickerHover?.layer.isConnected) return;
+    const {layer, clientX, clientY} = pickerHover;
+    const rect = layer.getBoundingClientRect();
+    if (!rect.width || !rect.height) { clearPickerHover(); return; }
+    const x = clientX == null ? Number(layer.dataset.x ?? 50) / 100 : (clientX - rect.left) / rect.width;
+    const y = clientY == null ? Number(layer.dataset.y ?? 50) / 100 : (clientY - rect.top) / rect.height;
+    if (x < 0 || x > 1 || y < 0 || y > 1) { clearPickerHover(); return; }
+    const source = layer.parentElement.querySelector('iframe')?.contentWindow;
+    if (!source) return;
+    const id = String(++pickerSequence);
+    Object.assign(pickerHover, {id, source});
+    source.postMessage({type: 'workbench-hover', requestId: id, x, y}, '*');
+  });
+}
+function onPickerHover(event) {
+  const hover = pickerHover;
+  const {requestId, componentId, bounds} = event.data;
+  if (!pickMode || !hover?.layer.isConnected || hover.source !== event.source || hover.id !== requestId) return;
+  const outline = hover.layer.querySelector('.pick-outline');
+  if (typeof componentId !== 'string' || !componentId || !Array.isArray(bounds) || bounds.length !== 4 ||
+      bounds.some(value => !Number.isFinite(value) || value < 0 || value > 1)) {
+    outline.hidden = true;
+    return;
+  }
+  const [left, top, width, height] = bounds;
+  Object.assign(outline.style, {left: `${left * 100}%`, top: `${top * 100}%`,
+    width: `${Math.min(1 - left, width) * 100}%`, height: `${Math.min(1 - top, height) * 100}%`});
+  outline.dataset.labelOutside = String(top * hover.layer.clientHeight >= 18);
+  outline.firstElementChild.textContent = componentId.slice(0, 100);
+  outline.hidden = false;
+}
+main.addEventListener('pointermove', event => {
+  const layer = event.target.closest('.point-layer.picking');
+  if (!layer || event.pointerType === 'touch') return;
+  layer.removeAttribute('data-keyboard');
+  queuePickerHover(layer, event.clientX, event.clientY);
+});
+main.addEventListener('pointerout', event => {
+  const layer = event.target.closest('.point-layer.picking');
+  if (layer === pickerHover?.layer && !layer.contains(event.relatedTarget)) clearPickerHover();
+});
+main.addEventListener('scroll', () => {
+  if (pickerHover) queuePickerHover(pickerHover.layer, pickerHover.clientX, pickerHover.clientY);
+}, {capture: true, passive: true});
+
 function commentDialog(button, event) {
   const side = button.dataset.side;
   const ref = side ? state.pair[side] : state.single;
@@ -959,6 +1108,7 @@ let paletteItems = [];
 let paletteIndex = 0;
 let paletteReturn = null;
 function openPalette() {
+  stopMotionLoop();
   if (dialog.open) return;
   paletteReturn = document.activeElement;
   dialog.classList.add('palette');
@@ -1027,12 +1177,11 @@ function locateFrame(id) {
 
 /* ------------------------------------------------------------ actions */
 const actions = {
-  replay: (button) => replayPreview(button.dataset.side),
-  'preview-options': () => {
-    ui.previewOptions = !ui.previewOptions;
-    render();
-    main.querySelector('[data-action="preview-options"]')?.focus({preventScroll: true});
+  replay: (button) => {
+    if (replayPreview(button.dataset.side) && motionLoop) scheduleMotionLoop();
   },
+  'loop-motion': toggleMotionLoop,
+  'preview-options': () => showPreviewSettings(!ui.previewOptions),
   all: () => { setNav(false); openOverview('all'); },
   page: (button) => { setNav(false); openOverview('page', button.dataset.id); },
   scratch: () => { setNav(false); openOverview('scratch', null); },
@@ -1052,7 +1201,7 @@ const actions = {
   'close-nav': () => setNav(false),
   'insp-toggle': () => { app.classList.toggle('no-insp'); render(); afterLayout(); },
   sheet: () => { ui.sheetFull = !ui.sheetFull; syncShell(); },
-  flip: (button) => { ui.flip = button.dataset.id === 'left' ? 'left' : 'right'; render(); },
+  flip: (button) => { stopMotionLoop(); ui.flip = button.dataset.id === 'left' ? 'left' : 'right'; render(); },
   palette: openPalette,
   compare: compareDialog,
   'compare-latest': (button) => compareLatest(button.dataset.id),
@@ -1111,9 +1260,22 @@ const actions = {
   'open-pinned': (button) => actions['open-pin'](button),
   pin: savePin,
   'ins-pin': () => main.querySelector('[data-action="pin"]')?.click(),
-  'pick-component': () => {
-    pickMode=!pickMode;state.marking=pickMode;pickRequest=null;render();
-    main.querySelector(pickMode?'.point-layer':'[data-action="pick-component"]')?.focus();
+  'pick-component': (_, event) => {
+    pickMode = !pickMode;
+    state.marking = pickMode;
+    pickRequest = null;
+    if (pickMode) {
+      stopMotionLoop();
+      ui.sheetFull = false;
+    }
+    render();
+    const target = [...main.querySelectorAll(pickMode ? '.point-layer' : '[data-action="pick-component"]')]
+      .find(element => element.getClientRects().length);
+    target?.focus({preventScroll: true});
+    if (pickMode && !event.detail && target) {
+      target.dataset.keyboard = 'true';
+      queuePickerHover(target);
+    }
   },
   'copy-component': async () => {
     const field=dialog.querySelector('input[readonly]');
@@ -1125,7 +1287,10 @@ const actions = {
   },
   mark: () => {
     state.marking = pickMode || !state.marking;pickMode=false;pickRequest=null;
-    if (state.marking) ui.sheetFull = false;
+    if (state.marking) {
+      stopMotionLoop();
+      ui.sheetFull = false;
+    }
     render();
     main.querySelector(state.marking ? '.point-layer' : '[data-action="mark"]')?.focus();
     if (!state.marking && refreshQueued) refreshDocument();
@@ -1143,6 +1308,7 @@ const actions = {
 };
 
 document.addEventListener('click', (event) => {
+  if (ui.previewOptions && !event.target.closest('.viewport-control')) showPreviewSettings(false);
   const target = event.target.closest('[data-action]');
   if (target?.classList.contains('pal-item') || event.target.closest('.pal-item')) return;
   if (!target || !Object.hasOwn(actions, target.dataset.action)) return;
@@ -1160,15 +1326,19 @@ document.addEventListener('change', (event) => {
     case 'zoom':
       state.zoom = control.value;
       scalePreviews();
+      updateViewportSummary();
       return;
+    case 'loop-period': {
+      const seconds = Number(control.value);
+      if (!loopPeriods.includes(seconds)) return;
+      loopPeriod = seconds;
+      syncLoopControl();
+      scheduleMotionLoop();
+      return;
+    }
     case 'preset': {
       if (control.value === 'custom') {
-        if (phone() && !ui.previewOptions) {
-          ui.previewOptions = true;
-          const toolbar = control.closest('.toolbar');
-          toolbar.classList.add('show-preview-options');
-          toolbar.querySelector('[data-action="preview-options"]').setAttribute('aria-expanded', 'true');
-        }
+        showPreviewSettings(true);
         main.querySelector('[name="width"]').focus();
         return;
       }
@@ -1229,6 +1399,7 @@ function setViewport(width, height) {
     renderInspector();
   }
   scalePreviews();
+  updateViewportSummary();
   main.querySelectorAll('.viewport iframe').forEach(updateMarkerVisibility);
   recordRoute(true);
 }
@@ -1298,6 +1469,10 @@ dialog.addEventListener('close', () => {
   if (dialog.classList.contains('palette') && paletteReturn?.isConnected) paletteReturn.focus({preventScroll: true});
   paletteReturn = null;
   dialog.classList.remove('palette');
+  if (dialog.dataset.returnAction === 'pick-component') {
+    delete dialog.dataset.returnAction;
+    main.querySelector('[data-action="pick-component"]')?.focus({preventScroll: true});
+  }
   if (state.draft) {
     state.draft = null;
     hitRequest = null;
@@ -1308,15 +1483,28 @@ dialog.addEventListener('close', () => {
 document.addEventListener('keydown', (event) => {
   const mod = event.metaKey || event.ctrlKey;
   if (mod && event.key.toLowerCase() === 'k' && state.doc && !dialog.open) { event.preventDefault(); openPalette(); return; }
+  if (event.key === 'Escape' && ui.previewOptions && !dialog.open) {
+    showPreviewSettings(false);
+    main.querySelector('[data-action="preview-options"]')?.focus({preventScroll: true});
+    return;
+  }
   if (event.key === 'Escape' && app.classList.contains('nav-open') && !dialog.open) { setNav(false); return; }
+  if (event.key === 'Escape' && motionLoop && !dialog.open) {
+    event.preventDefault();
+    stopMotionLoop('Loop stopped.');
+    return;
+  }
   if (!dialog.open && !state.marking && !event.defaultPrevented && event.key === 'Escape' && state.view !== 'overview' &&
     !event.target.matches?.('input,textarea,select')) { backToCanvas(); return; }
   if (dialog.open || !state.marking || event.defaultPrevented) return;
   if (event.key === 'Escape') {
-    pickMode=false;pickRequest=null;
+    const action = pickMode ? 'pick-component' : phone() ? 'ins-mark' : 'mark';
+    pickMode = false;
+    pickRequest = null;
     state.marking = false;
     render();
-    main.querySelector('[data-action="mark"]')?.focus();
+    app.querySelector(`[data-action="${action}"]`)?.focus({preventScroll: true});
+    if (refreshQueued) refreshDocument();
     return;
   }
   if (event.target.dataset.action !== 'place-point') return;
@@ -1333,16 +1521,30 @@ document.addEventListener('keydown', (event) => {
   point.dataset.y = y;
   point.style.setProperty('--point-x', `${x}%`);
   point.style.setProperty('--point-y', `${y}%`);
+  if (pickMode) {
+    point.dataset.keyboard = 'true';
+    queuePickerHover(point);
+  }
 });
 
 window.addEventListener('message', (event) => {
   if (event.origin !== 'null') return;
+  if (event.data?.type === 'workbench-hover-result') { onPickerHover(event); return; }
+  if (event.data?.type === 'workbench-preview-interaction') {
+    if ((motionLoop || ui.previewOptions) &&
+      [...main.querySelectorAll('.viewport iframe')].some(iframe => iframe.contentWindow === event.source)) {
+      showPreviewSettings(false);
+      stopMotionLoop('Loop stopped so you can use the preview.');
+    }
+    return;
+  }
   if (event.data?.type === 'workbench-hit-result') {
     if (pickMode && pickRequest?.source===event.source && event.data.requestId===pickRequest.id) {
       const id=typeof event.data.componentId==='string'?event.data.componentId:'';
       const reference=pickRequest.frame+'/'+pickRequest.file+'#'+id;
       pickRequest=null;pickMode=false;state.marking=false;render();
       dialog.classList.remove('palette');
+      dialog.dataset.returnAction = 'pick-component';
       dialog.innerHTML=`<h2 id="dialog-heading">Component ID</h2>${id?'<p>Paste this reference into chat so an agent can find the exact component.</p><label>Stable ID<input readonly value="'+escapeHtml(id)+'" data-reference="'+escapeHtml(reference)+'" title="'+escapeHtml(reference)+'"></label>':'<p>This element has no stable component ID.</p>'}<div class="dialog-actions"><button data-action="close-dialog">Close</button>${id?'<button class="primary" data-action="copy-component">Copy ID</button>':''}</div>`;
       dialog.showModal();
       return;
@@ -1371,6 +1573,9 @@ window.addEventListener('message', (event) => {
     else delete iframe.dataset.location;
     updateMarkerVisibility(iframe);
     if (route) focusLinkedComponent(iframe);
+    if (iframe.contentWindow === pickerHover?.source) {
+      queuePickerHover(pickerHover.layer, pickerHover.clientX, pickerHover.clientY);
+    }
     break;
   }
 });

@@ -110,6 +110,10 @@ Operations are named `workbench_<operation>`. Begin with `workbench_guide` and `
 
 Select a screen on the canvas or open it, then use the triangle button labelled **Replay motion** to see an animation from the start. An open screen restarts at its current saved HTML page. Replay resets the preview’s in-memory state and scroll, so a loading sequence can run again. A URL anchor takes the preview back to its target. On desktop, use the triangle on either side of a comparison or **Replay both**. On a phone, the triangle replays the visible side.
 
+Use **Loop motion** beside the replay button to restart the whole preview every five seconds. Change the interval in **Size & zoom**, alongside the device and zoom controls. Desktop comparisons loop both previews, and phones loop the visible side. Loop stops when you interact with the preview or start placing feedback.
+
+Select **Pick** to see a component’s outline and stable ID as you move the pointer. Click the highlighted component, then choose **Copy ID**. Keyboard users can move the target with the arrow keys and press Enter.
+
 Try the [editing motion study](docs/examples.md) to compare the shipped pencil label with three alternate treatments. To check a loader as an agent, write a replay recipe that captures the loading state and waits for the completed state before taking another screenshot.
 
 ## Replay an interaction

@@ -148,14 +148,21 @@ test('replay rejects reports outside the locked bundle and falls back to the can
   await frame.locator('#next').click();
   await frame.waitForURL(/detail\.html/);
   await p.waitForFunction(() => /detail\.html/.test(document.querySelector('.viewport iframe').dataset.location || ''));
-  // A preview script claims routes in another revision, through traversal and with encoded dots.
-  // Each claim starts from a valid stored route, so each one proves on its own that it clears it,
-  // including well-formed paths outside /preview/.
-  for (const [i, spoof] of ['/preview/loader/r2/index.html', '/preview/loader/r1/../r2/index.html', '/preview/loader/r1/%2e%2e/r2/index.html', '/api/doc', 'javascript:alert(1)'].entries()) {
-    await frame.evaluate((y) => parent.postMessage({ type: 'workbench-location', path: '/preview/loader/r1/screens/detail.html', scrollX: 0, scrollY: y }, '*'), i + 1);
-    await p.waitForFunction(() => /detail\.html/.test(document.querySelector('.viewport iframe').dataset.location || ''));
-    await frame.evaluate((path) => parent.postMessage({ type: 'workbench-location', path, scrollX: 0, scrollY: 0 }, '*'), spoof);
-    await p.waitForFunction(() => !document.querySelector('.viewport iframe').dataset.location);
+  // Check both messages in one turn so a real scroll report cannot overwrite the assertion.
+  for (const spoof of ['/preview/loader/r2/index.html', '/preview/loader/r1/../r2/index.html', '/preview/loader/r1/%2e%2e/r2/index.html', '/api/doc', 'javascript:alert(1)']) {
+    const result = await p.evaluate((path) => {
+      const iframe = document.querySelector('.viewport iframe');
+      const report = (path) => window.dispatchEvent(new MessageEvent('message', {
+        origin: 'null', source: iframe.contentWindow,
+        data: { type: 'workbench-location', path, scrollX: 0, scrollY: 0 },
+      }));
+      report('/preview/loader/r1/screens/detail.html');
+      const accepted = JSON.parse(iframe.dataset.location).path;
+      report(path);
+      return { accepted, invalid: iframe.dataset.location };
+    }, spoof);
+    assert.equal(result.accepted, '/preview/loader/r1/screens/detail.html');
+    assert.equal(result.invalid, undefined, spoof);
   }
   // A fresh replay's pending route is also cleared by a report outside /preview/ from that iframe.
   await frame.evaluate(() => parent.postMessage({ type: 'workbench-location', path: '/preview/loader/r1/screens/detail.html?step=2', scrollX: 0, scrollY: 7 }, '*'));
@@ -257,10 +264,57 @@ test('compare replays A or B independently or both at once, keeps distinct locke
   await boardOp(root, 'begin', { frame: 'loader', agent: 'Motion agent', label: 'Tuning loader', ttl: 60 });
   const editor = p.locator('.comparison-status .edit-tag-text', { hasText: 'Motion agent · Tuning loader' });
   await editor.waitFor();
+  await p.getByRole('button', { name: 'Size & zoom' }).click();
   await p.getByRole('combobox', { name: 'Viewport preset' }).selectOption('768x1024');
   await p.locator('.comparison-status .status-text', { hasText: 'Temporary comparison' }).waitFor();
   assert.equal(await editor.isVisible(), true);
   assert.deepEqual(errors, []);
+});
+
+test('Loop repeats whole preview sessions, keeps both comparison revisions, and stops for review', { timeout: 45000 }, async (t) => {
+  const { host, browser } = await fixture(t);
+  const p = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  p.setDefaultTimeout(8000);
+  await p.clock.install();
+  await p.goto(host.url + '/?left=loader&lr=r1&right=loader&rr=r2&h=800&w=1280');
+  const left = viewportFrame(p, 'left');
+  const right = viewportFrame(p, 'right');
+  const settings = p.getByRole('button', { name: 'Size & zoom' });
+  const interval = p.getByRole('combobox', { name: 'Loop interval' });
+  assert.equal(await interval.isVisible(), false);
+  await settings.click();
+  await interval.selectOption('2');
+  const loop = p.getByRole('button', { name: 'Loop motion' });
+  await loop.click();
+  assert.equal(await loop.getAttribute('aria-pressed'), 'true');
+  const before = await Promise.all([left, right].map(async iframe => {
+    const child = await frameOf(iframe);
+    await child.locator('#status', { hasText: 'Ready' }).waitFor();
+    return runtime(child);
+  }));
+  await p.clock.fastForward(2000);
+  for (const [iframe, previous] of [[left, before[0]], [right, before[1]]]) {
+    const child = await frameOf(iframe);
+    await child.locator('#status').waitFor();
+    const after = await runtime(child);
+    assert.notEqual(after.boot, previous.boot, 'a fresh preview restarted the script');
+    assert.equal(after.route, previous.route);
+    assert.equal(after.status, 'Loading');
+  }
+
+  // A real preview click must stop the loop before a reviewer interacts with the content.
+  await (await frameOf(right)).locator('#status').click();
+  await p.waitForFunction(() => document.querySelector('[data-action="loop-motion"]')?.getAttribute('aria-pressed') === 'false');
+  await mark(right, 'reviewer');
+  await p.clock.fastForward(4000);
+  assert.equal(await marked(right), 'reviewer');
+
+  await loop.click();
+  await p.getByRole('button', { name: 'Add comment', exact: true }).click();
+  assert.equal(await loop.getAttribute('aria-pressed'), 'false');
+  assert.equal(await loop.isDisabled(), true);
+  await p.keyboard.press('Escape');
+  assert.equal(await loop.isDisabled(), false);
 });
 
 test('canvas: the selected screen replays in place with camera and selection kept; the label names who is editing', { timeout: 60000 }, async (t) => {
@@ -333,8 +387,15 @@ test('phone and reduced motion: one replay control for the visible side; the des
   await visible.tap();
   assert.equal(await marked(viewportFrame(p, 'left')), 'left', 'only the visible side replays');
   await (await frameOf(viewportFrame(p, 'right'))).locator('#rev').waitFor();
+  await mark(viewportFrame(p, 'right'), 'right');
+  const loop = p.getByRole('button', { name: 'Loop motion' });
+  await loop.tap();
+  assert.equal(await loop.getAttribute('aria-pressed'), 'true');
+  assert.equal(await marked(viewportFrame(p, 'left')), 'left');
+  assert.equal(await marked(viewportFrame(p, 'right')), null, 'loop starts by replaying the visible preview');
   await p.locator('[data-action="flip"][data-id="left"]').tap();
   await p.getByRole('button', { name: 'Replay motion: Before r1' }).waitFor();
+  assert.equal(await loop.getAttribute('aria-pressed'), 'false', 'flipping stops the loop');
   await context.close();
 });
 

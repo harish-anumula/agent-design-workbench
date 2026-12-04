@@ -259,7 +259,12 @@ for (const width of [320, 390]) {
     assert.equal(await page.locator('button.primary:visible').count(), 1, 'one emphasized action');
     assert.equal(await page.locator('.toolbar').evaluate((el) => el.scrollWidth <= el.clientWidth), true);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-    await page.getByRole('combobox', { name: 'Viewport preset' }).selectOption('custom');
+    const settings = page.getByRole('button', { name: 'Size & zoom' });
+    const preset = page.getByRole('combobox', { name: 'Viewport preset' });
+    assert.equal(await preset.isVisible(), false, 'device controls are tucked away until requested');
+    await settings.tap();
+    await inView(preset, 'Viewport preset');
+    await preset.selectOption('custom');
     const widthInput = page.getByRole('spinbutton', { name: 'Viewport width in pixels' });
     assert.ok(await widthInput.evaluate((input) => input === document.activeElement));
     await widthInput.fill('333');

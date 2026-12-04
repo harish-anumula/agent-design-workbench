@@ -19,7 +19,7 @@ test(
     await mkdir(src);
     await writeFile(
       path.join(src, 'index.html'),
-      '<html><body style="margin:0"><section data-wb-id="checkout-summary" style="height:240px">Summary</section><p>Unmarked</p></body></html>'
+      '<html><body style="margin:0"><section data-wb-id="checkout-summary" style="height:240px">Summary</section><!-- wb:component delivery-label --><div id="delivery" style="height:60px">Delivery <!-- ordinary comment --> details</div><!-- /wb:component --><p>Unmarked</p></body></html>'
     );
     await mkdir(path.join(src, 'screens'));
     await writeFile(
@@ -60,7 +60,21 @@ test(
     await art.dblclick();
     const pick = page.getByRole('button', { name: 'Pick component', exact: true });
     await pick.click();
-    await page.locator('.point-layer').click({ position: { x: 20, y: 20 } });
+    const layer = page.locator('.point-layer');
+    const outline = layer.locator('.pick-outline');
+    await layer.hover({ position: { x: 20, y: 20 } });
+    await outline.filter({ hasText: /^checkout-summary$/ }).waitFor();
+    const preview = page.frameLocator('.viewport iframe');
+    const bounds = await preview.locator('#delivery').boundingBox();
+    await page.mouse.move(bounds.x + 20, bounds.y + 15);
+    await outline.filter({ hasText: /^delivery-label$/ }).waitFor();
+    const outlinedBounds = await outline.boundingBox();
+    assert.ok(Math.abs(outlinedBounds.y - bounds.y) < 2);
+    assert.ok(Math.abs(outlinedBounds.height - bounds.height) < 2);
+    const unmarked = await preview.getByText('Unmarked').boundingBox();
+    await page.mouse.move(unmarked.x + 10, unmarked.y + 5);
+    await outline.waitFor({ state: 'hidden' });
+    await layer.click({ position: { x: 20, y: 20 } });
     const id = page.locator('#dialog input[readonly]');
     await id.waitFor();
     assert.equal(await id.inputValue(), 'checkout-summary');
@@ -75,6 +89,14 @@ test(
     await target.click({ position: { x: 20, y: Math.round(box.height * 0.8) } });
     await page.getByText('This element has no stable component ID.').waitFor();
     await page.getByRole('button', { name: 'Close', exact: true }).click();
+    await page.waitForFunction(() => document.activeElement?.dataset.action === 'pick-component');
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Shift+ArrowUp');
+    await page.keyboard.press('Shift+ArrowUp');
+    await page.keyboard.press('ArrowUp');
+    await outline.filter({ hasText: /^checkout-summary$/ }).waitFor();
+    await page.keyboard.press('Escape');
+    assert.equal(await pick.evaluate(element => element === document.activeElement), true);
     await page.getByRole('button', { name: 'Back to frames' }).click();
     const after = await art.boundingBox();
     assert.ok(Math.abs(after.x - rect.x - 48) < 2, 'camera and placement survive inspection');
@@ -109,6 +131,7 @@ test(
     await page.locator('[data-board-action="open"]').focus();
     await page.keyboard.press('Enter');
     assert.equal(await page.locator('[name="width"]').inputValue(), '375');
+    await page.getByRole('button', { name: 'Size & zoom' }).click();
     await page.locator('[data-change="preset"]').selectOption('768x1024');
     await page.locator('[data-action="back"]').click();
     assert.ok(Math.abs((await first.boundingBox()).width - fitted) < 1);

@@ -1,5 +1,11 @@
 # Design Workbench
 
+## December 4, 2026 · Focused review controls
+
+The focused preview puts revision, playback, viewport, and review actions in one compact desktop toolbar. **Size & zoom** contains device dimensions, zoom, and the loop interval. Loop is opt-in and restarts the whole preview, using a five-second default. Desktop comparison loops both revisions, and phone comparison loops the visible side. Interacting with the design or starting feedback stops looping.
+
+Pick outlines the exact stable component under the pointer or keyboard cursor, including components defined by HTML markers. The local motion study exercised the toolbar, loop, and picker on Chromium and WebKit, including 320 and 390 CSS pixel touch layouts.
+
 ## December 4, 2026 · Annotation visibility and editing indicators
 
 The annotation and component picker overlays retain their translucent tint on pointer hover. The Light Table test now checks the hover state before placing and posting a comment. All 43 tests passed, and Chromium and WebKit exercised mouse placement, component picking, and phone touch placement on the local motion study.
