@@ -1,0 +1,13 @@
+{
+  "id": "phone-workspace",
+  "left": {
+    "frame": "opus",
+    "revision": "r3"
+  },
+  "right": {
+    "frame": "neon",
+    "revision": "r4"
+  },
+  "width": 390,
+  "height": 844
+}

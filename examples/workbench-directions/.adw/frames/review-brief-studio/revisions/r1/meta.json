@@ -1,0 +1,48 @@
+{
+  "id": "r1",
+  "label": "Original r5 · Review a change",
+  "agent": "Studio baseline",
+  "createdAt": "2026-12-04T07:44:00.906Z",
+  "changedFiles": [
+    "index.html",
+    "review.css",
+    "review.js",
+    "system.css"
+  ],
+  "changedFileCount": 4,
+  "changedComponents": [
+    {
+      "file": "index.html",
+      "id": "document-masthead"
+    },
+    {
+      "file": "index.html",
+      "id": "review-heading"
+    },
+    {
+      "file": "index.html",
+      "id": "revision-tools"
+    },
+    {
+      "file": "index.html",
+      "id": "revision-switch"
+    },
+    {
+      "file": "index.html",
+      "id": "review-stage"
+    },
+    {
+      "file": "index.html",
+      "id": "review-thread"
+    },
+    {
+      "file": "index.html",
+      "id": "review-decision"
+    },
+    {
+      "file": "index.html",
+      "id": "review-dialogs"
+    }
+  ],
+  "changedComponentCount": 8
+}

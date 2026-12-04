@@ -1,0 +1,14 @@
+{
+  "id": "r4",
+  "label": "Restore the specimen and token interactions after visual QA",
+  "agent": "System designer",
+  "createdAt": "2026-12-04T07:37:58.307Z",
+  "changedFiles": [
+    "index.html"
+  ],
+  "changedFileCount": 1,
+  "changedComponents": [],
+  "changedComponentCount": 0,
+  "parentRevision": "r3",
+  "baseRevision": "r3"
+}

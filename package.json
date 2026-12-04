@@ -1,0 +1,36 @@
+{
+  "name": "agent-design-workbench",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "description": "Local design workspace for coding agents and human reviewers, with revisioned HTML, a spatial canvas, and CLI and MCP tools.",
+  "bin": {
+    "workbench": "./bin/workbench.mjs"
+  },
+  "scripts": {
+    "start": "node bin/workbench.mjs serve --doc examples/workbench-library --port 46185",
+    "test": "node --test test/*.test.mjs",
+    "start:tools": "node bin/workbench.mjs serve --doc examples/free-browser-tools --port 46183",
+    "start:designs": "node bin/workbench.mjs serve --doc examples/workbench-designs --port 46186",
+    "check:designs": "node design/workbench/check.mjs",
+    "start:directions": "node bin/workbench.mjs serve --doc examples/workbench-directions --port 46187",
+    "check:directions": "node design/workbench/directions/check.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "playwright": "1.64.1",
+    "zod": "4.6.7"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/harish-anumula/agent-design-workbench.git"
+  },
+  "homepage": "https://github.com/harish-anumula/agent-design-workbench",
+  "bugs": {
+    "url": "https://github.com/harish-anumula/agent-design-workbench/issues"
+  }
+}

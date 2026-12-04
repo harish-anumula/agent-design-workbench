@@ -1,0 +1,19 @@
+{
+  "id": "r2",
+  "label": "Localize the activity badge and distinguish recovery states",
+  "agent": "System designer",
+  "createdAt": "2026-12-04T07:33:43.701Z",
+  "changedFiles": [
+    "index.html"
+  ],
+  "changedFileCount": 1,
+  "changedComponents": [
+    {
+      "file": "index.html",
+      "id": "title"
+    }
+  ],
+  "changedComponentCount": 1,
+  "parentRevision": "r1",
+  "baseRevision": "r1"
+}

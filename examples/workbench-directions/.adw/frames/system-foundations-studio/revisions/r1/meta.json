@@ -1,0 +1,30 @@
+{
+  "id": "r1",
+  "label": "Original r4 · Type, space & color",
+  "agent": "Studio baseline",
+  "createdAt": "2026-12-04T07:44:00.932Z",
+  "changedFiles": [
+    "index.html",
+    "system.css"
+  ],
+  "changedFileCount": 2,
+  "changedComponents": [
+    {
+      "file": "index.html",
+      "id": "masthead"
+    },
+    {
+      "file": "index.html",
+      "id": "title"
+    },
+    {
+      "file": "index.html",
+      "id": "type-specimen"
+    },
+    {
+      "file": "index.html",
+      "id": "specimen-controls"
+    }
+  ],
+  "changedComponentCount": 4
+}

@@ -1,0 +1,25 @@
+{
+  "id": "r3",
+  "label": "Unify masthead and fix narrow navigation",
+  "agent": "review-designer",
+  "createdAt": "2026-12-04T07:35:38.729Z",
+  "changedFiles": [
+    "index.html",
+    "review.css",
+    "review.js"
+  ],
+  "changedFileCount": 3,
+  "changedComponents": [
+    {
+      "file": "index.html",
+      "id": "document-masthead"
+    },
+    {
+      "file": "index.html",
+      "id": "review-stage"
+    }
+  ],
+  "changedComponentCount": 2,
+  "parentRevision": "r2",
+  "baseRevision": "r2"
+}

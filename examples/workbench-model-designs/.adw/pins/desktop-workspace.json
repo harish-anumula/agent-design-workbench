@@ -1,0 +1,13 @@
+{
+  "id": "desktop-workspace",
+  "left": {
+    "frame": "opus",
+    "revision": "r3"
+  },
+  "right": {
+    "frame": "neon",
+    "revision": "r4"
+  },
+  "width": 1440,
+  "height": 900
+}

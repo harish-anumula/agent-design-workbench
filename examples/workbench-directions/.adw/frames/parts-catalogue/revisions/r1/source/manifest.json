@@ -1,0 +1,1088 @@
+[
+  {
+    "id": "brand-home",
+    "group": "Shell & Masthead",
+    "title": "Brand / Home",
+    "states": [
+      "at-home",
+      "nested-view",
+      "focused"
+    ],
+    "source": "public/index.html, public/app.js"
+  },
+  {
+    "id": "document-title",
+    "group": "Shell & Masthead",
+    "title": "Document Title",
+    "states": [
+      "default",
+      "long-title",
+      "empty"
+    ],
+    "source": "public/index.html, public/app.js"
+  },
+  {
+    "id": "masthead-refresh",
+    "group": "Shell & Masthead",
+    "title": "Refresh Document",
+    "states": [
+      "idle",
+      "refreshing",
+      "queued",
+      "error"
+    ],
+    "source": "public/app.js"
+  },
+  {
+    "id": "global-compare",
+    "group": "Shell & Masthead",
+    "title": "Global Compare Action",
+    "states": [
+      "available",
+      "active-compare",
+      "no-revisions"
+    ],
+    "source": "public/app.js"
+  },
+  {
+    "id": "workspace-return-back",
+    "group": "Shell & Masthead",
+    "title": "Return / Back to Frames",
+    "states": [
+      "from-page",
+      "from-scratch",
+      "from-all"
+    ],
+    "source": "public/app.js"
+  },
+  {
+    "id": "all-frames-index",
+    "group": "Navigation Rail",
+    "title": "All Frames / Index",
+    "states": [
+      "active",
+      "inactive"
+    ],
+    "source": "public/app.js"
+  },
+  {
+    "id": "page-tree",
+    "group": "Navigation Rail",
+    "title": "Page Tree Navigation",
+    "states": [
+      "first-active",
+      "second-active",
+      "empty-pages"
+    ],
+    "source": "public/app.js"
+  },
+  {
+    "id": "scratch-navigation",
+    "group": "Navigation Rail",
+    "title": "Scratch Frames Navigation",
+    "states": [
+      "inactive",
+      "active",
+      "empty-scratch"
+    ],
+    "source": "public/app.js"
+  },
+  {
+    "id": "mobile-selector",
+    "group": "Navigation Rail",
+    "title": "Mobile Document Selector",
+    "states": [
+      "page-selected",
+      "pin-selected",
+      "all-selected"
+    ],
+    "source": "public/app.js, public/board.css"
+  },
+  {
+    "id": "pinned-comparison-link",
+    "group": "Navigation Rail",
+    "title": "Pinned Comparison Link",
+    "states": [
+      "default",
+      "active",
+      "long-label"
+    ],
+    "source": "public/app.js, public/style.css"
+  },
+  {
+    "id": "pins-unavailable",
+    "group": "Navigation Rail",
+    "title": "Disabled / Failed Pins",
+    "states": [
+      "load-error",
+      "broken-revision",
+      "empty"
+    ],
+    "source": "public/app.js"
+  },
+  {
+    "id": "overview-title-count",
+    "group": "Gallery Overview",
+    "title": "Overview Title & Count",
+    "states": [
+      "multiple",
+      "singular",
+      "empty"
+    ],
+    "source": "public/app.js, public/style.css"
+  },
+  {
+    "id": "gallery-thumbnail",
+    "group": "Gallery Overview",
+    "title": "Gallery Thumbnail Card",
+    "states": [
+      "default",
+      "active-agent",
+      "hover-focus"
+    ],
+    "source": "public/app.js, public/style.css"
+  },
+  {
+    "id": "unavailable-thumbnail",
+    "group": "Gallery Overview",
+    "title": "Unavailable Thumbnail",
+    "states": [
+      "no-revisions",
+      "preview-blocked"
+    ],
+    "source": "public/app.js, public/style.css"
+  },
+  {
+    "id": "canvas-locate",
+    "group": "Canvas Navigation",
+    "title": "Locate Screen Selector",
+    "states": [
+      "populated",
+      "located",
+      "empty-disabled"
+    ],
+    "source": "public/board.js, public/board.css"
+  },
+  {
+    "id": "canvas-modes",
+    "group": "Canvas Navigation",
+    "title": "Select & Pan Modes",
+    "states": [
+      "select",
+      "pan",
+      "space-pan"
+    ],
+    "source": "public/board.js, public/board.css"
+  },
+  {
+    "id": "canvas-zoom",
+    "group": "Canvas Navigation",
+    "title": "Zoom In / Out / Readout",
+    "states": [
+      "default-45",
+      "actual-100",
+      "max-400"
+    ],
+    "source": "public/board.js"
+  },
+  {
+    "id": "canvas-fit",
+    "group": "Canvas Navigation",
+    "title": "Fit All & Fit Selection",
+    "states": [
+      "fit-all",
+      "fit-selection",
+      "off-center"
+    ],
+    "source": "public/board.js"
+  },
+  {
+    "id": "camera-focus-recovery",
+    "group": "Canvas Navigation",
+    "title": "Camera & Focus Recovery",
+    "states": [
+      "lost-camera",
+      "empty-page",
+      "focus-restored"
+    ],
+    "source": "public/board.js, public/board.css"
+  },
+  {
+    "id": "low-zoom-silhouette",
+    "group": "Canvas Navigation",
+    "title": "Low-Zoom Silhouette Mode",
+    "states": [
+      "far-8pct",
+      "mid-18pct",
+      "near-45pct"
+    ],
+    "source": "public/board.js, public/board.css"
+  },
+  {
+    "id": "artboard-preview",
+    "group": "Artboards & Clipboard",
+    "title": "Artboard preview",
+    "states": [
+      "ready",
+      "selected",
+      "no-revision"
+    ],
+    "source": "public/board.js, public/app.js"
+  },
+  {
+    "id": "artboard-move",
+    "group": "Artboards & Clipboard",
+    "title": "Move an artboard",
+    "states": [
+      "placed",
+      "moved",
+      "selected"
+    ],
+    "source": "public/board.js, public/app.js"
+  },
+  {
+    "id": "selection-dock",
+    "group": "Artboards & Clipboard",
+    "title": "Selection actions",
+    "states": [
+      "selected",
+      "unselected",
+      "cut-pending"
+    ],
+    "source": "public/board.js, public/app.js"
+  },
+  {
+    "id": "screen-open",
+    "group": "Artboards & Clipboard",
+    "title": "Open a screen",
+    "states": [
+      "on-board",
+      "opened",
+      "no-revision"
+    ],
+    "source": "public/board.js, public/app.js"
+  },
+  {
+    "id": "screen-cut",
+    "group": "Artboards & Clipboard",
+    "title": "Cut a screen",
+    "states": [
+      "on-board",
+      "cut-pending",
+      "moved"
+    ],
+    "source": "public/board.js, public/app.js"
+  },
+  {
+    "id": "screen-copy",
+    "group": "Artboards & Clipboard",
+    "title": "Copy a screen",
+    "states": [
+      "on-board",
+      "copied",
+      "duplicated"
+    ],
+    "source": "public/board.js, public/app.js"
+  },
+  {
+    "id": "screen-paste",
+    "group": "Artboards & Clipboard",
+    "title": "Paste a screen",
+    "states": [
+      "clipboard-ready",
+      "duplicated",
+      "clipboard-empty"
+    ],
+    "source": "public/board.js, public/app.js"
+  },
+  {
+    "id": "move-here",
+    "group": "Artboards & Clipboard",
+    "title": "Move here",
+    "states": [
+      "cut-pending",
+      "moved",
+      "clipboard-empty"
+    ],
+    "source": "public/board.js, public/app.js"
+  },
+  {
+    "id": "canvas-context-menu",
+    "group": "Artboards & Clipboard",
+    "title": "Canvas context menu",
+    "states": [
+      "closed",
+      "open",
+      "blank-canvas"
+    ],
+    "source": "public/board.js, public/app.js"
+  },
+  {
+    "id": "paste-here",
+    "group": "Artboards & Clipboard",
+    "title": "Paste at a position",
+    "states": [
+      "clipboard-ready",
+      "choose-target",
+      "pasted-here"
+    ],
+    "source": "public/board.js, public/app.js"
+  },
+  {
+    "id": "activity-overlay",
+    "group": "Activity",
+    "title": "Agent activity overlay",
+    "states": [
+      "working",
+      "two-writers",
+      "published",
+      "reduced-motion"
+    ],
+    "source": "public/board.js, public/app.js"
+  },
+  {
+    "id": "revision-selector",
+    "group": "Preview & inspection",
+    "title": "Revision selector",
+    "states": [
+      "Live",
+      "Historical"
+    ],
+    "source": "toolbar / data-change=revision"
+  },
+  {
+    "id": "viewport-preset",
+    "group": "Preview & inspection",
+    "title": "Device preset",
+    "states": [
+      "Desktop",
+      "Tablet",
+      "Phone",
+      "Custom"
+    ],
+    "source": "toolbar / data-change=preset"
+  },
+  {
+    "id": "viewport-width",
+    "group": "Preview & inspection",
+    "title": "Viewport width",
+    "states": [
+      "Valid",
+      "Invalid"
+    ],
+    "source": "toolbar / input[name=width]"
+  },
+  {
+    "id": "viewport-height",
+    "group": "Preview & inspection",
+    "title": "Viewport height",
+    "states": [
+      "Valid",
+      "Invalid"
+    ],
+    "source": "toolbar / input[name=height]"
+  },
+  {
+    "id": "preview-zoom",
+    "group": "Preview & inspection",
+    "title": "Preview zoom",
+    "states": [
+      "Fit width",
+      "100%",
+      "75%",
+      "50%",
+      "25%"
+    ],
+    "source": "toolbar / data-change=zoom"
+  },
+  {
+    "id": "preview-panel",
+    "group": "Preview & inspection",
+    "title": "Revision preview panel",
+    "states": [
+      "Current",
+      "Historical",
+      "Unavailable"
+    ],
+    "source": "panel / preview-scroll"
+  },
+  {
+    "id": "change-handoff",
+    "group": "Preview & inspection",
+    "title": "Focused change handoff",
+    "states": [
+      "Before",
+      "After"
+    ],
+    "source": "workspaceMarkup / review deep link"
+  },
+  {
+    "id": "comparison-back",
+    "group": "Preview & inspection",
+    "title": "Return to frames",
+    "states": [
+      "Comparison",
+      "Returned"
+    ],
+    "source": "workspaceMarkup / data-action=back"
+  },
+  {
+    "id": "comparison-title",
+    "group": "Preview & inspection",
+    "title": "Comparison title & status",
+    "states": [
+      "Temporary",
+      "Pinned"
+    ],
+    "source": "workspaceMarkup / workspace-heading"
+  },
+  {
+    "id": "pair-side-label",
+    "group": "Preview & inspection",
+    "title": "Comparison side and revision label",
+    "states": [
+      "Left",
+      "Right"
+    ],
+    "source": "panel / side-label"
+  },
+  {
+    "id": "comment-count",
+    "group": "Preview & inspection",
+    "title": "Comment counter and inspector toggle",
+    "states": [
+      "Closed",
+      "Open",
+      "Empty"
+    ],
+    "source": "toolbar / data-action=comments"
+  },
+  {
+    "id": "button-primary",
+    "group": "Preview & inspection",
+    "title": "Primary action",
+    "states": [
+      "Default",
+      "Disabled",
+      "Busy"
+    ],
+    "source": "dialogFooter / primary"
+  },
+  {
+    "id": "button-secondary",
+    "group": "Preview & inspection",
+    "title": "Secondary action",
+    "states": [
+      "Default",
+      "Disabled"
+    ],
+    "source": "dialogFooter / Cancel"
+  },
+  {
+    "id": "icon-button",
+    "group": "Preview & inspection",
+    "title": "Icon-only button",
+    "states": [
+      "Default",
+      "Busy"
+    ],
+    "source": "mast-actions / refresh"
+  },
+  {
+    "id": "text-field",
+    "group": "Preview & inspection",
+    "title": "Text field",
+    "states": [
+      "Editable",
+      "Read-only",
+      "Invalid"
+    ],
+    "source": "component-reference / readonly input"
+  },
+  {
+    "id": "text-area",
+    "group": "Preview & inspection",
+    "title": "Multiline input and counter",
+    "states": [
+      "Empty",
+      "Filled",
+      "Disabled"
+    ],
+    "source": "commentDialog / textarea"
+  },
+  {
+    "id": "range-slider",
+    "group": "Preview & inspection",
+    "title": "Range input",
+    "states": [
+      "Compact",
+      "Comfortable"
+    ],
+    "source": "system-foundations / density"
+  },
+  {
+    "id": "checkbox",
+    "group": "Preview & inspection",
+    "title": "Context checkbox",
+    "states": [
+      "Checked",
+      "Unchecked",
+      "Disabled"
+    ],
+    "source": "system-controls / attach revision"
+  },
+  {
+    "id": "radio-group",
+    "group": "Preview & inspection",
+    "title": "Exclusive option group",
+    "states": [
+      "Phone",
+      "Desktop"
+    ],
+    "source": "system-controls / preset choices"
+  },
+  {
+    "id": "shortcut-key",
+    "group": "Preview & inspection",
+    "title": "Keyboard shortcut",
+    "states": [
+      "Fit all",
+      "Fit selection"
+    ],
+    "source": "board / keydown"
+  },
+  {
+    "id": "disclosure",
+    "group": "Preview & inspection",
+    "title": "Progressive disclosure",
+    "states": [
+      "Collapsed",
+      "Expanded"
+    ],
+    "source": "component details / example"
+  },
+  {
+    "id": "focus-ring",
+    "group": "Preview & inspection",
+    "title": "Keyboard focus ring",
+    "states": [
+      "Focused",
+      "Resting"
+    ],
+    "source": "shared focus-visible rules"
+  },
+  {
+    "id": "typography-role",
+    "group": "Preview & inspection",
+    "title": "Type scale and labels",
+    "states": [
+      "Display",
+      "Heading",
+      "Body",
+      "Code"
+    ],
+    "source": "system-foundations / type role"
+  },
+  {
+    "id": "color-token",
+    "group": "Preview & inspection",
+    "title": "Semantic color swatch",
+    "states": [
+      "Action",
+      "Ink",
+      "Surface",
+      "Error"
+    ],
+    "source": "system-foundations / semantic color"
+  },
+  {
+    "id": "spacing-scale",
+    "group": "Preview & inspection",
+    "title": "Spacing and density",
+    "states": [
+      "Compact",
+      "Standard",
+      "Open"
+    ],
+    "source": "system-foundations / specimen settings"
+  },
+  {
+    "id": "plain-link",
+    "group": "Preview & inspection",
+    "title": "Text navigation link",
+    "states": [
+      "Default",
+      "Current"
+    ],
+    "source": "review / view full context"
+  },
+  {
+    "id": "fb-compare-labels",
+    "group": "Comparison",
+    "title": "Before / after comparison labels",
+    "states": [
+      "temporary",
+      "pinned",
+      "same-frame",
+      "cross-frame"
+    ],
+    "source": "public/app.js \u00b7 panel() & workspaceMarkup()"
+  },
+  {
+    "id": "fb-edit-pair-dialog",
+    "group": "Comparison",
+    "title": "Edit-pair comparison dialog",
+    "states": [
+      "default",
+      "same-revision-error",
+      "cross-frame",
+      "unavailable-error"
+    ],
+    "source": "public/app.js \u00b7 compareDialog() & dialog submit"
+  },
+  {
+    "id": "fb-compare-pin",
+    "group": "Comparison",
+    "title": "Compare pin button & states",
+    "states": [
+      "unpinned",
+      "pinning",
+      "pinned",
+      "existing-pin",
+      "failed-pin"
+    ],
+    "source": "public/app.js \u00b7 workspaceMarkup() & savePin()"
+  },
+  {
+    "id": "fb-point-placement",
+    "group": "Feedback",
+    "title": "Point placement overlay & keyboard nudge",
+    "states": [
+      "active",
+      "keyboard-nudge",
+      "compare-sides",
+      "cancelled"
+    ],
+    "source": "public/app.js \u00b7 panel() point-layer & keydown nudge"
+  },
+  {
+    "id": "fb-markers",
+    "group": "Feedback",
+    "title": "Draft, posted & selected markers",
+    "states": [
+      "all-states",
+      "draft-only",
+      "selected",
+      "filtered-hidden"
+    ],
+    "source": "public/app.js \u00b7 markerAt() & updateMarkerVisibility()"
+  },
+  {
+    "id": "fb-comment-composer",
+    "group": "Feedback",
+    "title": "Comment composer dialog",
+    "states": [
+      "ready",
+      "empty-validation",
+      "posting-busy",
+      "save-failed",
+      "cancelled"
+    ],
+    "source": "public/app.js \u00b7 commentDialog() & dialog submit"
+  },
+  {
+    "id": "fb-empty-inspector",
+    "group": "Feedback",
+    "title": "Empty comment inspector",
+    "states": [
+      "open-empty",
+      "compare-empty",
+      "collapsed"
+    ],
+    "source": "public/app.js \u00b7 commentInspector()"
+  },
+  {
+    "id": "fb-thread-meta",
+    "group": "Feedback",
+    "title": "Thread header & location metadata",
+    "states": [
+      "full-metadata",
+      "compare-side",
+      "minimal"
+    ],
+    "source": "public/app.js \u00b7 commentInspector() thread-header & thread-meta"
+  },
+  {
+    "id": "fb-comments-list",
+    "group": "Feedback",
+    "title": "Comments inspector list",
+    "states": [
+      "populated",
+      "selected-thread",
+      "filtered-by-side"
+    ],
+    "source": "public/app.js \u00b7 commentInspector() thread-list & showComment()"
+  },
+  {
+    "id": "fb-thread-reply",
+    "group": "Feedback",
+    "title": "Thread reply & linked revision",
+    "states": [
+      "with-linked-revision",
+      "multi-reply",
+      "compose-reply"
+    ],
+    "source": "public/app.js \u00b7 commentInspector() thread-reply"
+  },
+  {
+    "id": "fb-pick-component",
+    "group": "Component Picker",
+    "title": "Pick component affordance",
+    "states": [
+      "idle",
+      "picking-active",
+      "no-revision-disabled",
+      "hit-timeout"
+    ],
+    "source": "public/app.js \u00b7 toolbar() pick-component & commentDialog() pickMode"
+  },
+  {
+    "id": "fb-component-id-dialog",
+    "group": "Component Picker",
+    "title": "Component ID dialog & clipboard fallback",
+    "states": [
+      "stable-id",
+      "missing-stable-id",
+      "clipboard-fallback"
+    ],
+    "source": "public/app.js \u00b7 workbench-hit-result & copy-component"
+  },
+  {
+    "id": "fb-toast-notice",
+    "group": "Status & Empty",
+    "title": "Toast / status notice with timeout",
+    "states": [
+      "pinned",
+      "comment-posted",
+      "unavailable-link",
+      "auto-timeout"
+    ],
+    "source": "public/app.js \u00b7 announce() & #notice"
+  },
+  {
+    "id": "fb-error-retry",
+    "group": "Status & Empty",
+    "title": "Error & retry recovery",
+    "states": [
+      "doc-load-error",
+      "retrying",
+      "pins-load-error",
+      "recovered"
+    ],
+    "source": "public/app.js \u00b7 initialize() error & pinsError"
+  },
+  {
+    "id": "fb-loading",
+    "group": "Status & Empty",
+    "title": "Loading & aria-busy state",
+    "states": [
+      "initial-loading",
+      "refreshing",
+      "loaded"
+    ],
+    "source": "public/app.js \u00b7 initialize() aria-busy"
+  },
+  {
+    "id": "fb-empty-states",
+    "group": "Status & Empty",
+    "title": "No revisions & no frames empty states",
+    "states": [
+      "no-revisions",
+      "no-frames-all",
+      "no-frames-page"
+    ],
+    "source": "public/app.js \u00b7 panel() & renderOverview() empty"
+  },
+  {
+    "id": "compare-left-frame",
+    "group": "Comparison setup",
+    "title": "Left frame selector",
+    "states": [
+      "Initial pair",
+      "Alternate frame",
+      "Previous revision"
+    ],
+    "source": "public/app.js:425\u2013436, 610\u2013613"
+  },
+  {
+    "id": "compare-left-revision",
+    "group": "Comparison setup",
+    "title": "Left revision selector",
+    "states": [
+      "Initial pair",
+      "Alternate frame",
+      "Previous revision"
+    ],
+    "source": "public/app.js:425\u2013436, 610\u2013613"
+  },
+  {
+    "id": "compare-right-frame",
+    "group": "Comparison setup",
+    "title": "Right frame selector",
+    "states": [
+      "Initial pair",
+      "Alternate frame",
+      "Previous revision"
+    ],
+    "source": "public/app.js:425\u2013436, 610\u2013613"
+  },
+  {
+    "id": "compare-right-revision",
+    "group": "Comparison setup",
+    "title": "Right revision selector",
+    "states": [
+      "Initial pair",
+      "Alternate frame",
+      "Previous revision"
+    ],
+    "source": "public/app.js:425\u2013436, 610\u2013613"
+  },
+  {
+    "id": "compare-apply",
+    "group": "Comparison setup",
+    "title": "Open comparison",
+    "states": [
+      "Valid pair",
+      "Identical pair",
+      "Unavailable revision"
+    ],
+    "source": "public/app.js:649\u2013669"
+  },
+  {
+    "id": "compare-edit-existing",
+    "group": "Comparison setup",
+    "title": "Edit existing pair",
+    "states": [
+      "Temporary pair",
+      "Pinned pair"
+    ],
+    "source": "public/app.js:283, 415\u2013432"
+  },
+  {
+    "id": "navigation-history",
+    "group": "Navigation",
+    "title": "Back and Forward",
+    "states": [
+      "Current screen",
+      "Back available",
+      "Forward available"
+    ],
+    "source": "public/app.js:805\u2013858"
+  },
+  {
+    "id": "handoff-focus-once",
+    "group": "Preview & inspection",
+    "title": "Component focus link",
+    "states": [
+      "Marked component",
+      "Nested HTML",
+      "Unavailable revision"
+    ],
+    "source": "public/app.js:776\u2013783, 838\u2013858"
+  },
+  {
+    "id": "review-frame-heading",
+    "group": "Preview & inspection",
+    "title": "Single-screen review title",
+    "states": [
+      "Live screen",
+      "Older revision",
+      "Long screen name"
+    ],
+    "source": "public/app.js:274\u2013284"
+  },
+  {
+    "id": "canvas-select-tool",
+    "group": "Canvas controls",
+    "title": "Select tool",
+    "states": [
+      "Select",
+      "Pan"
+    ],
+    "source": "public/board.js:46,285,480,582"
+  },
+  {
+    "id": "canvas-hand-tool",
+    "group": "Canvas controls",
+    "title": "Hand / pan tool",
+    "states": [
+      "Pan",
+      "Select"
+    ],
+    "source": "public/board.js:47,335,480,583"
+  },
+  {
+    "id": "canvas-zoom-in",
+    "group": "Canvas controls",
+    "title": "Zoom in",
+    "states": [
+      "100%",
+      "At 400%"
+    ],
+    "source": "public/board.js:49,486,580"
+  },
+  {
+    "id": "canvas-zoom-out",
+    "group": "Canvas controls",
+    "title": "Zoom out",
+    "states": [
+      "100%",
+      "At lower bound"
+    ],
+    "source": "public/board.js:48,486,581"
+  },
+  {
+    "id": "canvas-zoom-readout",
+    "group": "Canvas controls",
+    "title": "Canvas zoom readout",
+    "states": [
+      "100%",
+      "Zoomed out"
+    ],
+    "source": "public/board.js:48,285"
+  },
+  {
+    "id": "canvas-zoom-gesture",
+    "group": "Canvas controls",
+    "title": "Cursor and pinch zoom",
+    "states": [
+      "Wheel",
+      "Two fingers"
+    ],
+    "source": "public/board.js:187\u2013195,322\u2013365"
+  },
+  {
+    "id": "artboard-nudge",
+    "group": "Canvas controls",
+    "title": "Artboard nudge",
+    "states": [
+      "Selected",
+      "Coarse step"
+    ],
+    "source": "public/board.js:585\u2013596"
+  },
+  {
+    "id": "fit-selected-screen",
+    "group": "Canvas controls",
+    "title": "Fit selected screen",
+    "states": [
+      "Selected",
+      "Far away"
+    ],
+    "source": "public/board.js:177\u2013180,579"
+  },
+  {
+    "id": "fit-whole-board",
+    "group": "Canvas controls",
+    "title": "Fit all screens",
+    "states": [
+      "All visible",
+      "Far away"
+    ],
+    "source": "public/board.js:155\u2013175,578"
+  },
+  {
+    "id": "mark-comment-toggle",
+    "group": "Feedback",
+    "title": "Add comment / cancel placement",
+    "states": [
+      "Ready",
+      "Placing",
+      "No revision"
+    ],
+    "source": "public/app.js:208,553\u2013560"
+  },
+  {
+    "id": "comment-body-input",
+    "group": "Feedback",
+    "title": "Comment text field",
+    "states": [
+      "Ready",
+      "Empty",
+      "Invalid",
+      "Posting",
+      "Failed"
+    ],
+    "source": "public/app.js:461\u2013469,669\u2013716"
+  },
+  {
+    "id": "comment-post-submit",
+    "group": "Feedback",
+    "title": "Post comment",
+    "states": [
+      "Ready",
+      "Empty",
+      "Invalid",
+      "Posting",
+      "Failed"
+    ],
+    "source": "public/app.js:461\u2013469,669\u2013716"
+  },
+  {
+    "id": "dialog-cancel-action",
+    "group": "Feedback",
+    "title": "Cancel dialog",
+    "states": [
+      "Ready",
+      "Empty",
+      "Invalid",
+      "Posting",
+      "Failed"
+    ],
+    "source": "public/app.js:461\u2013469,669\u2013716"
+  },
+  {
+    "id": "component-dialog-close",
+    "group": "Feedback",
+    "title": "Close component dialog",
+    "states": [
+      "Stable component",
+      "Unmarked element",
+      "Closed"
+    ],
+    "source": "public/app.js:561,743\u2013752"
+  },
+  {
+    "id": "component-copy-reference",
+    "group": "Feedback",
+    "title": "Copy component ID",
+    "states": [
+      "Stable ID",
+      "Clipboard denied",
+      "Unmarked element"
+    ],
+    "source": "public/app.js:544\u2013552"
+  },
+  {
+    "id": "retry-load-document",
+    "group": "Recovery",
+    "title": "Retry document request",
+    "states": [
+      "Failed",
+      "Retrying",
+      "Recovered"
+    ],
+    "source": "public/app.js:561\u2013568,864\u2013872"
+  },
+  {
+    "id": "spatial-empty-page",
+    "group": "Workspace",
+    "title": "Empty spatial page",
+    "states": [
+      "Empty named page",
+      "Empty scratch",
+      "First screen arrives"
+    ],
+    "source": "public/board.js:38\u201343,101\u2013110"
+  }
+]

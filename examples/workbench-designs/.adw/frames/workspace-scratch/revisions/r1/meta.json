@@ -1,0 +1,68 @@
+{
+  "id": "r1",
+  "label": "First spatial and browsing studies",
+  "agent": "workspace-designer",
+  "createdAt": "2026-12-04T07:32:27.768Z",
+  "changedFiles": [
+    "index.html",
+    "system.css",
+    "workspace.css",
+    "workspace.js"
+  ],
+  "changedFileCount": 4,
+  "changedComponents": [
+    {
+      "file": "index.html",
+      "id": "masthead"
+    },
+    {
+      "file": "index.html",
+      "id": "page-tree"
+    },
+    {
+      "file": "index.html",
+      "id": "view-heading"
+    },
+    {
+      "file": "index.html",
+      "id": "spatial-canvas"
+    },
+    {
+      "file": "index.html",
+      "id": "canvas-tools"
+    },
+    {
+      "file": "index.html",
+      "id": "frame-index"
+    },
+    {
+      "file": "index.html",
+      "id": "empty-state"
+    },
+    {
+      "file": "index.html",
+      "id": "frame-preview"
+    },
+    {
+      "file": "index.html",
+      "id": "activity-feedback"
+    },
+    {
+      "file": "index.html",
+      "id": "type-specimen"
+    },
+    {
+      "file": "index.html",
+      "id": "palette-specimen"
+    },
+    {
+      "file": "index.html",
+      "id": "rhythm-specimen"
+    },
+    {
+      "file": "index.html",
+      "id": "review-specimen"
+    }
+  ],
+  "changedComponentCount": 13
+}

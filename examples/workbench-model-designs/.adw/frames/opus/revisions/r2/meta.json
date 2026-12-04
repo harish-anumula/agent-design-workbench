@@ -1,0 +1,23 @@
+{
+  "id": "r2",
+  "label": "Fix nav class collision, phone pane height, free-spot paste, composer below component, pickers in pane heads",
+  "agent": "Opus 5.5",
+  "createdAt": "2026-12-04T11:30:19.711Z",
+  "changedFiles": [
+    "app.js",
+    "index.html",
+    "specimens.css",
+    "specimens.js",
+    "styles.css"
+  ],
+  "changedFileCount": 5,
+  "changedComponents": [
+    {
+      "file": "index.html",
+      "id": "canvas"
+    }
+  ],
+  "changedComponentCount": 1,
+  "parentRevision": "r1",
+  "baseRevision": "r1"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "r5",
+  "label": "Keep the note action visible inside compact gallery previews",
+  "agent": "workspace-designer",
+  "createdAt": "2026-12-04T07:35:26.667Z",
+  "changedFiles": [
+    "workspace.css"
+  ],
+  "changedFileCount": 1,
+  "changedComponents": [],
+  "changedComponentCount": 0,
+  "parentRevision": "r4",
+  "baseRevision": "r4"
+}

@@ -1,0 +1,24 @@
+{
+  "id": "r2",
+  "label": "Refresh final system studies and their pinned links",
+  "agent": "Index designer",
+  "createdAt": "2026-12-04T07:55:17.542Z",
+  "changedFiles": [
+    "index.html",
+    "thumbs/system-controls-console-desktop.webp",
+    "thumbs/system-controls-console-phone.webp",
+    "thumbs/system-controls-proof-desktop.webp",
+    "thumbs/system-controls-proof-phone.webp",
+    "thumbs/system-foundations-proof-desktop.webp",
+    "thumbs/system-foundations-proof-phone.webp",
+    "thumbs/system-signals-console-desktop.webp",
+    "thumbs/system-signals-console-phone.webp",
+    "thumbs/system-signals-proof-desktop.webp",
+    "thumbs/system-signals-proof-phone.webp"
+  ],
+  "changedFileCount": 11,
+  "changedComponents": [],
+  "changedComponentCount": 0,
+  "parentRevision": "r1",
+  "baseRevision": "r1"
+}

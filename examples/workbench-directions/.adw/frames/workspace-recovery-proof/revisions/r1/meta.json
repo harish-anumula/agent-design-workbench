@@ -1,0 +1,34 @@
+{
+  "id": "r1",
+  "label": "Interactive design study",
+  "agent": "Feedback",
+  "createdAt": "2026-12-04T07:48:00.796Z",
+  "changedFiles": [
+    "index.html",
+    "proof.css"
+  ],
+  "changedFileCount": 2,
+  "changedComponents": [
+    {
+      "file": "index.html",
+      "id": "workbench-top"
+    },
+    {
+      "file": "index.html",
+      "id": "view-title"
+    },
+    {
+      "file": "index.html",
+      "id": "recovery-surface"
+    },
+    {
+      "file": "index.html",
+      "id": "document-context"
+    },
+    {
+      "file": "index.html",
+      "id": "recovery-cases"
+    }
+  ],
+  "changedComponentCount": 5
+}

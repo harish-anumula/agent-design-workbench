@@ -1,0 +1,14 @@
+{
+  "id": "r2",
+  "label": "Bring mobile recovery action into reach",
+  "agent": "feedback",
+  "createdAt": "2026-12-04T07:36:41.747Z",
+  "changedFiles": [
+    "index.html"
+  ],
+  "changedFileCount": 1,
+  "changedComponents": [],
+  "changedComponentCount": 0,
+  "parentRevision": "r1",
+  "baseRevision": "r1"
+}

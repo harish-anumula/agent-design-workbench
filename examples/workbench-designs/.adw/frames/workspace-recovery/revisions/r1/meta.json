@@ -1,0 +1,27 @@
+{
+  "id": "r1",
+  "label": "Load a document again without losing context",
+  "agent": "feedback",
+  "createdAt": "2026-12-04T07:36:21.128Z",
+  "changedFiles": [
+    "index.html",
+    "library.json",
+    "system.css"
+  ],
+  "changedFileCount": 3,
+  "changedComponents": [
+    {
+      "file": "index.html",
+      "id": "document-header"
+    },
+    {
+      "file": "index.html",
+      "id": "document-navigation"
+    },
+    {
+      "file": "index.html",
+      "id": "recovery-state"
+    }
+  ],
+  "changedComponentCount": 3
+}

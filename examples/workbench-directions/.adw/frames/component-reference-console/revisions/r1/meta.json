@@ -1,0 +1,42 @@
+{
+  "id": "r1",
+  "label": "Interactive design study",
+  "agent": "Feedback",
+  "createdAt": "2026-12-04T07:48:00.973Z",
+  "changedFiles": [
+    "console.css",
+    "index.html"
+  ],
+  "changedFileCount": 2,
+  "changedComponents": [
+    {
+      "file": "index.html",
+      "id": "workbench-top"
+    },
+    {
+      "file": "index.html",
+      "id": "view-title"
+    },
+    {
+      "file": "index.html",
+      "id": "component-tree"
+    },
+    {
+      "file": "index.html",
+      "id": "masthead"
+    },
+    {
+      "file": "index.html",
+      "id": "soundings"
+    },
+    {
+      "file": "index.html",
+      "id": "title-block"
+    },
+    {
+      "file": "index.html",
+      "id": "reference-result"
+    }
+  ],
+  "changedComponentCount": 7
+}

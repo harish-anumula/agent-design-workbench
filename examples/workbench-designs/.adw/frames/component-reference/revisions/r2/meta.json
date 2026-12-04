@@ -1,0 +1,35 @@
+{
+  "id": "r2",
+  "label": "Refine phone composition and review controls",
+  "agent": "feedback",
+  "createdAt": "2026-12-04T07:33:58.123Z",
+  "changedFiles": [
+    "index.html"
+  ],
+  "changedFileCount": 1,
+  "changedComponents": [
+    {
+      "file": "index.html",
+      "id": "document-header"
+    },
+    {
+      "file": "index.html",
+      "id": "component-targets"
+    },
+    {
+      "file": "index.html",
+      "id": "specimen-header"
+    },
+    {
+      "file": "index.html",
+      "id": "cover"
+    },
+    {
+      "file": "index.html",
+      "id": "story-title"
+    }
+  ],
+  "changedComponentCount": 5,
+  "parentRevision": "r1",
+  "baseRevision": "r1"
+}

@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Design Workbench — Workbench Library</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app" class="wb-app" data-view="canvas" data-tool="select">
+
+    <!-- wb:component workspace-topbar -->
+    <header class="wb-topbar" data-wb-id="workspace-topbar" role="banner">
+      <div class="wb-topbar-left">
+        <button class="wb-brand" id="brandBtn" type="button" title="Reset canvas view (F)">
+          <span class="wb-brand-mark" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1.4" stroke="currentColor" stroke-width="1.5"/>
+              <rect x="9" y="1.5" width="5.5" height="5.5" rx="1.4" fill="currentColor" opacity="0.22" stroke="currentColor" stroke-width="1.5"/>
+              <rect x="1.5" y="9" width="5.5" height="5.5" rx="1.4" stroke="currentColor" stroke-width="1.5"/>
+              <rect x="9" y="9" width="5.5" height="5.5" rx="1.4" stroke="currentColor" stroke-width="1.5"/>
+            </svg>
+          </span>
+          <span class="wb-doc-title">Workbench Library</span>
+        </button>
+
+        <span class="wb-topbar-sep" aria-hidden="true">/</span>
+
+        <nav class="wb-page-tabs" id="pageTabs" aria-label="Document pages" role="tablist">
+          <!-- populated by app.js -->
+        </nav>
+
+        <button class="wb-mobile-page-btn" id="mobilePageBtn" type="button" aria-haspopup="menu" aria-expanded="false">
+          <span id="mobilePageLabel">Patterns</span>
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+            <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="wb-topbar-right">
+        <div class="wb-activity-wrap">
+          <button class="wb-activity-pill" id="activityBtn" type="button" aria-haspopup="dialog" aria-expanded="false" title="Recent agent activity">
+            <span class="wb-activity-dot" id="activityDot" aria-hidden="true"></span>
+            <span class="wb-activity-text wb-activity-text--full" id="activityPillText">Kira · r4 published · 2m</span>
+            <span class="wb-activity-text wb-activity-text--short" id="activityPillShort">Kira · r4</span>
+          </button>
+          <div class="wb-popover wb-activity-popover" id="activityPopover" role="dialog" aria-label="Workspace activity" hidden>
+            <div class="wb-popover-head">
+              <div>
+                <div class="wb-popover-title">Agent activity</div>
+                <div class="wb-popover-sub">Milestones appear quietly without moving your camera</div>
+              </div>
+              <button class="wb-icon-btn" id="closeActivityBtn" type="button" aria-label="Close activity">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3.5 3.5L10.5 10.5M10.5 3.5L3.5 10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              </button>
+            </div>
+            <div class="wb-activity-list" id="activityList"></div>
+            <div class="wb-popover-foot">
+              <button class="wb-btn wb-btn-subtle wb-btn-sm" id="simulateMilestoneBtn" type="button">
+                Simulate Kira publishing r5
+              </button>
+              <button class="wb-btn wb-btn-ghost wb-btn-sm" id="simulateChatLinkBtn" type="button">
+                Open r4 chat link
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <button class="wb-topbar-btn" id="locateBtn" type="button" title="Locate screen, revision, or pin (⌘K or /)">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+            <circle cx="6.2" cy="6.2" r="4.2" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M9.5 9.5L12.5 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          <span class="wb-topbar-btn-label">Locate</span>
+          <kbd class="wb-kbd">/</kbd>
+        </button>
+
+        <button class="wb-topbar-btn wb-inspector-toggle" id="inspectorToggleBtn" type="button" aria-pressed="true" title="Toggle inspector (I)">
+          <svg width="15" height="15" viewBox="0 0 15 15" fill="none" aria-hidden="true">
+            <rect x="1.5" y="2" width="12" height="11" rx="2" stroke="currentColor" stroke-width="1.4"/>
+            <path d="M9.5 2V13" stroke="currentColor" stroke-width="1.4"/>
+          </svg>
+          <span class="wb-topbar-btn-label">Inspector</span>
+        </button>
+      </div>
+    </header>
+    <!-- /wb:component -->
+
+    <!-- Mobile page menu dropdown (kept outside topbar region to avoid nesting issues) -->
+    <div class="wb-mobile-page-menu" id="mobilePageMenu" role="menu" hidden></div>
+
+    <!-- Main workspace body -->
+    <main class="wb-workspace-body">
+
+      <!-- wb:component canvas-stage -->
+      <section class="wb-canvas-stage" id="canvasStage" data-wb-id="canvas-stage" aria-label="Infinite design canvas" tabindex="0">
+        <!-- Milestone arrival banner (non-intrusive, never steals camera or draft) -->
+        <div class="wb-milestone-banner" id="milestoneBanner" role="status" aria-live="polite" hidden>
+          <span class="wb-milestone-dot" aria-hidden="true"></span>
+          <span class="wb-milestone-msg" id="milestoneMsg"></span>
+          <div class="wb-milestone-actions">
+            <button class="wb-btn wb-btn-xs wb-btn-ghost" id="milestoneStayBtn" type="button">Stay locked</button>
+            <button class="wb-btn wb-btn-xs wb-btn-primary" id="milestoneSwitchBtn" type="button">View new rev</button>
+          </div>
+        </div>
+
+        <!-- Infinite transformed plane -->
+        <div class="wb-canvas-viewport" id="canvasViewport">
+          <div class="wb-canvas-world" id="canvasWorld">
+            <!-- Artboards rendered by app.js -->
+          </div>
+        </div>
+
+        <!-- Pinned comparisons deck (shown when Pins tab is active) -->
+        <div class="wb-pins-view" id="pinsView" hidden>
+          <!-- populated by app.js -->
+        </div>
+
+        <!-- Empty state / clipboard status helper -->
+        <div class="wb-clipboard-indicator" id="clipboardIndicator" hidden>
+          <span id="clipboardIndicatorText"></span>
+          <button class="wb-btn wb-btn-xs wb-btn-primary" id="pasteFloatingBtn" type="button">Paste here</button>
+        </div>
+      </section>
+      <!-- /wb:component -->
+
+      <!-- wb:component inspector-drawer -->
+      <aside class="wb-inspector" id="inspectorDrawer" data-wb-id="inspector-drawer" aria-label="Selection inspector">
+        <div class="wb-inspector-handle" id="inspectorMobileHandle" aria-hidden="true"><span></span></div>
+        <div class="wb-inspector-content" id="inspectorContent">
+          <!-- populated by app.js -->
+        </div>
+      </aside>
+      <!-- /wb:component -->
+
+    </main>
+
+    <!-- wb:component canvas-hud -->
+    <div class="wb-canvas-hud" id="canvasHud" data-wb-id="canvas-hud" role="toolbar" aria-label="Canvas controls">
+      <div class="wb-hud-group" role="group" aria-label="Pointer tool">
+        <button class="wb-hud-btn is-active" id="toolSelectBtn" type="button" title="Select & arrange screens (V)" aria-pressed="true">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 2L11.5 6.8L7.4 7.8L5.8 11.8L3 2Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="wb-hud-btn" id="toolPanBtn" type="button" title="Pan canvas (H or hold Space)" aria-pressed="false">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M5.5 6.8V3.2C5.5 2.7 5.9 2.3 6.4 2.3C6.9 2.3 7.3 2.7 7.3 3.2V6.3M7.3 5.7V2.7C7.3 2.2 7.7 1.8 8.2 1.8C8.7 1.8 9.1 2.2 9.1 2.7V6.3M9.1 5.9V3.8C9.1 3.3 9.5 2.9 10 2.9C10.5 2.9 10.9 3.3 10.9 3.8V8.4C10.9 10.6 9.3 12.2 7.1 12.2C5.2 12.2 4 11.1 3.2 9.5L2.3 7.7C2 7.1 2.2 6.5 2.8 6.3C3.3 6.1 3.9 6.3 4.2 6.8L5.5 8.6" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+
+      <span class="wb-hud-divider" aria-hidden="true"></span>
+
+      <div class="wb-hud-group" role="group" aria-label="Zoom controls">
+        <button class="wb-hud-btn" id="zoomOutBtn" type="button" title="Zoom out (-)" aria-label="Zoom out">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3.2 7H10.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </button>
+        <button class="wb-hud-zoom-val" id="zoomResetBtn" type="button" title="Reset zoom to 100% (0)">82%</button>
+        <button class="wb-hud-btn" id="zoomInBtn" type="button" title="Zoom in (+)" aria-label="Zoom in">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 3.2V10.8M3.2 7H10.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </button>
+        <button class="wb-hud-btn wb-hud-fit" id="zoomFitBtn" type="button" title="Fit page to screen (F)">Fit</button>
+      </div>
+
+      <span class="wb-hud-divider wb-hud-desktop-only" aria-hidden="true"></span>
+
+      <div class="wb-hud-group wb-hud-desktop-only" role="group" aria-label="Screen clipboard">
+        <button class="wb-hud-btn" id="hudCutBtn" type="button" title="Cut selected screen (⌘X)">Cut</button>
+        <button class="wb-hud-btn" id="hudCopyBtn" type="button" title="Copy selected screen (⌘C)">Copy</button>
+        <button class="wb-hud-btn" id="hudPasteBtn" type="button" title="Paste screen (⌘V)" disabled>Paste</button>
+      </div>
+    </div>
+    <!-- /wb:component -->
+
+    <!-- Mobile quick-action dock (shown only on phone canvas view when inspector sheet is collapsed) -->
+    <div class="wb-mobile-dock" id="mobileDock" aria-label="Selected screen actions" hidden>
+      <div class="wb-mobile-dock-top">
+        <div class="wb-mobile-dock-info">
+          <span class="wb-mobile-dock-title" id="mobileDockTitle">Selection toolbar</span>
+          <span class="wb-rev-chip" id="mobileDockRev">r4</span>
+        </div>
+        <div class="wb-mobile-dock-nav">
+          <button type="button" class="wb-btn wb-btn-ghost wb-btn-xs" id="mobilePrevFrameBtn" aria-label="Previous screen">‹</button>
+          <span class="wb-mobile-dock-counter" id="mobileDockCounter">1 / 2</span>
+          <button type="button" class="wb-btn wb-btn-ghost wb-btn-xs" id="mobileNextFrameBtn" aria-label="Next screen">›</button>
+        </div>
+      </div>
+      <div class="wb-mobile-dock-actions">
+        <button type="button" class="wb-btn wb-btn-primary wb-btn-sm" id="mobileOpenScreenBtn">Open screen</button>
+        <button type="button" class="wb-btn wb-btn-subtle wb-btn-sm" id="mobileCompareBtn">r3 ↔ r4</button>
+        <button type="button" class="wb-btn wb-btn-subtle wb-btn-sm" id="mobileCopyRefBtn">Copy ref</button>
+        <button type="button" class="wb-btn wb-btn-subtle wb-btn-sm" id="mobileDetailsBtn">Details</button>
+      </div>
+    </div>
+
+    <!-- wb:component review-sheet -->
+    <section class="wb-review-sheet" id="reviewSheet" data-wb-id="review-sheet" role="dialog" aria-modal="true" aria-label="Revision review and comparison" hidden>
+      <header class="wb-review-header">
+        <div class="wb-review-header-left">
+          <button class="wb-btn wb-btn-subtle wb-back-btn" id="reviewBackBtn" type="button" title="Return to exact canvas view (Esc)">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+              <path d="M8.5 3L4.5 7L8.5 11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span id="reviewBackLabel">Canvas</span>
+          </button>
+          <div class="wb-review-title-block">
+            <div class="wb-review-eyebrow" id="reviewEyebrow">Patterns · Pinned comparison</div>
+            <h1 class="wb-review-title" id="reviewTitle">Selection toolbar</h1>
+          </div>
+        </div>
+
+        <div class="wb-review-controls">
+          <div class="wb-segmented" id="reviewModeTabs" role="tablist" aria-label="Comparison layout">
+            <button class="wb-seg-btn is-active" data-mode="split" role="tab" aria-selected="true" type="button">Side by side</button>
+            <button class="wb-seg-btn" data-mode="after" role="tab" aria-selected="false" type="button">r4 After</button>
+            <button class="wb-seg-btn" data-mode="before" role="tab" aria-selected="false" type="button">r3 Before</button>
+          </div>
+
+          <div class="wb-rev-pickers" id="reviewRevPickers">
+            <label class="wb-rev-select-wrap">
+              <span class="wb-rev-select-lbl">Base</span>
+              <select class="wb-rev-select" id="baseRevSelect" aria-label="Base revision"></select>
+            </label>
+            <span class="wb-rev-arrow" aria-hidden="true">→</span>
+            <label class="wb-rev-select-wrap">
+              <span class="wb-rev-select-lbl">Head</span>
+              <select class="wb-rev-select" id="headRevSelect" aria-label="Head revision"></select>
+            </label>
+          </div>
+
+          <div class="wb-review-actions">
+            <button class="wb-btn wb-btn-subtle wb-btn-sm" id="reviewPickCompBtn" type="button" aria-pressed="false" title="Inspect & copy stable component reference">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M5 2.5H2.5V5M9 2.5H11.5V5M5 11.5H2.5V9M9 11.5H11.5V9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>Copy ref</span>
+            </button>
+            <button class="wb-btn wb-btn-subtle wb-btn-sm" id="reviewPinBtn" type="button" aria-pressed="true">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M8.8 2.2L11.8 5.2L10.3 6.7L9.3 6.2L7 8.5L7.4 10.2L6.2 11.4L4.4 9.6L2.2 11.8L4.4 9.6L2.6 7.8L3.8 6.6L5.5 7L7.8 4.7L7.3 3.7L8.8 2.2Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+              <span id="reviewPinLabel">Pinned</span>
+            </button>
+            <button class="wb-btn wb-btn-primary wb-btn-sm" id="reviewAddNoteBtn" type="button" aria-pressed="false">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2.5 3.5C2.5 2.95 2.95 2.5 3.5 2.5H10.5C11.05 2.5 11.5 2.95 11.5 3.5V8.5C11.5 9.05 11.05 9.5 10.5 9.5H5.5L2.5 12V3.5Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/></svg>
+              <span>Add note</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Focused change summary strip (essential for chat-link entry & fast review) -->
+      <div class="wb-review-summary" id="reviewSummaryStrip">
+        <div class="wb-review-summary-copy" id="reviewSummaryCopy"></div>
+        <div class="wb-review-summary-meta" id="reviewSummaryMeta"></div>
+      </div>
+
+      <!-- Review workspace: stage + notes rail -->
+      <div class="wb-review-body">
+        <div class="wb-review-stage" id="reviewStage">
+          <!-- Rendered single or side-by-side comparison frames -->
+        </div>
+
+        <aside class="wb-review-rail" id="reviewRail" aria-label="Revision notes and details">
+          <div class="wb-rail-tabs" role="tablist">
+            <button class="wb-rail-tab is-active" data-rail="notes" role="tab" aria-selected="true" type="button">
+              Feedback <span class="wb-count-pill" id="reviewNotesCount">0</span>
+            </button>
+            <button class="wb-rail-tab" data-rail="components" role="tab" aria-selected="false" type="button">
+              Components
+            </button>
+          </div>
+          <div class="wb-rail-body" id="reviewRailBody"></div>
+        </aside>
+      </div>
+    </section>
+    <!-- /wb:component -->
+
+    <!-- wb:component locate-palette -->
+    <div class="wb-palette-backdrop" id="locatePalette" data-wb-id="locate-palette" role="dialog" aria-modal="true" aria-label="Locate screen or revision" hidden>
+      <div class="wb-palette-card">
+        <div class="wb-palette-input-row">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="7" cy="7" r="4.8" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M10.8 10.8L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          <input id="locateInput" class="wb-palette-input" type="text" placeholder="Locate screen, page, revision, or pinned pair…" autocomplete="off" spellcheck="false" />
+          <kbd class="wb-kbd">Esc</kbd>
+        </div>
+        <div class="wb-palette-results" id="locateResults" role="listbox"></div>
+        <div class="wb-palette-foot">
+          <span><kbd class="wb-kbd">↑↓</kbd> Navigate</span>
+          <span><kbd class="wb-kbd">↵</kbd> Jump &amp; center</span>
+          <span><kbd class="wb-kbd">C</kbd> Compare revisions</span>
+        </div>
+      </div>
+    </div>
+    <!-- /wb:component -->
+
+    <!-- Toast notification (includes sandbox-safe copy fallback pill when needed) -->
+    <div class="wb-toast-region" id="toastRegion" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

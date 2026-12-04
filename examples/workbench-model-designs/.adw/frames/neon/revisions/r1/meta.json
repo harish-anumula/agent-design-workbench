@@ -1,0 +1,40 @@
+{
+  "id": "r1",
+  "label": "Initial studio light-table workspace with canvas, inspector, and r3/r4 review sheet",
+  "agent": "Neon High",
+  "createdAt": "2026-12-04T11:25:20.933Z",
+  "changedFiles": [
+    "app.js",
+    "data.js",
+    "index.html",
+    "styles.css"
+  ],
+  "changedFileCount": 4,
+  "changedComponents": [
+    {
+      "file": "index.html",
+      "id": "workspace-topbar"
+    },
+    {
+      "file": "index.html",
+      "id": "canvas-stage"
+    },
+    {
+      "file": "index.html",
+      "id": "inspector-drawer"
+    },
+    {
+      "file": "index.html",
+      "id": "canvas-hud"
+    },
+    {
+      "file": "index.html",
+      "id": "review-sheet"
+    },
+    {
+      "file": "index.html",
+      "id": "locate-palette"
+    }
+  ],
+  "changedComponentCount": 6
+}

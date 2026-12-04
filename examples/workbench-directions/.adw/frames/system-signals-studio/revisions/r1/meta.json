@@ -1,0 +1,30 @@
+{
+  "id": "r1",
+  "label": "Original r3 · Activity & recovery",
+  "agent": "Studio baseline",
+  "createdAt": "2026-12-04T07:44:00.940Z",
+  "changedFiles": [
+    "index.html",
+    "system.css"
+  ],
+  "changedFileCount": 2,
+  "changedComponents": [
+    {
+      "file": "index.html",
+      "id": "masthead"
+    },
+    {
+      "file": "index.html",
+      "id": "title"
+    },
+    {
+      "file": "index.html",
+      "id": "activity-surface"
+    },
+    {
+      "file": "index.html",
+      "id": "status-choices"
+    }
+  ],
+  "changedComponentCount": 4
+}

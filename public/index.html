@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f8f7f4">
+  <title>Design Workbench</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/board.css">
+  <script src="/board.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="app" id="app">
+    <nav class="rail" id="rail" aria-label="Pages and screens"></nav>
+    <main id="main" tabindex="-1" aria-busy="true">
+      <div class="empty"><p>Loading design workbench…</p></div>
+    </main>
+    <aside class="inspector" id="inspector" aria-label="Details"></aside>
+  </div>
+  <div class="scrim" id="scrim" data-action="close-nav" hidden></div>
+  <dialog class="dialog" id="dialog" aria-labelledby="dialog-heading"></dialog>
+  <div id="notice" class="notice" role="status"></div>
+</body>
+</html>

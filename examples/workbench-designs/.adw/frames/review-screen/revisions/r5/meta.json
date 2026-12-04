@@ -1,0 +1,15 @@
+{
+  "id": "r5",
+  "label": "Open phone comparisons at the changed component",
+  "agent": "review-designer",
+  "createdAt": "2026-12-04T07:39:28.279Z",
+  "changedFiles": [
+    "review.css",
+    "review.js"
+  ],
+  "changedFileCount": 2,
+  "changedComponents": [],
+  "changedComponentCount": 0,
+  "parentRevision": "r4",
+  "baseRevision": "r4"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "r4",
+  "label": "Select a copyable reference while clipboard permission resolves",
+  "agent": "Feedback",
+  "createdAt": "2026-12-04T07:50:21.643Z",
+  "changedFiles": [
+    "index.html"
+  ],
+  "changedFileCount": 1,
+  "changedComponents": [],
+  "changedComponentCount": 0,
+  "parentRevision": "r3",
+  "baseRevision": "r3"
+}

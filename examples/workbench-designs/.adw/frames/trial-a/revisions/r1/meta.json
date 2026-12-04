@@ -1,0 +1,26 @@
+{
+  "id": "r1",
+  "label": "Timed design sample",
+  "agent": "Experiment",
+  "createdAt": "2026-12-04T07:36:15.517Z",
+  "changedFiles": [
+    "index.html",
+    "system.css"
+  ],
+  "changedFileCount": 2,
+  "changedComponents": [
+    {
+      "file": "index.html",
+      "id": "review-header"
+    },
+    {
+      "file": "index.html",
+      "id": "revision-stage"
+    },
+    {
+      "file": "index.html",
+      "id": "decision-panel"
+    }
+  ],
+  "changedComponentCount": 3
+}

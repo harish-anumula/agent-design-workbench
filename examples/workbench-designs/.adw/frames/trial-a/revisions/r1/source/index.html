@@ -1,0 +1,1019 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Review r4 — Weekly On-Call Rotation &amp; Escalation Handoff Schedule Card</title>
+  <link rel="stylesheet" href="./system.css">
+  <style>
+    .review-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: var(--s4) var(--s4) var(--s6);
+      display: grid;
+      gap: var(--s4);
+    }
+
+    /* Header */
+    .review-header {
+      display: grid;
+      gap: 6px;
+    }
+
+    .meta-strip {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--s2);
+      font-size: 0.8125rem;
+      color: var(--muted);
+    }
+
+    .agent-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--wash);
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 0.78rem;
+      line-height: 1.35;
+    }
+
+    .agent-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex: 0 0 auto;
+    }
+
+    .rev-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    .review-title {
+      margin: 0;
+      font-size: clamp(1.125rem, 0.98rem + 0.85vw, 1.45rem);
+      font-weight: 650;
+      line-height: 1.24;
+      letter-spacing: -0.015em;
+      overflow-wrap: anywhere;
+    }
+
+    .review-summary {
+      margin: 0;
+      max-width: 66ch;
+      font-size: 0.9rem;
+      line-height: 1.44;
+      color: var(--muted);
+    }
+
+    /* Main responsive layout */
+    .review-main {
+      display: grid;
+      gap: var(--s4);
+      align-items: start;
+    }
+
+    /* Stage panel */
+    .stage-panel {
+      display: grid;
+      gap: var(--s2);
+      min-width: 0;
+    }
+
+    .stage-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--s2);
+    }
+
+    .version-tabs {
+      display: inline-flex;
+      max-width: 100%;
+    }
+
+    .version-tabs .wb-button {
+      border-color: transparent;
+      background: transparent;
+      min-height: 34px;
+      padding: 5px 11px;
+      font-size: 0.84rem;
+    }
+
+    .version-tabs .wb-button:hover {
+      background: var(--paper);
+    }
+
+    .version-tabs .wb-button[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .stage-hint {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .stage-frame {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .stage-canvas {
+      padding: var(--s4);
+      min-width: 0;
+    }
+
+    .compare-grid {
+      display: grid;
+      gap: var(--s3);
+      grid-template-columns: 1fr;
+    }
+
+    .compare-grid[data-mode="after"] .slot-before,
+    .compare-grid[data-mode="before"] .slot-after {
+      display: none;
+    }
+
+    .compare-grid:not([data-mode="compare"]) .version-slot {
+      max-width: 440px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .version-slot {
+      display: grid;
+      gap: 6px;
+      min-width: 0;
+      align-content: start;
+    }
+
+    .slot-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s2);
+      flex-wrap: wrap;
+    }
+
+    .slot-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .slot-tag.is-proposed {
+      color: var(--accent);
+      background: var(--wash);
+      border-color: #d3ccf2;
+    }
+
+    .slot-tag-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .slot-note {
+      font-size: 0.74rem;
+      color: var(--muted);
+      background: var(--paper);
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    /* ============================================================
+       Fictional Component: Schedule Card (Before r3 vs After r4)
+       ============================================================ */
+    .sched-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 13px 14px;
+      min-width: 0;
+    }
+
+    /* BEFORE (r3): flat hierarchy, buried time & overlap, cramped footer */
+    .sched-before {
+      display: grid;
+      gap: 8px;
+    }
+
+    .sched-before .sb-kicker {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .sched-before .sb-person {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    .sched-before .sb-meta-list {
+      display: grid;
+      gap: 3px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-size: 0.8125rem;
+      line-height: 1.4;
+      color: var(--muted);
+    }
+
+    .sched-before .sb-footer {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      padding-top: 8px;
+      border-top: 1px solid var(--line);
+    }
+
+    .sched-before .sb-chip {
+      font-size: 0.72rem;
+      color: var(--muted);
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 2px 7px;
+    }
+
+    /* AFTER (r4): crisp single-row time + warning badge, clear responder hierarchy */
+    .sched-after {
+      display: grid;
+      gap: 10px;
+      border-color: #c8c3e6;
+      box-shadow: 0 2px 10px #5140b812;
+    }
+
+    .sa-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 4px 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .sa-window {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 5px;
+      font-weight: 650;
+      font-size: 0.8125rem;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .sa-tz {
+      font-weight: 500;
+      color: var(--muted);
+      font-size: 0.73rem;
+    }
+
+    .sa-alert {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #fdf3e7;
+      border: 1px solid #e7c89c;
+      color: var(--warning);
+      font-size: 0.72rem;
+      font-weight: 600;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+
+    .sa-roster {
+      display: grid;
+      gap: 5px;
+    }
+
+    .sa-primary-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 4px 8px;
+    }
+
+    .sa-primary-name {
+      font-size: 0.975rem;
+      font-weight: 650;
+      color: var(--ink);
+    }
+
+    .sa-role {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--positive);
+      background: #eaf4ef;
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+
+    .sa-subrow {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 3px 10px;
+      font-size: 0.8125rem;
+      color: var(--muted);
+    }
+
+    .sa-subrow strong {
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .sa-channel {
+      font-size: 0.73rem;
+      color: var(--muted);
+    }
+
+    /* Clean solid change summary strip below dotted canvas */
+    .change-list {
+      margin: 0;
+      padding: 10px var(--s4);
+      border-top: 1px solid var(--line);
+      background: var(--surface);
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 16px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .change-list li {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .change-mark {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* Decision & Note panel */
+    .decision-panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: var(--s4);
+      display: grid;
+      gap: var(--s3);
+      min-width: 0;
+    }
+
+    .decision-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--s2);
+    }
+
+    .decision-title {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 650;
+    }
+
+    .decision-status {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--paper);
+      color: var(--muted);
+      border: 1px solid var(--line);
+    }
+
+    .decision-status[data-state="approved"] {
+      background: #eaf4ef;
+      border-color: #b7dac8;
+      color: var(--positive);
+    }
+
+    .decision-status[data-state="changes"] {
+      background: #fdf3e7;
+      border-color: #e7c89c;
+      color: var(--warning);
+    }
+
+    .decision-status[data-state="noted"] {
+      background: var(--wash);
+      border-color: #ccc5ee;
+      color: var(--accent);
+    }
+
+    .decision-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--s2);
+    }
+
+    .decision-actions .wb-button {
+      flex: 1 1 130px;
+    }
+
+    .decision-actions .wb-button.is-changes[aria-pressed="true"] {
+      background: #fdf3e7;
+      border-color: var(--warning);
+      color: var(--warning);
+    }
+
+    .note-form {
+      display: grid;
+      gap: var(--s2);
+      padding-top: var(--s3);
+      border-top: 1px solid var(--line);
+    }
+
+    .note-form[hidden] {
+      display: none;
+    }
+
+    .note-label-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 4px 8px;
+    }
+
+    .note-label-row .wb-label {
+      margin-bottom: 0;
+      font-size: 0.84rem;
+    }
+
+    .note-target {
+      font-size: 0.73rem;
+      color: var(--muted);
+    }
+
+    .note-textarea {
+      resize: vertical;
+      min-height: 74px;
+      font-size: 0.875rem;
+      line-height: 1.45;
+    }
+
+    .note-error {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--danger);
+    }
+
+    .note-error[hidden] {
+      display: none;
+    }
+
+    .note-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--s2);
+    }
+
+    .kbd-hint {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    kbd {
+      font: 500 0.7rem/1.3 var(--mono);
+      padding: 1px 5px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: var(--paper);
+      color: var(--ink);
+    }
+
+    .reopen-note {
+      justify-self: start;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--accent);
+      font-size: 0.84rem;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .reopen-note[hidden] {
+      display: none;
+    }
+
+    /* Local submitted notes */
+    .notes-list {
+      margin: 0;
+      padding: var(--s3) 0 0;
+      border-top: 1px solid var(--line);
+      list-style: none;
+      display: grid;
+      gap: var(--s2);
+    }
+
+    .notes-list[hidden] {
+      display: none;
+    }
+
+    .note-item {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 9px 11px;
+      display: grid;
+      gap: 4px;
+    }
+
+    .note-item-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s2);
+      font-size: 0.73rem;
+      color: var(--muted);
+    }
+
+    .note-item-body {
+      margin: 0;
+      font-size: 0.86rem;
+      line-height: 1.45;
+      color: var(--ink);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .note-remove {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.74rem;
+      padding: 2px 4px;
+      border-radius: 4px;
+    }
+
+    .note-remove:hover {
+      color: var(--danger);
+      background: var(--surface);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 600px) {
+      .review-shell {
+        padding: var(--s3) var(--s3) var(--s5);
+        gap: var(--s3);
+      }
+
+      .stage-canvas {
+        padding: var(--s3);
+      }
+
+      .change-list {
+        padding: 9px var(--s3);
+      }
+
+      .decision-panel {
+        padding: var(--s3);
+      }
+
+      .version-tabs {
+        width: 100%;
+      }
+
+      .version-tabs .wb-button {
+        flex: 1 1 0;
+        min-height: 36px;
+        padding: 5px 8px;
+      }
+
+      .stage-hint,
+      .kbd-hint {
+        display: none;
+      }
+
+      .note-textarea {
+        font-size: 16px;
+      }
+    }
+
+    @media (min-width: 960px) {
+      .review-shell {
+        padding: var(--s6) var(--s5) var(--s7);
+        gap: var(--s5);
+      }
+
+      .review-main {
+        grid-template-columns: minmax(0, 1.65fr) minmax(300px, 0.85fr);
+        gap: var(--s5);
+      }
+
+      .compare-grid[data-mode="compare"] {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--s3);
+      }
+
+      .decision-panel {
+        position: sticky;
+        top: var(--s5);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="review-shell">
+    <!-- wb:component review-header -->
+    <header class="review-header">
+      <div class="meta-strip">
+        <span class="agent-pill">
+          <span class="agent-dot" aria-hidden="true"></span>
+          Kira &middot; Layout Agent
+        </span>
+        <span class="rev-badge wb-mono">r3 &rarr; r4</span>
+      </div>
+      <h1 class="review-title">Weekly On-Call Rotation &amp; Escalation Handoff Schedule Card</h1>
+      <p class="review-summary">
+        Moved shift time, timezone, and the 30m overlap badge to row 1, and dropped the wrapping 3-chip footer for cleaner scanning on mobile.
+      </p>
+    </header>
+    <!-- /wb:component -->
+
+    <div class="review-main">
+      <!-- wb:component revision-stage -->
+      <section class="stage-panel" aria-labelledby="stage-heading">
+        <h2 id="stage-heading" class="sr-only">Component revision comparison</h2>
+
+        <div class="stage-controls">
+          <div class="wb-toolbar version-tabs" role="group" aria-label="Switch revision view">
+            <button type="button" class="wb-button" data-view="compare" aria-pressed="true">Compare</button>
+            <button type="button" class="wb-button" data-view="after" aria-pressed="false">After <span class="wb-mono">r4</span></button>
+            <button type="button" class="wb-button" data-view="before" aria-pressed="false">Before <span class="wb-mono">r3</span></button>
+          </div>
+          <span class="stage-hint wb-mono" id="active-view-label">r3 vs r4 &middot; Arrow keys switch</span>
+        </div>
+
+        <div class="stage-frame">
+          <div class="stage-canvas wb-grid">
+            <div class="compare-grid" id="compare-grid" data-mode="compare">
+              <!-- Before r3 -->
+              <div class="version-slot slot-before">
+                <div class="slot-head">
+                  <span class="slot-tag">
+                    <span class="slot-tag-dot" aria-hidden="true"></span>
+                    Before &middot; <span class="wb-mono">r3</span>
+                  </span>
+                  <span class="slot-note">Shipped</span>
+                </div>
+
+                <article class="sched-card sched-before" aria-label="Schedule card before revision r3">
+                  <div class="sb-kicker">Payments API &middot; On-call rotation</div>
+                  <h3 class="sb-person">Nadia Okafor</h3>
+                  <ul class="sb-meta-list">
+                    <li>Primary &middot; Backup: Tomasz Zielinski</li>
+                    <li>Tue Dec 8, 09:00&ndash;17:00</li>
+                    <li>Handoff: 30m overlap with prior shift</li>
+                  </ul>
+                  <div class="sb-footer">
+                    <span class="sb-chip">#ops-payments</span>
+                    <span class="sb-chip">TZ: local</span>
+                    <span class="sb-chip">Overlap 30m</span>
+                  </div>
+                </article>
+              </div>
+
+              <!-- After r4 -->
+              <div class="version-slot slot-after">
+                <div class="slot-head">
+                  <span class="slot-tag is-proposed">
+                    <span class="slot-tag-dot" aria-hidden="true"></span>
+                    After &middot; <span class="wb-mono">r4</span>
+                  </span>
+                  <span class="slot-note">Proposed</span>
+                </div>
+
+                <article class="sched-card sched-after" aria-label="Schedule card after revision r4">
+                  <div class="sa-top">
+                    <span class="sa-window">
+                      Tue 8 Dec &middot; 09:00&ndash;17:00
+                      <span class="sa-tz wb-mono">IST</span>
+                    </span>
+                    <span class="sa-alert" role="status">30m overlap</span>
+                  </div>
+
+                  <div class="sa-roster">
+                    <div class="sa-primary-row">
+                      <span class="sa-primary-name">Nadia Okafor</span>
+                      <span class="sa-role">Primary</span>
+                    </div>
+                    <div class="sa-subrow">
+                      <span>Backup: <strong>Tomasz Zielinski</strong></span>
+                      <span class="sa-channel wb-mono">Payments API &middot; #ops-payments</span>
+                    </div>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </div>
+
+          <ul class="change-list" aria-label="Key changes in r4">
+            <li><span class="change-mark" aria-hidden="true">+</span> Explicit IST timezone &amp; overlap pill on row 1</li>
+            <li><span class="change-mark" aria-hidden="true">&minus;</span> Removed 3-chip footer wrap</li>
+          </ul>
+        </div>
+      </section>
+      <!-- /wb:component -->
+
+      <!-- wb:component decision-panel -->
+      <aside class="decision-panel" aria-labelledby="decision-heading">
+        <div class="decision-head">
+          <h2 id="decision-heading" class="decision-title">Your decision</h2>
+          <span class="decision-status" id="decision-status" data-state="pending">Pending</span>
+        </div>
+
+        <div class="decision-actions">
+          <button type="button" class="wb-button primary" id="approve-btn" aria-pressed="false">Approve r4</button>
+          <button type="button" class="wb-button is-changes" id="changes-btn" aria-pressed="false">Request tweak</button>
+        </div>
+
+        <button type="button" class="reopen-note" id="reopen-note-btn" hidden>Add an optional note for Kira</button>
+
+        <form class="note-form" id="note-form" novalidate>
+          <div class="note-label-row">
+            <label class="wb-label" for="note-input">Optional note for Kira</label>
+            <span class="note-target wb-mono" id="note-target">On r3 &rarr; r4</span>
+          </div>
+          <textarea
+            id="note-input"
+            class="wb-field note-textarea"
+            rows="3"
+            placeholder="Optional feedback, or leave blank if r4 looks good..."
+            aria-describedby="note-error note-kbd-hint"
+          ></textarea>
+          <p class="note-error" id="note-error" role="alert" hidden>Type a note before sending, or choose Approve r4.</p>
+          <div class="note-footer">
+            <span class="kbd-hint" id="note-kbd-hint"><kbd>&#8984;</kbd>/<kbd>Ctrl</kbd> + <kbd>Enter</kbd> to send</span>
+            <button type="submit" class="wb-button" id="submit-note-btn">Send note</button>
+          </div>
+        </form>
+
+        <ul class="notes-list" id="notes-list" aria-label="Local review notes" hidden></ul>
+        <div class="sr-only" id="live-region" aria-live="polite" aria-atomic="true"></div>
+      </aside>
+      <!-- /wb:component -->
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const viewButtons = Array.from(document.querySelectorAll('[data-view]'));
+      const compareGrid = document.getElementById('compare-grid');
+      const activeViewLabel = document.getElementById('active-view-label');
+      const noteTarget = document.getElementById('note-target');
+      const approveBtn = document.getElementById('approve-btn');
+      const changesBtn = document.getElementById('changes-btn');
+      const reopenNoteBtn = document.getElementById('reopen-note-btn');
+      const decisionStatus = document.getElementById('decision-status');
+      const noteForm = document.getElementById('note-form');
+      const noteInput = document.getElementById('note-input');
+      const noteError = document.getElementById('note-error');
+      const notesList = document.getElementById('notes-list');
+      const liveRegion = document.getElementById('live-region');
+
+      const VIEW_META = {
+        compare: { label: 'r3 vs r4 \u00b7 Arrow keys switch', target: 'r3 \u2192 r4' },
+        after: { label: 'After (r4) \u00b7 Proposed', target: 'r4' },
+        before: { label: 'Before (r3) \u00b7 Shipped', target: 'r3' }
+      };
+
+      let currentView = 'compare';
+      let decision = 'pending'; // 'pending' | 'approved' | 'changes'
+      const notes = [];
+
+      function announce(msg) {
+        liveRegion.textContent = '';
+        requestAnimationFrame(function () {
+          liveRegion.textContent = msg;
+        });
+      }
+
+      function setView(view) {
+        if (!VIEW_META[view]) return;
+        currentView = view;
+        compareGrid.dataset.mode = view;
+        viewButtons.forEach(function (btn) {
+          btn.setAttribute('aria-pressed', String(btn.dataset.view === view));
+        });
+        activeViewLabel.textContent = VIEW_META[view].label;
+        noteTarget.textContent = 'On ' + VIEW_META[view].target;
+        announce('Switched view to ' + VIEW_META[view].target);
+      }
+
+      function updateDecisionUI() {
+        approveBtn.setAttribute('aria-pressed', String(decision === 'approved'));
+        changesBtn.setAttribute('aria-pressed', String(decision === 'changes'));
+        approveBtn.textContent = decision === 'approved' ? 'Approved r4 \u2713' : 'Approve r4';
+
+        if (decision === 'approved') {
+          decisionStatus.dataset.state = 'approved';
+          decisionStatus.textContent = notes.length ? 'Approved with note' : 'Approved (no note)';
+        } else if (decision === 'changes') {
+          decisionStatus.dataset.state = 'changes';
+          decisionStatus.textContent = notes.length ? 'Tweak requested' : 'Needs note';
+        } else if (notes.length) {
+          decisionStatus.dataset.state = 'noted';
+          decisionStatus.textContent = notes.length === 1 ? '1 note sent' : notes.length + ' notes sent';
+        } else {
+          decisionStatus.dataset.state = 'pending';
+          decisionStatus.textContent = 'Pending';
+        }
+      }
+
+      function renderNotes() {
+        notesList.innerHTML = '';
+        if (!notes.length) {
+          notesList.hidden = true;
+          updateDecisionUI();
+          return;
+        }
+        notesList.hidden = false;
+        notes.forEach(function (item) {
+          const li = document.createElement('li');
+          li.className = 'note-item';
+
+          const meta = document.createElement('div');
+          meta.className = 'note-item-meta';
+
+          const tag = document.createElement('span');
+          tag.className = 'wb-mono';
+          tag.textContent = 'You \u00b7 ' + item.context + ' \u00b7 ' + item.time;
+
+          const removeBtn = document.createElement('button');
+          removeBtn.type = 'button';
+          removeBtn.className = 'note-remove';
+          removeBtn.textContent = 'Remove';
+          removeBtn.setAttribute('aria-label', 'Remove note');
+          removeBtn.addEventListener('click', function () {
+            const idx = notes.indexOf(item);
+            if (idx !== -1) {
+              notes.splice(idx, 1);
+              renderNotes();
+              announce('Note removed.');
+            }
+          });
+
+          const body = document.createElement('p');
+          body.className = 'note-item-body';
+          body.textContent = item.text;
+
+          meta.appendChild(tag);
+          meta.appendChild(removeBtn);
+          li.appendChild(meta);
+          li.appendChild(body);
+          notesList.appendChild(li);
+        });
+        updateDecisionUI();
+      }
+
+      function clearNoteError() {
+        noteInput.removeAttribute('aria-invalid');
+        noteError.hidden = true;
+      }
+
+      function submitNote() {
+        const text = noteInput.value.trim();
+        if (!text) {
+          noteInput.setAttribute('aria-invalid', 'true');
+          noteError.hidden = false;
+          noteInput.focus();
+          return;
+        }
+        clearNoteError();
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        notes.unshift({
+          text: text,
+          context: VIEW_META[currentView].target,
+          time: hh + ':' + mm
+        });
+        noteInput.value = '';
+        renderNotes();
+        announce('Local note saved for Kira on ' + VIEW_META[currentView].target + '.');
+      }
+
+      viewButtons.forEach(function (btn, index) {
+        btn.addEventListener('click', function () {
+          setView(btn.dataset.view);
+        });
+        btn.addEventListener('keydown', function (e) {
+          if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+            e.preventDefault();
+            const dir = e.key === 'ArrowRight' ? 1 : -1;
+            const next = viewButtons[(index + dir + viewButtons.length) % viewButtons.length];
+            next.focus();
+            setView(next.dataset.view);
+          }
+        });
+      });
+
+      approveBtn.addEventListener('click', function () {
+        decision = decision === 'approved' ? 'pending' : 'approved';
+        if (decision === 'approved' && !noteInput.value.trim()) {
+          noteForm.hidden = true;
+          reopenNoteBtn.hidden = false;
+          clearNoteError();
+        } else {
+          noteForm.hidden = false;
+          reopenNoteBtn.hidden = true;
+        }
+        updateDecisionUI();
+        announce(decision === 'approved' ? 'Revision r4 approved without a note.' : 'Approval cleared.');
+      });
+
+      changesBtn.addEventListener('click', function () {
+        decision = decision === 'changes' ? 'pending' : 'changes';
+        noteForm.hidden = false;
+        reopenNoteBtn.hidden = true;
+        updateDecisionUI();
+        if (decision === 'changes') {
+          noteInput.focus();
+          announce('Marked as request tweak. Type a note for Kira.');
+        } else {
+          announce('Tweak request cleared.');
+        }
+      });
+
+      reopenNoteBtn.addEventListener('click', function () {
+        noteForm.hidden = false;
+        reopenNoteBtn.hidden = true;
+        noteInput.focus();
+      });
+
+      noteForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        submitNote();
+      });
+
+      noteInput.addEventListener('input', function () {
+        if (noteInput.getAttribute('aria-invalid') === 'true' && noteInput.value.trim()) {
+          clearNoteError();
+        }
+      });
+
+      noteInput.addEventListener('keydown', function (e) {
+        if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+          e.preventDefault();
+          submitNote();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

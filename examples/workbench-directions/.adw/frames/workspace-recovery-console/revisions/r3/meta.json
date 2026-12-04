@@ -1,0 +1,16 @@
+{
+  "id": "r3",
+  "label": "Validate the scoped reference and load the local index on retry",
+  "agent": "Feedback",
+  "createdAt": "2026-12-04T07:50:04.289Z",
+  "changedFiles": [
+    "document.json",
+    "index.html"
+  ],
+  "changedFileCount": 2,
+  "changedComponents": [],
+  "changedComponentCount": 0,
+  "componentScanIncomplete": true,
+  "parentRevision": "r2",
+  "baseRevision": "r2"
+}

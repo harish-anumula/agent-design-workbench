@@ -1,0 +1,35 @@
+{
+  "id": "r3",
+  "label": "Align identity and semantic surfaces across the direction",
+  "agent": "Review design",
+  "createdAt": "2026-12-04T07:50:16.783Z",
+  "changedFiles": [
+    "brief.html",
+    "index.html",
+    "pair.html",
+    "review.css",
+    "screen.html"
+  ],
+  "changedFileCount": 5,
+  "changedComponents": [
+    {
+      "file": "brief.html",
+      "id": "masthead"
+    },
+    {
+      "file": "index.html",
+      "id": "masthead"
+    },
+    {
+      "file": "pair.html",
+      "id": "masthead"
+    },
+    {
+      "file": "screen.html",
+      "id": "masthead"
+    }
+  ],
+  "changedComponentCount": 4,
+  "parentRevision": "r2",
+  "baseRevision": "r2"
+}

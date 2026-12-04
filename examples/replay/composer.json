@@ -1,0 +1,57 @@
+{
+  "frame": "annotation-composer",
+  "revision": "r4",
+  "outputDir": "artifacts/composer-replay",
+  "cases": [
+    {
+      "name": "phone-feedback",
+      "width": 390,
+      "height": 844,
+      "steps": [
+        {
+          "action": "snapshot",
+          "name": "empty"
+        },
+        {
+          "action": "fill",
+          "selector": "#note",
+          "value": "Keep the post action beside the feedback count."
+        },
+        {
+          "action": "click",
+          "role": "button",
+          "name": "Post note"
+        },
+        {
+          "action": "waitFor",
+          "selector": "#thread-list li"
+        }
+      ]
+    },
+    {
+      "name": "desktop-feedback",
+      "width": 1440,
+      "height": 900,
+      "steps": [
+        {
+          "action": "snapshot",
+          "name": "empty"
+        },
+        {
+          "action": "fill",
+          "selector": "#note",
+          "value": "Keep the post action beside the feedback count."
+        },
+        {
+          "action": "click",
+          "role": "button",
+          "name": "Post note"
+        },
+        {
+          "action": "waitFor",
+          "selector": "#thread-list li"
+        }
+      ]
+    }
+  ]
+}

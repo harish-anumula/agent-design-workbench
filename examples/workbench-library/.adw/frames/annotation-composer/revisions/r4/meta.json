@@ -1,0 +1,19 @@
+{
+  "id": "r4",
+  "label": "Post preview notes locally in sandboxed artboards",
+  "agent": "Codex",
+  "createdAt": "2026-12-04T06:54:09.943Z",
+  "changedFiles": [
+    "index.html"
+  ],
+  "changedFileCount": 1,
+  "changedComponents": [
+    {
+      "file": "index.html",
+      "id": "composer"
+    }
+  ],
+  "changedComponentCount": 1,
+  "parentRevision": "r3",
+  "baseRevision": "r3"
+}

@@ -1,0 +1,37 @@
+/* Shared, offline primitives for the Workbench interface proposals. */
+:root {
+  color-scheme: light;
+  --ink:#262627; --muted:#606168; --accent:#5140b8; --accent-hover:#403096;
+  --paper:#f6f5f1; --surface:#fffefa; --line:#d9d8d1; --wash:#eeedf9;
+  --dark:#26252f; --positive:#28634b; --warning:#855014; --danger:#a03037;
+  --focus:#5745be; --shadow:0 4px 20px #29253014;
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --s7:48px;
+  --radius:8px; --sans:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --mono:ui-monospace,"SFMono-Regular",Consolas,monospace;
+  font-family:var(--sans); font-size:16px; color:var(--ink); background:var(--paper);
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;font:400 1rem/1.5 var(--sans);color:var(--ink);background:var(--paper)}
+button,input,select,textarea{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button:disabled,input:disabled,textarea:disabled{cursor:default}
+:where(a,button,input,select,textarea,[tabindex]):focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.wb-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:38px;max-width:100%;padding:7px 14px;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface);font-size:.875rem;font-weight:560;line-height:1.3;text-align:center}
+.wb-button:hover{background:var(--paper)}
+.wb-button.primary,.wb-button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:white}
+.wb-button.primary:hover{background:var(--accent-hover)}
+.wb-button:disabled{background:#e9e8e5;color:#726f77;border-color:transparent}
+.wb-field{display:block;width:100%;min-width:0;min-height:40px;border:1px solid #acaba6;border-radius:var(--radius);padding:8px 10px;background:var(--surface)}
+.wb-field[aria-invalid=true]{border-color:var(--danger)}
+.wb-label{display:block;font-size:.875rem;font-weight:600;margin-bottom:6px}
+.wb-mono{font:500 .76rem/1.5 var(--mono);font-variant-numeric:tabular-nums}
+.wb-rule{border:0;border-top:1px solid var(--line);margin:0}
+.wb-grid{background-color:var(--paper);background-image:radial-gradient(#bdbbc5 0.85px,transparent 1px);background-size:16px 16px}
+.wb-toolbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:5px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.wb-row{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s3)}
+.wb-subtle{color:var(--muted)}
+.wb-live{position:relative;isolation:isolate}
+.wb-live::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(112deg,transparent 20%,#9680e321 49%,#80bfab22 60%,transparent 80%);background-size:220% 100%;animation:wb-work 3.6s ease-in-out infinite alternate}
+@keyframes wb-work{to{background-position:100% 0}}
+@media(max-width:600px){.wb-button{min-height:42px}.wb-field{font-size:16px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}

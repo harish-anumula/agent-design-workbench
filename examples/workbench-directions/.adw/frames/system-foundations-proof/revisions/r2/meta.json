@@ -1,0 +1,19 @@
+{
+  "id": "r2",
+  "label": "Exercise the rendered component and clarify control feedback",
+  "agent": "Component reviewer",
+  "createdAt": "2026-12-04T07:53:57.105Z",
+  "changedFiles": [
+    "index.html"
+  ],
+  "changedFileCount": 1,
+  "changedComponents": [
+    {
+      "file": "index.html",
+      "id": "margin-controls"
+    }
+  ],
+  "changedComponentCount": 1,
+  "parentRevision": "r1",
+  "baseRevision": "r1"
+}

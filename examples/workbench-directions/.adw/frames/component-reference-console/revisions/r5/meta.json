@@ -1,0 +1,14 @@
+{
+  "id": "r5",
+  "label": "Keep copy and selected reference together in the component rail",
+  "agent": "Feedback",
+  "createdAt": "2026-12-04T07:51:14.422Z",
+  "changedFiles": [
+    "index.html"
+  ],
+  "changedFileCount": 1,
+  "changedComponents": [],
+  "changedComponentCount": 0,
+  "parentRevision": "r4",
+  "baseRevision": "r4"
+}

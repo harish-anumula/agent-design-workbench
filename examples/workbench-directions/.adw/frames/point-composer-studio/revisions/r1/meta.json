@@ -1,0 +1,30 @@
+{
+  "id": "r1",
+  "label": "Original r3 · Point comment",
+  "agent": "Studio baseline",
+  "createdAt": "2026-12-04T07:44:00.910Z",
+  "changedFiles": [
+    "index.html",
+    "system.css"
+  ],
+  "changedFileCount": 2,
+  "changedComponents": [
+    {
+      "file": "index.html",
+      "id": "document-header"
+    },
+    {
+      "file": "index.html",
+      "id": "review-toolbar"
+    },
+    {
+      "file": "index.html",
+      "id": "point-layer"
+    },
+    {
+      "file": "index.html",
+      "id": "comment-composer"
+    }
+  ],
+  "changedComponentCount": 4
+}

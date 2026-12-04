@@ -1,0 +1,179 @@
+{
+  "id": "r1",
+  "label": "First composition and review controls",
+  "agent": "Review design",
+  "createdAt": "2026-12-04T07:47:32.573Z",
+  "changedFiles": [
+    "brief.html",
+    "index.html",
+    "pair.html",
+    "proof.css",
+    "review.css",
+    "review.js",
+    "screen.html"
+  ],
+  "changedFileCount": 7,
+  "changedComponents": [
+    {
+      "file": "brief.html",
+      "id": "masthead"
+    },
+    {
+      "file": "brief.html",
+      "id": "review-heading"
+    },
+    {
+      "file": "brief.html",
+      "id": "revision-strip"
+    },
+    {
+      "file": "brief.html",
+      "id": "visual-proof"
+    },
+    {
+      "file": "brief.html",
+      "id": "revision-status"
+    },
+    {
+      "file": "brief.html",
+      "id": "revision-meta"
+    },
+    {
+      "file": "brief.html",
+      "id": "view-settings"
+    },
+    {
+      "file": "brief.html",
+      "id": "component-inspector"
+    },
+    {
+      "file": "brief.html",
+      "id": "review-actions"
+    },
+    {
+      "file": "brief.html",
+      "id": "feedback"
+    },
+    {
+      "file": "index.html",
+      "id": "masthead"
+    },
+    {
+      "file": "index.html",
+      "id": "review-heading"
+    },
+    {
+      "file": "index.html",
+      "id": "revision-strip"
+    },
+    {
+      "file": "index.html",
+      "id": "visual-proof"
+    },
+    {
+      "file": "index.html",
+      "id": "revision-status"
+    },
+    {
+      "file": "index.html",
+      "id": "revision-meta"
+    },
+    {
+      "file": "index.html",
+      "id": "view-settings"
+    },
+    {
+      "file": "index.html",
+      "id": "component-inspector"
+    },
+    {
+      "file": "index.html",
+      "id": "review-actions"
+    },
+    {
+      "file": "index.html",
+      "id": "feedback"
+    },
+    {
+      "file": "pair.html",
+      "id": "masthead"
+    },
+    {
+      "file": "pair.html",
+      "id": "review-heading"
+    },
+    {
+      "file": "pair.html",
+      "id": "revision-strip"
+    },
+    {
+      "file": "pair.html",
+      "id": "visual-proof"
+    },
+    {
+      "file": "pair.html",
+      "id": "revision-status"
+    },
+    {
+      "file": "pair.html",
+      "id": "revision-meta"
+    },
+    {
+      "file": "pair.html",
+      "id": "view-settings"
+    },
+    {
+      "file": "pair.html",
+      "id": "component-inspector"
+    },
+    {
+      "file": "pair.html",
+      "id": "review-actions"
+    },
+    {
+      "file": "pair.html",
+      "id": "feedback"
+    },
+    {
+      "file": "screen.html",
+      "id": "masthead"
+    },
+    {
+      "file": "screen.html",
+      "id": "review-heading"
+    },
+    {
+      "file": "screen.html",
+      "id": "revision-strip"
+    },
+    {
+      "file": "screen.html",
+      "id": "visual-proof"
+    },
+    {
+      "file": "screen.html",
+      "id": "revision-status"
+    },
+    {
+      "file": "screen.html",
+      "id": "revision-meta"
+    },
+    {
+      "file": "screen.html",
+      "id": "view-settings"
+    },
+    {
+      "file": "screen.html",
+      "id": "component-inspector"
+    },
+    {
+      "file": "screen.html",
+      "id": "review-actions"
+    },
+    {
+      "file": "screen.html",
+      "id": "feedback"
+    }
+  ],
+  "changedComponentCount": 40
+}

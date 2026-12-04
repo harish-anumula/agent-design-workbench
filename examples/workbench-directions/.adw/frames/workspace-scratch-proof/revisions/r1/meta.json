@@ -1,0 +1,44 @@
+{
+  "id": "r1",
+  "label": "Proof interactive direction",
+  "agent": "Workspace designer",
+  "createdAt": "2026-12-04T07:48:38.209Z",
+  "changedFiles": [
+    "index.html",
+    "proof.css",
+    "workspace.css",
+    "workspace.js"
+  ],
+  "changedFileCount": 4,
+  "changedComponents": [
+    {
+      "file": "index.html",
+      "id": "masthead"
+    },
+    {
+      "file": "index.html",
+      "id": "page-navigation"
+    },
+    {
+      "file": "index.html",
+      "id": "page-heading"
+    },
+    {
+      "file": "index.html",
+      "id": "design-surface"
+    },
+    {
+      "file": "index.html",
+      "id": "screen-inspection"
+    },
+    {
+      "file": "index.html",
+      "id": "context-menu"
+    },
+    {
+      "file": "index.html",
+      "id": "operation-status"
+    }
+  ],
+  "changedComponentCount": 7
+}

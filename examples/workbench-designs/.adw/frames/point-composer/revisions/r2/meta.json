@@ -1,0 +1,19 @@
+{
+  "id": "r2",
+  "label": "Refine phone composition and review controls",
+  "agent": "feedback",
+  "createdAt": "2026-12-04T07:33:57.996Z",
+  "changedFiles": [
+    "index.html"
+  ],
+  "changedFileCount": 1,
+  "changedComponents": [
+    {
+      "file": "index.html",
+      "id": "document-header"
+    }
+  ],
+  "changedComponentCount": 1,
+  "parentRevision": "r1",
+  "baseRevision": "r1"
+}

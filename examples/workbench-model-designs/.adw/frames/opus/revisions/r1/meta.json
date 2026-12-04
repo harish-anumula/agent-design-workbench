@@ -1,0 +1,41 @@
+{
+  "id": "r1",
+  "label": "Light table: canvas, screen compare, anchored notes",
+  "agent": "Opus 5.5",
+  "createdAt": "2026-12-04T11:25:20.921Z",
+  "changedFiles": [
+    "app.js",
+    "index.html",
+    "specimens.css",
+    "specimens.js",
+    "styles.css"
+  ],
+  "changedFileCount": 5,
+  "changedComponents": [
+    {
+      "file": "index.html",
+      "id": "navigator"
+    },
+    {
+      "file": "index.html",
+      "id": "stage-header"
+    },
+    {
+      "file": "index.html",
+      "id": "canvas"
+    },
+    {
+      "file": "index.html",
+      "id": "screen-view"
+    },
+    {
+      "file": "index.html",
+      "id": "inspector"
+    },
+    {
+      "file": "index.html",
+      "id": "overlays"
+    }
+  ],
+  "changedComponentCount": 6
+}

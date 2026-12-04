@@ -1,0 +1,23 @@
+{
+  "id": "r6",
+  "label": "Make the canvas and toolbar independently replaceable regions",
+  "agent": "workspace-designer",
+  "createdAt": "2026-12-04T07:36:21.519Z",
+  "changedFiles": [
+    "index.html"
+  ],
+  "changedFileCount": 1,
+  "changedComponents": [
+    {
+      "file": "index.html",
+      "id": "spatial-canvas"
+    },
+    {
+      "file": "index.html",
+      "id": "canvas-tools"
+    }
+  ],
+  "changedComponentCount": 2,
+  "parentRevision": "r5",
+  "baseRevision": "r5"
+}

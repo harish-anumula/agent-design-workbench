@@ -1,0 +1,20 @@
+{
+  "id": "r3",
+  "label": "Enable promotion in the sandboxed preview",
+  "agent": "workspace-designer",
+  "createdAt": "2026-12-04T07:34:18.680Z",
+  "changedFiles": [
+    "index.html",
+    "workspace.js"
+  ],
+  "changedFileCount": 2,
+  "changedComponents": [
+    {
+      "file": "index.html",
+      "id": "frame-preview"
+    }
+  ],
+  "changedComponentCount": 1,
+  "parentRevision": "r2",
+  "baseRevision": "r2"
+}

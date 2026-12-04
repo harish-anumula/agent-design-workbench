@@ -1,0 +1,13 @@
+{
+  "id": "blind-review-requests",
+  "left": {
+    "frame": "trial-a",
+    "revision": "r1"
+  },
+  "right": {
+    "frame": "trial-b",
+    "revision": "r1"
+  },
+  "width": 360,
+  "height": 820
+}

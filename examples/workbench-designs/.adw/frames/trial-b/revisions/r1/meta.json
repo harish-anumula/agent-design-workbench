@@ -1,0 +1,13 @@
+{
+  "id": "r1",
+  "label": "Timed design sample",
+  "agent": "Experiment",
+  "createdAt": "2026-12-04T07:36:15.715Z",
+  "changedFiles": [
+    "index.html",
+    "system.css"
+  ],
+  "changedFileCount": 2,
+  "changedComponents": [],
+  "changedComponentCount": 0
+}

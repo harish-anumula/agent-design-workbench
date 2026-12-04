@@ -1,0 +1,30 @@
+{
+  "id": "r1",
+  "label": "Original r3 · Comparison setup",
+  "agent": "Studio baseline",
+  "createdAt": "2026-12-04T07:44:00.923Z",
+  "changedFiles": [
+    "index.html",
+    "system.css"
+  ],
+  "changedFileCount": 2,
+  "changedComponents": [
+    {
+      "file": "index.html",
+      "id": "document-header"
+    },
+    {
+      "file": "index.html",
+      "id": "review-toolbar"
+    },
+    {
+      "file": "index.html",
+      "id": "pair-dialog"
+    },
+    {
+      "file": "index.html",
+      "id": "comparison-result"
+    }
+  ],
+  "changedComponentCount": 4
+}

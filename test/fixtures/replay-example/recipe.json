@@ -1,0 +1,41 @@
+{
+  "frame": "plan",
+  "cases": [
+    {
+      "name": "desktop-quote",
+      "width": 1280,
+      "height": 800,
+      "steps": [
+        { "action": "fill", "selector": "#seats", "value": "3" },
+        { "action": "select", "selector": "#billing", "value": "yearly" },
+        { "action": "click", "role": "button", "name": "Get quote" },
+        { "action": "waitFor", "selector": "#status:not(:empty)" }
+      ]
+    },
+    {
+      "name": "phone-quote",
+      "width": 390,
+      "height": 844,
+      "touch": true,
+      "steps": [
+        { "action": "click", "selector": "#seats" },
+        { "action": "press", "key": "ArrowUp" },
+        { "action": "click", "selector": "#quote" },
+        { "action": "snapshot", "name": "quoted" }
+      ]
+    },
+    {
+      "name": "phone-problem",
+      "width": 390,
+      "height": 844,
+      "touch": true,
+      "steps": [{ "action": "click", "selector": "#break" }]
+    },
+    {
+      "name": "missing-control",
+      "width": 390,
+      "height": 844,
+      "steps": [{ "action": "click", "selector": "#does-not-exist" }]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "id": "r4",
+  "label": "Fix Locate palette synchronous focus & ranking, prevent 390px Open screen wrap and note pin occlusion",
+  "agent": "Neon High",
+  "createdAt": "2026-12-04T11:30:19.725Z",
+  "changedFiles": [
+    "app.js",
+    "data.js",
+    "styles.css"
+  ],
+  "changedFileCount": 3,
+  "changedComponents": [],
+  "changedComponentCount": 0,
+  "parentRevision": "r3",
+  "baseRevision": "r3"
+}

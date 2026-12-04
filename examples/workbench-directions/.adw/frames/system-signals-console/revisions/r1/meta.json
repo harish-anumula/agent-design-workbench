@@ -1,0 +1,35 @@
+{
+  "id": "r1",
+  "label": "Console interaction study",
+  "agent": "System designer",
+  "createdAt": "2026-12-04T07:47:03.053Z",
+  "changedFiles": [
+    "console.css",
+    "index.html",
+    "specimens.css"
+  ],
+  "changedFileCount": 3,
+  "changedComponents": [
+    {
+      "file": "index.html",
+      "id": "masthead"
+    },
+    {
+      "file": "index.html",
+      "id": "title"
+    },
+    {
+      "file": "index.html",
+      "id": "event-filter"
+    },
+    {
+      "file": "index.html",
+      "id": "event-stream"
+    },
+    {
+      "file": "index.html",
+      "id": "event-inspector"
+    }
+  ],
+  "changedComponentCount": 5
+}

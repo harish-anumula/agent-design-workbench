@@ -1,0 +1,14 @@
+{
+  "id": "r2",
+  "label": "Refine mobile feedback and expose recovery states",
+  "agent": "Feedback",
+  "createdAt": "2026-12-04T07:49:08.506Z",
+  "changedFiles": [
+    "index.html"
+  ],
+  "changedFileCount": 1,
+  "changedComponents": [],
+  "changedComponentCount": 0,
+  "parentRevision": "r1",
+  "baseRevision": "r1"
+}

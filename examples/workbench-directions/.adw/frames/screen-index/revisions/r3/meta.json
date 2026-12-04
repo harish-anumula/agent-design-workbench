@@ -1,0 +1,19 @@
+{
+  "id": "r3",
+  "label": "Provide scoped review links inside sandbox and prioritize phone previews on mobile",
+  "agent": "Index designer",
+  "createdAt": "2026-12-04T08:01:44.593Z",
+  "changedFiles": [
+    "index.html"
+  ],
+  "changedFileCount": 1,
+  "changedComponents": [
+    {
+      "file": "index.html",
+      "id": "link-handoff"
+    }
+  ],
+  "changedComponentCount": 1,
+  "parentRevision": "r2",
+  "baseRevision": "r2"
+}

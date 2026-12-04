@@ -1,0 +1,1194 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Review r4 · Cross-Timezone On-Call &amp; Recurring Shift Coverage Schedule Card — Compact</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%235140b8'/%3E%3Ccircle cx='8' cy='8' r='3.5' fill='%23fffefa'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./system.css">
+  <style>
+    .shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: var(--s4) var(--s3) var(--s6);
+      display: grid;
+      gap: var(--s4);
+    }
+
+    /* Header: only the identity & change context needed to decide */
+    .review-header {
+      display: grid;
+      gap: var(--s2);
+    }
+    .meta-strip {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--s2);
+      font-size: 0.8125rem;
+      color: var(--muted);
+    }
+    .agent-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--wash);
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 0.78rem;
+      line-height: 1.5;
+    }
+    .agent-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex: none;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .status-pill[data-state="approved"] {
+      background: #e8f3ee;
+      border-color: #b7d7c8;
+      color: var(--positive);
+    }
+    .status-pill[data-state="changes"] {
+      background: #fdf3e4;
+      border-color: #e4c89e;
+      color: var(--warning);
+    }
+    .component-title {
+      margin: 0;
+      font-size: clamp(1.18rem, 2.2vw, 1.5rem);
+      line-height: 1.25;
+      letter-spacing: -0.015em;
+      overflow-wrap: anywhere;
+      text-wrap: balance;
+    }
+    .revision-summary {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.9375rem;
+      max-width: 74ch;
+    }
+
+    /* Main responsive workspace */
+    .workspace {
+      display: grid;
+      gap: var(--s4);
+      align-items: start;
+    }
+
+    /* Stage panel */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .stage-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--s2);
+      padding: var(--s3);
+      border-bottom: 1px solid var(--line);
+      background: var(--surface);
+    }
+    .version-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+      padding: 4px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--paper);
+      max-width: 100%;
+    }
+    .version-tab {
+      min-height: 36px;
+      padding: 6px 11px;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    .version-tab:hover {
+      color: var(--ink);
+      background: #ecebe5;
+    }
+    .version-tab[aria-selected="true"] {
+      background: var(--surface);
+      border-color: var(--line);
+      color: var(--ink);
+      box-shadow: 0 1px 2px #26252f14;
+    }
+    .version-tab[data-view="compare"][aria-selected="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .stage-hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* Dotted design canvas */
+    .canvas {
+      padding: var(--s4) var(--s3);
+      display: grid;
+      gap: var(--s4);
+    }
+    .compare-grid {
+      display: grid;
+      gap: var(--s4);
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .compare-grid[data-mode="single"] {
+      max-width: 440px;
+      margin: 0 auto;
+      width: 100%;
+    }
+    .specimen {
+      display: grid;
+      gap: var(--s2);
+      align-content: start;
+      min-width: 0;
+    }
+    .specimen-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--s2);
+      padding: 0 2px;
+    }
+    .specimen-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8125rem;
+      font-weight: 650;
+    }
+    .rev-tag {
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--muted);
+    }
+    .rev-tag.proposed {
+      background: var(--wash);
+      border-color: #cfc8ef;
+      color: var(--accent);
+    }
+    .specimen-caption {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* Fictional Schedule Card specimens (real visual difference across r2, r3, r4) */
+    .sched-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 2px 10px #26252f0f;
+      min-width: 0;
+    }
+    .sched-card.proposed-ring {
+      border-color: #b7addf;
+      box-shadow: 0 4px 16px #5140b818;
+    }
+
+    /* r2: Early draft (flat text, ungrouped metadata, buried conflict note) */
+    .sched-r2 {
+      display: grid;
+      gap: 8px;
+      color: var(--ink);
+    }
+    .sched-r2 .r2-title {
+      font-weight: 650;
+      font-size: 0.95rem;
+      margin: 0;
+    }
+    .sched-r2 .r2-line {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .sched-r2 .r2-warn {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--muted);
+      border-top: 1px dashed var(--line);
+      padding-top: 7px;
+    }
+
+    /* r3: Before / Current (crowded header, wrapping time/tz, flat chip soup hides warning) */
+    .sched-r3 {
+      display: grid;
+      gap: 10px;
+    }
+    .sched-r3 .r3-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .sched-r3 .r3-title {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 650;
+      line-height: 1.3;
+    }
+    .sched-r3 .r3-time-wrap {
+      font-size: 0.84rem;
+      color: var(--muted);
+      line-height: 1.4;
+      margin-top: 3px;
+    }
+    .sched-r3 .r3-tz-chip {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.72rem;
+      white-space: nowrap;
+    }
+    .sched-r3 .r3-owner {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+    }
+    .sched-r3 .r3-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .sched-r3 .r3-chip {
+      font-size: 0.75rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      color: var(--muted);
+    }
+    .sched-r3 .r3-chip.warn-muted {
+      background: #f8f2e8;
+      border-color: #e4d4be;
+      color: var(--warning);
+    }
+
+    /* r4: After / Proposed (risk anchored top-right, crisp tabular time + inline TZ, 2-col footer) */
+    .sched-r4 {
+      display: grid;
+      gap: 8px;
+    }
+    .sched-r4 .r4-kicker {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .sched-r4 .r4-day {
+      font-size: 0.74rem;
+      font-weight: 650;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .sched-r4 .r4-alert {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #fdf3e4;
+      border: 1px solid #e4c89e;
+      color: var(--warning);
+      font-size: 0.74rem;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+    .sched-r4 .r4-alert::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--warning);
+    }
+    .sched-r4 .r4-main {
+      display: grid;
+      gap: 4px;
+    }
+    .sched-r4 .r4-title {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 680;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+    }
+    .sched-r4 .r4-time-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .sched-r4 .r4-time {
+      font-family: var(--mono);
+      font-size: 0.86rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    .sched-r4 .r4-tz {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: var(--wash);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+    .sched-r4 .r4-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--line);
+    }
+    .sched-r4 .r4-assignee {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--dark);
+      color: #fff;
+      display: inline-grid;
+      place-items: center;
+      font-size: 0.68rem;
+      font-weight: 650;
+      flex: none;
+    }
+    .r4-names {
+      display: grid;
+      line-height: 1.2;
+      min-width: 0;
+    }
+    .r4-primary {
+      font-size: 0.82rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .r4-backup {
+      font-size: 0.72rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .r4-meta {
+      display: grid;
+      justify-items: end;
+      line-height: 1.2;
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-align: right;
+      flex: none;
+    }
+    .r4-channel {
+      font-weight: 560;
+      color: var(--ink);
+    }
+
+    /* Compact delta summary strip */
+    .delta-list {
+      margin: 0;
+      padding: var(--s3);
+      list-style: none;
+      border-top: 1px solid var(--line);
+      background: var(--surface);
+      display: grid;
+      gap: var(--s2);
+    }
+    .delta-item {
+      display: grid;
+      grid-template-columns: 58px minmax(0, 1fr);
+      gap: 8px;
+      font-size: 0.84rem;
+      line-height: 1.4;
+      align-items: baseline;
+    }
+    .delta-tag {
+      color: var(--accent);
+      background: var(--wash);
+      border-radius: 5px;
+      padding: 1px 6px;
+      height: fit-content;
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    /* Decision & Note panel */
+    .decision-panel {
+      padding: var(--s4);
+      display: grid;
+      gap: var(--s4);
+    }
+    .panel-heading {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 650;
+    }
+    .decision-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--s2);
+    }
+    .decision-banner {
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: var(--paper);
+      font-size: 0.84rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s2);
+      flex-wrap: wrap;
+    }
+    .decision-banner[hidden] {
+      display: none;
+    }
+    .decision-banner[data-state="approved"] {
+      background: #e8f3ee;
+      border-color: #b7d7c8;
+      color: var(--positive);
+    }
+    .decision-banner[data-state="changes"] {
+      background: #fdf3e4;
+      border-color: #e4c89e;
+      color: var(--warning);
+    }
+    .text-link-btn {
+      background: none;
+      border: 0;
+      padding: 2px 4px;
+      color: inherit;
+      text-decoration: underline;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    /* Comment composer */
+    .note-form {
+      display: grid;
+      gap: var(--s2);
+    }
+    .note-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--s2);
+      flex-wrap: wrap;
+    }
+    .note-header .wb-label {
+      margin-bottom: 0;
+    }
+    .note-context {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+    .note-textarea {
+      resize: vertical;
+      min-height: 76px;
+      line-height: 1.45;
+    }
+    .note-error {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--danger);
+    }
+    .note-error[hidden] {
+      display: none;
+    }
+    .note-submit-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s2);
+      flex-wrap: wrap;
+    }
+    .kbd-hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    /* Local notes feed */
+    .notes-section {
+      display: grid;
+      gap: var(--s2);
+    }
+    .notes-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--s2);
+    }
+    .notes-title {
+      margin: 0;
+      font-size: 0.8125rem;
+      font-weight: 650;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .notes-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: var(--s2);
+    }
+    .note-item {
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--paper);
+      display: grid;
+      gap: 4px;
+    }
+    .note-item.local-note {
+      background: #f5f4fc;
+      border-color: #d3cdf0;
+    }
+    .note-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s2);
+      font-size: 0.76rem;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+    .note-author {
+      font-weight: 650;
+      color: var(--ink);
+    }
+    .note-body {
+      margin: 0;
+      font-size: 0.875rem;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Desktop layout */
+    @media (min-width: 900px) {
+      .shell {
+        padding: var(--s5) var(--s5) var(--s6);
+        gap: var(--s5);
+      }
+      .workspace {
+        grid-template-columns: minmax(0, 1.55fr) minmax(320px, 370px);
+        gap: var(--s5);
+      }
+      .compare-grid[data-mode="compare"] {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--s4);
+      }
+      .canvas {
+        padding: var(--s5) var(--s4);
+      }
+      .delta-list {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: var(--s3);
+        padding: var(--s3) var(--s4);
+      }
+      .delta-item {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 4px;
+      }
+      .delta-tag {
+        width: fit-content;
+      }
+    }
+
+    /* Tight mobile polish (360px target) */
+    @media (max-width: 420px) {
+      .version-tabs {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .version-tab {
+        text-align: center;
+        min-height: 40px;
+      }
+      .decision-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="review-header">
+      <div class="meta-strip">
+        <span class="agent-pill">
+          <span class="agent-dot" aria-hidden="true"></span>
+          Maren · Layout Agent
+        </span>
+        <span class="wb-mono" style="white-space: nowrap;">r3 → r4 · 6m ago</span>
+        <span class="status-pill" id="header-status" data-state="pending">Needs review</span>
+      </div>
+      <h1 class="component-title">
+        Cross-Timezone On-Call &amp; Recurring Shift Coverage Schedule Card — Compact
+      </h1>
+      <p class="revision-summary">
+        Lifted the overlap alert to the top-right anchor, paired time and UTC inline, and collapsed wrapped chips into one balanced footer.
+      </p>
+    </header>
+
+    <div class="workspace">
+      <section class="panel" aria-labelledby="compare-heading">
+        <h2 id="compare-heading" class="sr-only">Revision preview and version comparison</h2>
+
+        <div class="stage-bar">
+          <div class="version-tabs" role="tablist" aria-label="Component versions">
+            <button
+              type="button"
+              class="version-tab"
+              role="tab"
+              id="tab-compare"
+              data-view="compare"
+              aria-selected="true"
+              aria-controls="stage-panel"
+              tabindex="0"
+            >Before / After</button>
+            <button
+              type="button"
+              class="version-tab"
+              role="tab"
+              id="tab-r4"
+              data-view="r4"
+              aria-selected="false"
+              aria-controls="stage-panel"
+              tabindex="-1"
+            >r4 · Proposed</button>
+            <button
+              type="button"
+              class="version-tab"
+              role="tab"
+              id="tab-r3"
+              data-view="r3"
+              aria-selected="false"
+              aria-controls="stage-panel"
+              tabindex="-1"
+            >r3 · Before</button>
+            <button
+              type="button"
+              class="version-tab"
+              role="tab"
+              id="tab-r2"
+              data-view="r2"
+              aria-selected="false"
+              aria-controls="stage-panel"
+              tabindex="-1"
+            >r2 · Draft</button>
+          </div>
+          <span class="stage-hint wb-mono" id="stage-caption">Comparing r3 → r4</span>
+        </div>
+
+        <div id="stage-panel" class="canvas wb-grid" role="tabpanel" aria-labelledby="tab-compare">
+          <div class="compare-grid" id="compare-grid" data-mode="compare">
+            <!-- Rendered by JS so version switching stays synchronized -->
+          </div>
+        </div>
+
+        <ul class="delta-list" id="delta-list" aria-label="Key visual changes">
+          <!-- Updated per selected version -->
+        </ul>
+      </section>
+
+      <aside class="panel decision-panel" aria-labelledby="decision-heading">
+        <div class="wb-row" style="justify-content: space-between;">
+          <h2 id="decision-heading" class="panel-heading">Your decision on r4</h2>
+          <span class="wb-mono wb-subtle">Local review</span>
+        </div>
+
+        <div class="decision-actions" role="group" aria-label="Review decision">
+          <button type="button" class="wb-button primary" id="btn-approve" aria-pressed="false">
+            Approve r4
+          </button>
+          <button type="button" class="wb-button" id="btn-changes" aria-pressed="false">
+            Request changes
+          </button>
+        </div>
+
+        <div class="decision-banner" id="decision-banner" hidden role="status">
+          <span id="decision-text"></span>
+          <button type="button" class="text-link-btn" id="btn-clear-decision">Undo</button>
+        </div>
+
+        <hr class="wb-rule">
+
+        <form class="note-form" id="note-form" novalidate>
+          <div class="note-header">
+            <label class="wb-label" for="note-input">Leave a note (optional)</label>
+            <span class="note-context wb-mono" id="note-target-label">Tag: r4</span>
+          </div>
+          <textarea
+            id="note-input"
+            class="wb-field note-textarea"
+            rows="3"
+            placeholder="Optional — approve without a note, or leave direction for Maren…"
+            aria-describedby="note-hint note-error"
+          ></textarea>
+          <p class="note-error" id="note-error" hidden>Write a short note before posting, or use Approve r4 directly.</p>
+          <div class="note-submit-row">
+            <span class="kbd-hint" id="note-hint">Ctrl/⌘ + Enter to post</span>
+            <button type="submit" class="wb-button" id="btn-post-note">Post note</button>
+          </div>
+        </form>
+
+        <hr class="wb-rule">
+
+        <section class="notes-section" aria-labelledby="notes-heading">
+          <div class="notes-head">
+            <h3 id="notes-heading" class="notes-title">Review notes</h3>
+            <span class="wb-mono wb-subtle" id="notes-count">1 note</span>
+          </div>
+          <ul class="notes-list" id="notes-list"></ul>
+        </section>
+
+        <div class="sr-only" id="live-region" aria-live="polite" aria-atomic="true"></div>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "wb-schedule-card-review-v1";
+
+      const VERSIONS = {
+        r2: {
+          tag: "r2",
+          label: "Draft",
+          caption: "Initial layout · flat hierarchy",
+          proposed: false,
+          deltas: [
+            ["Draft", "Time, owner, and channel live in ungrouped lines."],
+            ["Risk", "Overlap warning is buried in muted text at the bottom."],
+            ["Next", "r3 introduced badges; r4 resolves mobile wrapping."]
+          ],
+          renderCard: function () {
+            return `
+              <article class="sched-card" aria-label="Schedule card revision r2">
+                <div class="sched-r2">
+                  <p class="r2-title">Primary On-Call · Checkout API</p>
+                  <p class="r2-line">Thu, Dec 10 · 08:30–12:30 UTC · Priya Nair (backup Tomasz K.)</p>
+                  <p class="r2-line">#ops-eu-handover · 3 handoff checks</p>
+                  <p class="r2-warn">Note: 15m overlap with previous shift</p>
+                </div>
+              </article>
+            `;
+          }
+        },
+        r3: {
+          tag: "r3",
+          label: "Before",
+          caption: "Current · chips wrap on 360px",
+          proposed: false,
+          deltas: [
+            ["Hierarchy", "15m overlap sits in the bottom chip row with equal weight."],
+            ["Wrapping", "Metadata chips break onto multiple ragged rows on phones."],
+            ["Time", "Date, time, and UTC badge split across header elements."]
+          ],
+          renderCard: function () {
+            return `
+              <article class="sched-card" aria-label="Schedule card revision r3 before changes">
+                <div class="sched-r3">
+                  <div class="r3-top">
+                    <div>
+                      <p class="r3-title">Primary On-Call · Checkout API</p>
+                      <div class="r3-time-wrap">Thu, Dec 10 · 08:30–12:30</div>
+                    </div>
+                    <span class="r3-tz-chip wb-mono">UTC</span>
+                  </div>
+                  <div class="r3-owner">
+                    <span class="avatar" aria-hidden="true">PN</span>
+                    <span>Priya Nair</span>
+                  </div>
+                  <div class="r3-chips">
+                    <span class="r3-chip">Backup: Tomasz K.</span>
+                    <span class="r3-chip">#ops-eu-handover</span>
+                    <span class="r3-chip">3 handoff checks</span>
+                    <span class="r3-chip warn-muted">15m overlap</span>
+                  </div>
+                </div>
+              </article>
+            `;
+          }
+        },
+        r4: {
+          tag: "r4",
+          label: "After",
+          caption: "Proposed · aligned & tighter",
+          proposed: true,
+          deltas: [
+            ["Alert", "15m overlap moved to top-right pill for <1s scan."],
+            ["Time", "Tabular 08:30 – 12:30 pairs inline with UTC badge."],
+            ["Footer", "Wrapped chips collapsed into one balanced footer row."]
+          ],
+          renderCard: function () {
+            return `
+              <article class="sched-card proposed-ring" aria-label="Schedule card revision r4 proposed">
+                <div class="sched-r4">
+                  <div class="r4-kicker">
+                    <span class="r4-day">Thu, Dec 10</span>
+                    <span class="r4-alert">15m overlap</span>
+                  </div>
+                  <div class="r4-main">
+                    <p class="r4-title">Primary On-Call · Checkout API</p>
+                    <div class="r4-time-row">
+                      <span class="r4-time">08:30 – 12:30</span>
+                      <span class="r4-tz">UTC</span>
+                    </div>
+                  </div>
+                  <div class="r4-footer">
+                    <div class="r4-assignee">
+                      <span class="avatar" aria-hidden="true">PN</span>
+                      <div class="r4-names">
+                        <span class="r4-primary">Priya Nair</span>
+                        <span class="r4-backup">Backup: Tomasz K.</span>
+                      </div>
+                    </div>
+                    <div class="r4-meta">
+                      <span class="r4-channel">#ops-eu-handover</span>
+                      <span>3 handoff checks</span>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            `;
+          }
+        }
+      };
+
+      const INITIAL_NOTES = [
+        {
+          id: "seed-1",
+          author: "Maren · Layout Agent",
+          version: "r4",
+          time: "6m ago",
+          body: "Lifted the overlap alert out of the chip wrap so on-call gaps read first on 360px screens. Let me know if backup owner should stay visible.",
+          local: false
+        }
+      ];
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return { decision: null, notes: [] };
+          const parsed = JSON.parse(raw);
+          return {
+            decision: parsed.decision === "approved" || parsed.decision === "changes" ? parsed.decision : null,
+            notes: Array.isArray(parsed.notes) ? parsed.notes : []
+          };
+        } catch (err) {
+          return { decision: null, notes: [] };
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            decision: state.decision,
+            notes: state.localNotes
+          }));
+        } catch (err) {
+          // Local storage optional in sandboxed/private modes
+        }
+      }
+
+      const persisted = loadState();
+      const state = {
+        view: "compare",
+        decision: persisted.decision,
+        localNotes: persisted.notes
+      };
+
+      const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+      const stagePanel = document.getElementById("stage-panel");
+      const compareGrid = document.getElementById("compare-grid");
+      const deltaList = document.getElementById("delta-list");
+      const stageCaption = document.getElementById("stage-caption");
+      const noteTargetLabel = document.getElementById("note-target-label");
+      const headerStatus = document.getElementById("header-status");
+      const btnApprove = document.getElementById("btn-approve");
+      const btnChanges = document.getElementById("btn-changes");
+      const decisionBanner = document.getElementById("decision-banner");
+      const decisionText = document.getElementById("decision-text");
+      const btnClearDecision = document.getElementById("btn-clear-decision");
+      const noteForm = document.getElementById("note-form");
+      const noteInput = document.getElementById("note-input");
+      const noteError = document.getElementById("note-error");
+      const notesList = document.getElementById("notes-list");
+      const notesCount = document.getElementById("notes-count");
+      const liveRegion = document.getElementById("live-region");
+
+      function announce(msg) {
+        liveRegion.textContent = "";
+        window.requestAnimationFrame(function () {
+          liveRegion.textContent = msg;
+        });
+      }
+
+      function activeVersionTag() {
+        return state.view === "compare" ? "r4" : state.view;
+      }
+
+      function renderSpecimen(key, labelOverride) {
+        const v = VERSIONS[key];
+        return `
+          <div class="specimen">
+            <div class="specimen-head">
+              <span class="specimen-label">
+                <span>${labelOverride || v.label}</span>
+                <span class="rev-tag wb-mono ${v.proposed ? "proposed" : ""}">${v.tag}</span>
+              </span>
+              <span class="specimen-caption">${v.caption}</span>
+            </div>
+            ${v.renderCard()}
+          </div>
+        `;
+      }
+
+      function renderStage() {
+        tabs.forEach(function (tab) {
+          const selected = tab.dataset.view === state.view;
+          tab.setAttribute("aria-selected", String(selected));
+          tab.tabIndex = selected ? 0 : -1;
+          if (selected) {
+            stagePanel.setAttribute("aria-labelledby", tab.id);
+          }
+        });
+
+        if (state.view === "compare") {
+          compareGrid.dataset.mode = "compare";
+          compareGrid.innerHTML = renderSpecimen("r3", "Before") + renderSpecimen("r4", "After");
+          stageCaption.textContent = "Comparing r3 → r4";
+        } else {
+          compareGrid.dataset.mode = "single";
+          compareGrid.innerHTML = renderSpecimen(state.view);
+          stageCaption.textContent = "Viewing " + state.view + " · " + VERSIONS[state.view].label;
+        }
+
+        const deltaSource = state.view === "compare" ? VERSIONS.r4.deltas : VERSIONS[state.view].deltas;
+        deltaList.innerHTML = deltaSource.map(function (item) {
+          return `
+            <li class="delta-item">
+              <span class="delta-tag wb-mono">${item[0]}</span>
+              <span>${item[1]}</span>
+            </li>
+          `;
+        }).join("");
+
+        noteTargetLabel.textContent = "Tag: " + activeVersionTag();
+      }
+
+      function renderDecision() {
+        const isApproved = state.decision === "approved";
+        const isChanges = state.decision === "changes";
+
+        btnApprove.setAttribute("aria-pressed", String(isApproved));
+        btnChanges.setAttribute("aria-pressed", String(isChanges));
+
+        if (isApproved) {
+          headerStatus.textContent = "Approved locally";
+          headerStatus.dataset.state = "approved";
+          decisionBanner.hidden = false;
+          decisionBanner.dataset.state = "approved";
+          decisionText.textContent = "Approved r4 — saved locally. Note is optional.";
+        } else if (isChanges) {
+          headerStatus.textContent = "Changes requested";
+          headerStatus.dataset.state = "changes";
+          decisionBanner.hidden = false;
+          decisionBanner.dataset.state = "changes";
+          decisionText.textContent = "Marked for revision — add a note below if Maren needs specifics.";
+        } else {
+          headerStatus.textContent = "Needs review";
+          headerStatus.dataset.state = "pending";
+          decisionBanner.hidden = true;
+          decisionBanner.removeAttribute("data-state");
+        }
+      }
+
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function renderNotes() {
+        const all = INITIAL_NOTES.concat(state.localNotes);
+        notesCount.textContent = all.length + (all.length === 1 ? " note" : " notes");
+        notesList.innerHTML = all.map(function (n) {
+          return `
+            <li class="note-item ${n.local ? "local-note" : ""}">
+              <div class="note-meta">
+                <span><span class="note-author">${escapeHtml(n.author)}</span> · <span class="wb-mono">${escapeHtml(n.version)}</span></span>
+                <span>${escapeHtml(n.time)}</span>
+              </div>
+              <p class="note-body">${escapeHtml(n.body)}</p>
+            </li>
+          `;
+        }).join("");
+      }
+
+      function switchView(nextView, moveFocus) {
+        if (!nextView || state.view === nextView) return;
+        state.view = nextView;
+        renderStage();
+        if (moveFocus) {
+          const target = tabs.find(function (t) { return t.dataset.view === nextView; });
+          if (target) target.focus();
+        }
+        announce(stageCaption.textContent);
+      }
+
+      tabs.forEach(function (tab, index) {
+        tab.addEventListener("click", function () {
+          switchView(tab.dataset.view, false);
+        });
+        tab.addEventListener("keydown", function (e) {
+          let nextIdx = null;
+          if (e.key === "ArrowRight") nextIdx = (index + 1) % tabs.length;
+          else if (e.key === "ArrowLeft") nextIdx = (index - 1 + tabs.length) % tabs.length;
+          else if (e.key === "Home") nextIdx = 0;
+          else if (e.key === "End") nextIdx = tabs.length - 1;
+          if (nextIdx !== null) {
+            e.preventDefault();
+            switchView(tabs[nextIdx].dataset.view, true);
+          }
+        });
+      });
+
+      btnApprove.addEventListener("click", function () {
+        state.decision = state.decision === "approved" ? null : "approved";
+        saveState();
+        renderDecision();
+        announce(state.decision ? "Approved revision r4 locally." : "Cleared decision.");
+      });
+
+      btnChanges.addEventListener("click", function () {
+        state.decision = state.decision === "changes" ? null : "changes";
+        saveState();
+        renderDecision();
+        announce(state.decision ? "Marked revision r4 as changes requested." : "Cleared decision.");
+        if (state.decision === "changes" && !noteInput.value.trim()) {
+          noteInput.focus();
+        }
+      });
+
+      btnClearDecision.addEventListener("click", function () {
+        state.decision = null;
+        saveState();
+        renderDecision();
+        announce("Decision cleared.");
+        btnApprove.focus();
+      });
+
+      function clearNoteError() {
+        noteInput.removeAttribute("aria-invalid");
+        noteError.hidden = true;
+      }
+
+      noteInput.addEventListener("input", clearNoteError);
+
+      noteInput.addEventListener("keydown", function (e) {
+        if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+          e.preventDefault();
+          noteForm.requestSubmit();
+        }
+      });
+
+      noteForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        const body = noteInput.value.trim();
+        if (!body) {
+          noteInput.setAttribute("aria-invalid", "true");
+          noteError.hidden = false;
+          noteInput.focus();
+          announce("Enter a note before posting.");
+          return;
+        }
+        clearNoteError();
+        const version = activeVersionTag();
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        state.localNotes.push({
+          id: "local-" + Date.now(),
+          author: "You (local)",
+          version: version,
+          time: timeStr,
+          body: body,
+          local: true
+        });
+        saveState();
+        renderNotes();
+        noteInput.value = "";
+        announce("Posted local note on " + version + ".");
+      });
+
+      renderStage();
+      renderDecision();
+      renderNotes();
+    })();
+  </script>
+</body>
+</html>

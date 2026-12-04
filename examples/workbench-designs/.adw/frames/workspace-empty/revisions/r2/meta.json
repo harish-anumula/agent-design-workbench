@@ -1,0 +1,49 @@
+{
+  "id": "r2",
+  "label": "Repair gallery crops and support scratch promotion and touch paste",
+  "agent": "workspace-designer",
+  "createdAt": "2026-12-04T07:33:44.958Z",
+  "changedFiles": [
+    "index.html",
+    "workspace.css",
+    "workspace.js"
+  ],
+  "changedFileCount": 3,
+  "changedComponents": [
+    {
+      "file": "index.html",
+      "id": "view-heading"
+    },
+    {
+      "file": "index.html",
+      "id": "canvas-tools"
+    },
+    {
+      "file": "index.html",
+      "id": "frame-index"
+    },
+    {
+      "file": "index.html",
+      "id": "frame-preview"
+    },
+    {
+      "file": "index.html",
+      "id": "type-specimen"
+    },
+    {
+      "file": "index.html",
+      "id": "palette-specimen"
+    },
+    {
+      "file": "index.html",
+      "id": "rhythm-specimen"
+    },
+    {
+      "file": "index.html",
+      "id": "review-specimen"
+    }
+  ],
+  "changedComponentCount": 8,
+  "parentRevision": "r1",
+  "baseRevision": "r1"
+}

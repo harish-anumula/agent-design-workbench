@@ -1,0 +1,32 @@
+# Design Workbench
+
+## 0.3.0 · Light Table and replay
+
+The desktop workspace uses the accepted Light Table layout with a page tree, spatial canvas and contextual inspector. Review links and the core annotation flow adapt to phones. Agents can replay named interaction cases against a saved revision or working bundle. Each case returns screenshots, layout findings, errors and failed requests. See the [README](../README.md) for setup and a working recipe.
+
+Release verification covers Chromium desktop and narrow-screen viewer paths, keyboard-only review, local concurrent writers, CLI and stdio MCP, a stopped replay case, and screenshot output isolation. [Design skill research](design-skill-research.md).
+
+
+## Workbench interface studies · December 4, 2026
+
+Local commit `a39e832` adds `examples/workbench-designs` with 15 interactive proposals and two frozen experimental designs. Run `npm run start:designs` to review. Chromium checked 17 frames at four widths and all 25 platform tests passed. The two model reviewers split on mobile preference in a one-task comparison. The standalone design had stronger visual proof on desktop. These are design studies pending human review. [Coverage, method and results](../design/workbench/assessment.md)
+
+## 0.2.0 · Collaborative canvas
+
+The default local document is the Workbench Library. It contains four interactive artboards across Foundations and Patterns. Agents use named component operations, base-aware bundle saves, status, an attributable revision and placement log, and focused review links. Reviewers arrange whole screens, pick component references and annotate the exact revision they see. Presence is ephemeral and expires.
+
+The concurrency checks exercise simultaneous independent processes, same-component conflicts, disjoint changes, and killing a writer during staging. Chromium scenarios exercise keyboard navigation, mobile framing, cut/copy/paste, comparison history, live component arrival and feedback during a concurrent publish. Platform decisions and the scope of the simulated persona checks are recorded in [canvas research](canvas-research.md).
+
+## 0.1.0 · First pilot
+
+December 4, 2026. The first local build pairs Design Workbench with Free Browser Tools. Open the canvas via `npm start`. The project skill, CLI and stdio MCP expose the same file-backed workflow.
+
+The example document has two pages, six promoted frames and one scratchpad. Each of the six design frames retains the initial draft and a revised version with PDF/video size checks and updated navigation. Target first, File first and Compare first are alternatives under review. The site name is provisional.
+
+Seven automated tests cover concurrent revision saves, conflicting scratchpad promotions, comment/reply storage, pinning, asset serving, CLI checkout, SDK MCP capture, and interactive journeys through the canvas. A separate Chromium sweep opened all seven frames at 320, 390 and 1440 CSS pixels and found no page-level horizontal overflow or page errors. PDF and video examples check the file size locally. The image flow can transform and download a real file.
+
+The first build uses short-lived browser capture and an on-demand local viewer. Annotation metadata includes revision, normalized coordinates, viewport and, when available, the route, scroll position and element selector. Arbitrary in-memory app state such as an already-selected local file must be reproduced by the agent. Verification used Chromium on macOS.
+
+## Competing directions · December 4, 2026
+
+The separate `examples/workbench-directions` document presents Studio, Proof, and Console for every one of the 15 screen and component-system studies. It includes a 90-image comparison guide and an interactive per-part catalogue. The production inventory covers 71 source families; the catalogue contains 99 named specimens with 294 selectable states. The published designs passed 180 screen renders and 2,646 catalogue state/direction/viewport checks. The embedded guide provides copyable top-level review links, and narrow layouts default to phone previews. [Start and review](../README.md#compare-three-designs-for-every-screen-and-interface-part).

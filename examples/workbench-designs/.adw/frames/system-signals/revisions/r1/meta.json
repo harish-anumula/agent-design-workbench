@@ -1,0 +1,30 @@
+{
+  "id": "r1",
+  "label": "First interactive specimen",
+  "agent": "System designer",
+  "createdAt": "2026-12-04T07:32:21.962Z",
+  "changedFiles": [
+    "index.html",
+    "system.css"
+  ],
+  "changedFileCount": 2,
+  "changedComponents": [
+    {
+      "file": "index.html",
+      "id": "masthead"
+    },
+    {
+      "file": "index.html",
+      "id": "title"
+    },
+    {
+      "file": "index.html",
+      "id": "activity-surface"
+    },
+    {
+      "file": "index.html",
+      "id": "status-choices"
+    }
+  ],
+  "changedComponentCount": 4
+}

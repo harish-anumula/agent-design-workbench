@@ -1,0 +1,512 @@
+{
+  "id": "r1",
+  "label": "Three visual directions for the full component inventory",
+  "agent": "Component librarian",
+  "createdAt": "2026-12-04T08:01:19.028Z",
+  "changedFiles": [
+    "catalogue.css",
+    "catalogue.js",
+    "coverage.html",
+    "crosswalk.json",
+    "feedback.js",
+    "gaps.js",
+    "index.html",
+    "inspectors.js",
+    "manifest.json",
+    "navigation.js",
+    "parts/activity-overlay.html",
+    "parts/all-frames-index.html",
+    "parts/artboard-move.html",
+    "parts/artboard-nudge.html",
+    "parts/artboard-preview.html",
+    "parts/brand-home.html",
+    "parts/button-primary.html",
+    "parts/button-secondary.html",
+    "parts/camera-focus-recovery.html",
+    "parts/canvas-context-menu.html",
+    "parts/canvas-fit.html",
+    "parts/canvas-hand-tool.html",
+    "parts/canvas-locate.html",
+    "parts/canvas-modes.html",
+    "parts/canvas-select-tool.html",
+    "parts/canvas-zoom-gesture.html",
+    "parts/canvas-zoom-in.html",
+    "parts/canvas-zoom-out.html",
+    "parts/canvas-zoom-readout.html",
+    "parts/canvas-zoom.html",
+    "parts/change-handoff.html",
+    "parts/checkbox.html",
+    "parts/color-token.html",
+    "parts/comment-body-input.html",
+    "parts/comment-count.html",
+    "parts/comment-post-submit.html",
+    "parts/compare-apply.html",
+    "parts/compare-edit-existing.html",
+    "parts/compare-left-frame.html",
+    "parts/compare-left-revision.html",
+    "parts/compare-right-frame.html",
+    "parts/compare-right-revision.html",
+    "parts/comparison-back.html",
+    "parts/comparison-title.html",
+    "parts/component-copy-reference.html",
+    "parts/component-dialog-close.html",
+    "parts/dialog-cancel-action.html",
+    "parts/disclosure.html",
+    "parts/document-title.html",
+    "parts/fb-comment-composer.html",
+    "parts/fb-comments-list.html",
+    "parts/fb-compare-labels.html",
+    "parts/fb-compare-pin.html",
+    "parts/fb-component-id-dialog.html",
+    "parts/fb-edit-pair-dialog.html",
+    "parts/fb-empty-inspector.html",
+    "parts/fb-empty-states.html",
+    "parts/fb-error-retry.html",
+    "parts/fb-loading.html",
+    "parts/fb-markers.html",
+    "parts/fb-pick-component.html",
+    "parts/fb-point-placement.html",
+    "parts/fb-thread-meta.html",
+    "parts/fb-thread-reply.html",
+    "parts/fb-toast-notice.html",
+    "parts/fit-selected-screen.html",
+    "parts/fit-whole-board.html",
+    "parts/focus-ring.html",
+    "parts/gallery-thumbnail.html",
+    "parts/global-compare.html",
+    "parts/handoff-focus-once.html",
+    "parts/icon-button.html",
+    "parts/low-zoom-silhouette.html",
+    "parts/mark-comment-toggle.html",
+    "parts/masthead-refresh.html",
+    "parts/mobile-selector.html",
+    "parts/move-here.html",
+    "parts/navigation-history.html",
+    "parts/overview-title-count.html",
+    "parts/page-tree.html",
+    "parts/pair-side-label.html",
+    "parts/paste-here.html",
+    "parts/pinned-comparison-link.html",
+    "parts/pins-unavailable.html",
+    "parts/plain-link.html",
+    "parts/preview-panel.html",
+    "parts/preview-zoom.html",
+    "parts/radio-group.html",
+    "parts/range-slider.html",
+    "parts/retry-load-document.html",
+    "parts/review-frame-heading.html",
+    "parts/revision-selector.html",
+    "parts/scratch-navigation.html",
+    "parts/screen-copy.html",
+    "parts/screen-cut.html",
+    "parts/screen-open.html",
+    "parts/screen-paste.html",
+    "parts/selection-dock.html",
+    "parts/shortcut-key.html",
+    "parts/spacing-scale.html"
+  ],
+  "changedFileCount": 111,
+  "changedComponents": [
+    {
+      "file": "index.html",
+      "id": "fb-edit-pair-dialog-studio"
+    },
+    {
+      "file": "index.html",
+      "id": "fb-edit-pair-dialog-proof"
+    },
+    {
+      "file": "index.html",
+      "id": "fb-edit-pair-dialog-console"
+    },
+    {
+      "file": "parts/activity-overlay.html",
+      "id": "activity-overlay-studio"
+    },
+    {
+      "file": "parts/activity-overlay.html",
+      "id": "activity-overlay-proof"
+    },
+    {
+      "file": "parts/activity-overlay.html",
+      "id": "activity-overlay-console"
+    },
+    {
+      "file": "parts/all-frames-index.html",
+      "id": "all-frames-index-studio"
+    },
+    {
+      "file": "parts/all-frames-index.html",
+      "id": "all-frames-index-proof"
+    },
+    {
+      "file": "parts/all-frames-index.html",
+      "id": "all-frames-index-console"
+    },
+    {
+      "file": "parts/artboard-move.html",
+      "id": "artboard-move-studio"
+    },
+    {
+      "file": "parts/artboard-move.html",
+      "id": "artboard-move-proof"
+    },
+    {
+      "file": "parts/artboard-move.html",
+      "id": "artboard-move-console"
+    },
+    {
+      "file": "parts/artboard-nudge.html",
+      "id": "artboard-nudge-studio"
+    },
+    {
+      "file": "parts/artboard-nudge.html",
+      "id": "artboard-nudge-proof"
+    },
+    {
+      "file": "parts/artboard-nudge.html",
+      "id": "artboard-nudge-console"
+    },
+    {
+      "file": "parts/artboard-preview.html",
+      "id": "artboard-preview-studio"
+    },
+    {
+      "file": "parts/artboard-preview.html",
+      "id": "artboard-preview-proof"
+    },
+    {
+      "file": "parts/artboard-preview.html",
+      "id": "artboard-preview-console"
+    },
+    {
+      "file": "parts/brand-home.html",
+      "id": "brand-home-studio"
+    },
+    {
+      "file": "parts/brand-home.html",
+      "id": "brand-home-proof"
+    },
+    {
+      "file": "parts/brand-home.html",
+      "id": "brand-home-console"
+    },
+    {
+      "file": "parts/button-primary.html",
+      "id": "button-primary-studio"
+    },
+    {
+      "file": "parts/button-primary.html",
+      "id": "button-primary-proof"
+    },
+    {
+      "file": "parts/button-primary.html",
+      "id": "button-primary-console"
+    },
+    {
+      "file": "parts/button-secondary.html",
+      "id": "button-secondary-studio"
+    },
+    {
+      "file": "parts/button-secondary.html",
+      "id": "button-secondary-proof"
+    },
+    {
+      "file": "parts/button-secondary.html",
+      "id": "button-secondary-console"
+    },
+    {
+      "file": "parts/camera-focus-recovery.html",
+      "id": "camera-focus-recovery-studio"
+    },
+    {
+      "file": "parts/camera-focus-recovery.html",
+      "id": "camera-focus-recovery-proof"
+    },
+    {
+      "file": "parts/camera-focus-recovery.html",
+      "id": "camera-focus-recovery-console"
+    },
+    {
+      "file": "parts/canvas-context-menu.html",
+      "id": "canvas-context-menu-studio"
+    },
+    {
+      "file": "parts/canvas-context-menu.html",
+      "id": "canvas-context-menu-proof"
+    },
+    {
+      "file": "parts/canvas-context-menu.html",
+      "id": "canvas-context-menu-console"
+    },
+    {
+      "file": "parts/canvas-fit.html",
+      "id": "canvas-fit-studio"
+    },
+    {
+      "file": "parts/canvas-fit.html",
+      "id": "canvas-fit-proof"
+    },
+    {
+      "file": "parts/canvas-fit.html",
+      "id": "canvas-fit-console"
+    },
+    {
+      "file": "parts/canvas-hand-tool.html",
+      "id": "canvas-hand-tool-studio"
+    },
+    {
+      "file": "parts/canvas-hand-tool.html",
+      "id": "canvas-hand-tool-proof"
+    },
+    {
+      "file": "parts/canvas-hand-tool.html",
+      "id": "canvas-hand-tool-console"
+    },
+    {
+      "file": "parts/canvas-locate.html",
+      "id": "canvas-locate-studio"
+    },
+    {
+      "file": "parts/canvas-locate.html",
+      "id": "canvas-locate-proof"
+    },
+    {
+      "file": "parts/canvas-locate.html",
+      "id": "canvas-locate-console"
+    },
+    {
+      "file": "parts/canvas-modes.html",
+      "id": "canvas-modes-studio"
+    },
+    {
+      "file": "parts/canvas-modes.html",
+      "id": "canvas-modes-proof"
+    },
+    {
+      "file": "parts/canvas-modes.html",
+      "id": "canvas-modes-console"
+    },
+    {
+      "file": "parts/canvas-select-tool.html",
+      "id": "canvas-select-tool-studio"
+    },
+    {
+      "file": "parts/canvas-select-tool.html",
+      "id": "canvas-select-tool-proof"
+    },
+    {
+      "file": "parts/canvas-select-tool.html",
+      "id": "canvas-select-tool-console"
+    },
+    {
+      "file": "parts/canvas-zoom-gesture.html",
+      "id": "canvas-zoom-gesture-studio"
+    },
+    {
+      "file": "parts/canvas-zoom-gesture.html",
+      "id": "canvas-zoom-gesture-proof"
+    },
+    {
+      "file": "parts/canvas-zoom-gesture.html",
+      "id": "canvas-zoom-gesture-console"
+    },
+    {
+      "file": "parts/canvas-zoom-in.html",
+      "id": "canvas-zoom-in-studio"
+    },
+    {
+      "file": "parts/canvas-zoom-in.html",
+      "id": "canvas-zoom-in-proof"
+    },
+    {
+      "file": "parts/canvas-zoom-in.html",
+      "id": "canvas-zoom-in-console"
+    },
+    {
+      "file": "parts/canvas-zoom-out.html",
+      "id": "canvas-zoom-out-studio"
+    },
+    {
+      "file": "parts/canvas-zoom-out.html",
+      "id": "canvas-zoom-out-proof"
+    },
+    {
+      "file": "parts/canvas-zoom-out.html",
+      "id": "canvas-zoom-out-console"
+    },
+    {
+      "file": "parts/canvas-zoom-readout.html",
+      "id": "canvas-zoom-readout-studio"
+    },
+    {
+      "file": "parts/canvas-zoom-readout.html",
+      "id": "canvas-zoom-readout-proof"
+    },
+    {
+      "file": "parts/canvas-zoom-readout.html",
+      "id": "canvas-zoom-readout-console"
+    },
+    {
+      "file": "parts/canvas-zoom.html",
+      "id": "canvas-zoom-studio"
+    },
+    {
+      "file": "parts/canvas-zoom.html",
+      "id": "canvas-zoom-proof"
+    },
+    {
+      "file": "parts/canvas-zoom.html",
+      "id": "canvas-zoom-console"
+    },
+    {
+      "file": "parts/change-handoff.html",
+      "id": "change-handoff-studio"
+    },
+    {
+      "file": "parts/change-handoff.html",
+      "id": "change-handoff-proof"
+    },
+    {
+      "file": "parts/change-handoff.html",
+      "id": "change-handoff-console"
+    },
+    {
+      "file": "parts/checkbox.html",
+      "id": "checkbox-studio"
+    },
+    {
+      "file": "parts/checkbox.html",
+      "id": "checkbox-proof"
+    },
+    {
+      "file": "parts/checkbox.html",
+      "id": "checkbox-console"
+    },
+    {
+      "file": "parts/color-token.html",
+      "id": "color-token-studio"
+    },
+    {
+      "file": "parts/color-token.html",
+      "id": "color-token-proof"
+    },
+    {
+      "file": "parts/color-token.html",
+      "id": "color-token-console"
+    },
+    {
+      "file": "parts/comment-body-input.html",
+      "id": "comment-body-input-studio"
+    },
+    {
+      "file": "parts/comment-body-input.html",
+      "id": "comment-body-input-proof"
+    },
+    {
+      "file": "parts/comment-body-input.html",
+      "id": "comment-body-input-console"
+    },
+    {
+      "file": "parts/comment-count.html",
+      "id": "comment-count-studio"
+    },
+    {
+      "file": "parts/comment-count.html",
+      "id": "comment-count-proof"
+    },
+    {
+      "file": "parts/comment-count.html",
+      "id": "comment-count-console"
+    },
+    {
+      "file": "parts/comment-post-submit.html",
+      "id": "comment-post-submit-studio"
+    },
+    {
+      "file": "parts/comment-post-submit.html",
+      "id": "comment-post-submit-proof"
+    },
+    {
+      "file": "parts/comment-post-submit.html",
+      "id": "comment-post-submit-console"
+    },
+    {
+      "file": "parts/compare-apply.html",
+      "id": "compare-apply-studio"
+    },
+    {
+      "file": "parts/compare-apply.html",
+      "id": "compare-apply-proof"
+    },
+    {
+      "file": "parts/compare-apply.html",
+      "id": "compare-apply-console"
+    },
+    {
+      "file": "parts/compare-edit-existing.html",
+      "id": "compare-edit-existing-studio"
+    },
+    {
+      "file": "parts/compare-edit-existing.html",
+      "id": "compare-edit-existing-proof"
+    },
+    {
+      "file": "parts/compare-edit-existing.html",
+      "id": "compare-edit-existing-console"
+    },
+    {
+      "file": "parts/compare-left-frame.html",
+      "id": "compare-left-frame-studio"
+    },
+    {
+      "file": "parts/compare-left-frame.html",
+      "id": "compare-left-frame-proof"
+    },
+    {
+      "file": "parts/compare-left-frame.html",
+      "id": "compare-left-frame-console"
+    },
+    {
+      "file": "parts/compare-left-revision.html",
+      "id": "compare-left-revision-studio"
+    },
+    {
+      "file": "parts/compare-left-revision.html",
+      "id": "compare-left-revision-proof"
+    },
+    {
+      "file": "parts/compare-left-revision.html",
+      "id": "compare-left-revision-console"
+    },
+    {
+      "file": "parts/compare-right-frame.html",
+      "id": "compare-right-frame-studio"
+    },
+    {
+      "file": "parts/compare-right-frame.html",
+      "id": "compare-right-frame-proof"
+    },
+    {
+      "file": "parts/compare-right-frame.html",
+      "id": "compare-right-frame-console"
+    },
+    {
+      "file": "parts/compare-right-revision.html",
+      "id": "compare-right-revision-studio"
+    },
+    {
+      "file": "parts/compare-right-revision.html",
+      "id": "compare-right-revision-proof"
+    },
+    {
+      "file": "parts/compare-right-revision.html",
+      "id": "compare-right-revision-console"
+    },
+    {
+      "file": "parts/comparison-back.html",
+      "id": "comparison-back-studio"
+    }
+  ],
+  "changedComponentCount": 300
+}

@@ -1,0 +1,35 @@
+{
+  "id": "r1",
+  "label": "Console interaction study",
+  "agent": "System designer",
+  "createdAt": "2026-12-04T07:47:02.049Z",
+  "changedFiles": [
+    "console.css",
+    "index.html",
+    "specimens.css"
+  ],
+  "changedFileCount": 3,
+  "changedComponents": [
+    {
+      "file": "index.html",
+      "id": "masthead"
+    },
+    {
+      "file": "index.html",
+      "id": "title"
+    },
+    {
+      "file": "index.html",
+      "id": "token-index"
+    },
+    {
+      "file": "index.html",
+      "id": "token-preview"
+    },
+    {
+      "file": "index.html",
+      "id": "token-inspector"
+    }
+  ],
+  "changedComponentCount": 5
+}

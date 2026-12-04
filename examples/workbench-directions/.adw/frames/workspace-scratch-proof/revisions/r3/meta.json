@@ -1,0 +1,21 @@
+{
+  "id": "r3",
+  "label": "Standardize product mark and expose selected artboard to keyboard",
+  "agent": "Workspace designer",
+  "createdAt": "2026-12-04T07:50:55.967Z",
+  "changedFiles": [
+    "index.html",
+    "workspace.css",
+    "workspace.js"
+  ],
+  "changedFileCount": 3,
+  "changedComponents": [
+    {
+      "file": "index.html",
+      "id": "masthead"
+    }
+  ],
+  "changedComponentCount": 1,
+  "parentRevision": "r2",
+  "baseRevision": "r2"
+}

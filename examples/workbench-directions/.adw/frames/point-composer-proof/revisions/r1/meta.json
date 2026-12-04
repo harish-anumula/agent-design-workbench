@@ -1,0 +1,30 @@
+{
+  "id": "r1",
+  "label": "Interactive design study",
+  "agent": "Feedback",
+  "createdAt": "2026-12-04T07:48:00.551Z",
+  "changedFiles": [
+    "index.html",
+    "proof.css"
+  ],
+  "changedFileCount": 2,
+  "changedComponents": [
+    {
+      "file": "index.html",
+      "id": "workbench-top"
+    },
+    {
+      "file": "index.html",
+      "id": "view-title"
+    },
+    {
+      "file": "index.html",
+      "id": "cover-target"
+    },
+    {
+      "file": "index.html",
+      "id": "comment-composer"
+    }
+  ],
+  "changedComponentCount": 4
+}

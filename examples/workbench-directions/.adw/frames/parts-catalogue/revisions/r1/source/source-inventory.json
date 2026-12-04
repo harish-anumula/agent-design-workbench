@@ -1,0 +1,724 @@
+[
+  {
+    "part": "Brand / Home link",
+    "source": "public/index.html:15",
+    "states": [
+      "Mark and wordmark",
+      "Opens All frames"
+    ]
+  },
+  {
+    "part": "Document identity",
+    "source": "public/index.html:19, public/app.js:348,879",
+    "states": [
+      "Document title in masthead and title attribute",
+      "Browser title document \u00b7 Design Workbench",
+      "Product-only fallback"
+    ]
+  },
+  {
+    "part": "Refresh document",
+    "source": "public/app.js:350,906",
+    "states": [
+      "Manual icon button",
+      "Focus or visibility refresh",
+      "Periodic refresh in visible tab",
+      "Queued while annotating",
+      "Document refreshed notice",
+      "Manual failure notice"
+    ]
+  },
+  {
+    "part": "Global Compare button",
+    "source": "public/app.js:351",
+    "states": [
+      "Available when one or more frame revisions exist",
+      "Hidden with zero revisions",
+      "Opens comparison chooser"
+    ]
+  },
+  {
+    "part": "All frames navigation",
+    "source": "public/app.js:105-124",
+    "states": [
+      "Desktop navigation button",
+      "Current state",
+      "Opens card grid"
+    ]
+  },
+  {
+    "part": "Named page navigation",
+    "source": "public/app.js:108-109",
+    "states": [
+      "Dynamic page buttons",
+      "Current page",
+      "Opens spatial board"
+    ]
+  },
+  {
+    "part": "Scratch frames navigation",
+    "source": "public/app.js:119-122",
+    "states": [
+      "Current and inactive",
+      "Opens scratch board"
+    ]
+  },
+  {
+    "part": "Pinned comparison navigation",
+    "source": "public/app.js:110-123,530",
+    "states": [
+      "Dynamic pinned items with frame titles and revisions",
+      "Current pair",
+      "List hidden when no pins",
+      "Load error 'Couldn\u2019t load pinned comparisons.'",
+      "'None yet' branch inside normally hidden section",
+      "Unavailable revision notice"
+    ]
+  },
+  {
+    "part": "Mobile document/page switcher",
+    "source": "public/app.js:114-123,581",
+    "states": [
+      "Native View select",
+      "All frames, pages, scratch and pinned comparisons",
+      "Current item"
+    ]
+  },
+  {
+    "part": "Document loading surface",
+    "source": "public/index.html:24, public/app.js:864-868",
+    "states": [
+      "Loading design workbench\u2026",
+      "Busy main",
+      "Loading completes"
+    ]
+  },
+  {
+    "part": "Document failure surface",
+    "source": "public/app.js:868-872",
+    "states": [
+      "Couldn\u2019t load the document",
+      "Actual error text or default The document could not be loaded."
+    ]
+  },
+  {
+    "part": "Retry document request",
+    "source": "public/app.js:563-568,864-872",
+    "states": [
+      "Retry button in failed document",
+      "Restarts initialization and returns to loading surface"
+    ]
+  },
+  {
+    "part": "Status announcement region",
+    "source": "public/index.html:29, public/app.js:65",
+    "states": [
+      "Polite temporary notice",
+      "Auto clears after 4.5 seconds",
+      "Manual and background failures handled differently"
+    ]
+  },
+  {
+    "part": "Browser Back / Forward",
+    "source": "public/app.js:805-845",
+    "states": [
+      "Restores overview, page, selected frame or pair",
+      "Resets draft and closes modal",
+      "Unavailable deep link returns to overview with notice"
+    ]
+  },
+  {
+    "part": "Frame index heading and count",
+    "source": "public/app.js:182-184",
+    "states": [
+      "All frames",
+      "One frame vs plural"
+    ]
+  },
+  {
+    "part": "Frame index card and Open frame link",
+    "source": "public/app.js:169-180",
+    "states": [
+      "Live latest thumbnail",
+      "Preview unavailable",
+      "Frame title",
+      "Page or Scratch",
+      "Revision ID/label/optional author",
+      "No revisions",
+      "Open frame"
+    ]
+  },
+  {
+    "part": "Empty all-frames grid",
+    "source": "public/app.js:185-187",
+    "states": [
+      "No frames yet",
+      "Add a frame to the document to preview it here",
+      "Non-all empty branch is superseded by spatial mount"
+    ]
+  },
+  {
+    "part": "Page canvas heading and Locate screen",
+    "source": "public/board.js:38-40,94-109",
+    "states": [
+      "Named page or Scratch frames",
+      "Native locate selector",
+      "Empty disabled",
+      "Locates and selects chosen screen",
+      "Resets selector"
+    ]
+  },
+  {
+    "part": "Empty page or scratch canvas",
+    "source": "public/board.js:40-43,103-110",
+    "states": [
+      "No screens on this page",
+      "Navigation remains accessible"
+    ]
+  },
+  {
+    "part": "Board camera and panning surface",
+    "source": "public/board.js:40,155-197,314-383",
+    "states": [
+      "Restores camera per page",
+      "Initial phone centers first artboard",
+      "Desktop fits all",
+      "Wheel/trackpad pan",
+      "Shift-wheel horizontal pan",
+      "Middle-button drag",
+      "Hold Space to pan",
+      "Arrow keys pan 90 px",
+      "Empty-space drag"
+    ]
+  },
+  {
+    "part": "Select tool",
+    "source": "public/board.js:46,264,285,480,582",
+    "states": [
+      "Pressed/unpressed",
+      "V shortcut",
+      "Click artboard selects",
+      "Click empty space deselects",
+      "Escape clears selection"
+    ]
+  },
+  {
+    "part": "Hand tool",
+    "source": "public/board.js:47,285,480,583",
+    "states": [
+      "Pressed/unpressed",
+      "H shortcut",
+      "Pan on a screen or empty area"
+    ]
+  },
+  {
+    "part": "Board Zoom out",
+    "source": "public/board.js:48,181-197,486-487,581",
+    "states": [
+      "Dock minus button",
+      "Minus shortcut",
+      "Multiply current zoom by 0.8",
+      "Center anchor",
+      "Lower bound 0.5%"
+    ]
+  },
+  {
+    "part": "Board Zoom in",
+    "source": "public/board.js:49,181-197,486-487,580",
+    "states": [
+      "Dock plus button",
+      "Plus or equal shortcut",
+      "Multiply current zoom by 1.25",
+      "Center anchor",
+      "Upper bound 400%"
+    ]
+  },
+  {
+    "part": "Cursor/pinch zoom gesture",
+    "source": "public/board.js:187-195,322-330,352-366",
+    "states": [
+      "Ctrl/Cmd-wheel anchors to cursor",
+      "Two-finger pinch anchored to moving midpoint",
+      "Range 0.5% to 400%"
+    ]
+  },
+  {
+    "part": "Board zoom readout",
+    "source": "public/board.js:48,285",
+    "states": [
+      "Rounded percentage",
+      "Updates with pan/zoom fit and locate"
+    ]
+  },
+  {
+    "part": "Fit all screens",
+    "source": "public/board.js:49,155-175,488,578",
+    "states": [
+      "Dock Fit",
+      "F or Shift+1",
+      "Context menu",
+      "Empty-board fallback camera"
+    ]
+  },
+  {
+    "part": "Fit selection shortcut",
+    "source": "public/board.js:177-180,579",
+    "states": [
+      "Shift+2 on selected artboard",
+      "Locate also fits selection"
+    ]
+  },
+  {
+    "part": "Artboard preview surface and label",
+    "source": "public/board.js:208-284",
+    "states": [
+      "Frame title",
+      "Latest revision ID",
+      "Rich preview",
+      "Far-zoom silhouette",
+      "Selected/active previews prioritized",
+      "Unpublished artboard",
+      "Selection or cut outline",
+      "Double click/tap opens"
+    ]
+  },
+  {
+    "part": "Artboard move / nudge",
+    "source": "public/board.js:334-429,585-594",
+    "states": [
+      "Pointer drag",
+      "Threshold before movement",
+      "Pointer cancel restores draft position",
+      "Alt+arrows nudge 8 px",
+      "Shift+Alt+arrows 80 px",
+      "Placement conflict/error notice and refresh"
+    ]
+  },
+  {
+    "part": "Contextual screen action dock",
+    "source": "public/board.js:292-313",
+    "states": [
+      "Hidden without selection and clipboard",
+      "Changes with selection",
+      "Disabled during pending placement/paste"
+    ]
+  },
+  {
+    "part": "Open selected screen",
+    "source": "public/board.js:307,393-397,489,577",
+    "states": [
+      "Open dock button",
+      "Double click/tap",
+      "Enter",
+      "Open screen context action"
+    ]
+  },
+  {
+    "part": "Cut selected screen",
+    "source": "public/board.js:308,431,465,535-575",
+    "states": [
+      "Cut dock or context item",
+      "Ctrl/Cmd+X",
+      "Selected frame dimmed as pending cut",
+      "Ready-to-move notice",
+      "Escape cancels cut",
+      "No immediate removal"
+    ]
+  },
+  {
+    "part": "Copy selected screen",
+    "source": "public/board.js:309,431,466,535-569",
+    "states": [
+      "Copy dock/context item",
+      "Ctrl/Cmd+C",
+      "Screen copied notice",
+      "Revision frozen in local clipboard",
+      "OS clipboard receives screen title"
+    ]
+  },
+  {
+    "part": "Paste copied screen",
+    "source": "public/board.js:311,446-478,535-569",
+    "states": [
+      "Paste dock button",
+      "Ctrl/Cmd+V",
+      "Offset repeat pastes",
+      "New independent selection",
+      "Screen pasted notice",
+      "Errors recover"
+    ]
+  },
+  {
+    "part": "Move cut screen here",
+    "source": "public/board.js:311,461-471",
+    "states": [
+      "Move here dock label",
+      "Paste on destination page",
+      "Retains frame identity",
+      "Screen moved notice",
+      "Version conflict refresh"
+    ]
+  },
+  {
+    "part": "Canvas context menu",
+    "source": "public/board.js:498-534",
+    "states": [
+      "Right-click blank space vs artboard",
+      "Open/Copy/Cut when target exists",
+      "Paste here only when clipboard has content",
+      "Fit all screens",
+      "Keyboard focus first action",
+      "Dismiss on focus leaving or Escape",
+      "Clamped to window bounds"
+    ]
+  },
+  {
+    "part": "Paste here at pointer",
+    "source": "public/board.js:509-523,446-475",
+    "states": [
+      "Context menu only",
+      "Uses clicked canvas world coordinate",
+      "Duplicate captured copy at position",
+      "Move staged cut at position",
+      "Select pasted screen and report success/error"
+    ]
+  },
+  {
+    "part": "Agent activity overlay",
+    "source": "public/app.js:139-151,892, public/board.js:283",
+    "states": [
+      "Current worker or multiple names",
+      "Task label in tooltip",
+      "Gradient/spinner",
+      "Absent on expired work",
+      "Historical and comparison views suppress live overlay"
+    ]
+  },
+  {
+    "part": "Back to frames",
+    "source": "public/app.js:281,529",
+    "states": [
+      "Icon-only Back",
+      "Restores scoped overview"
+    ]
+  },
+  {
+    "part": "Single review heading",
+    "source": "public/app.js:277-284",
+    "states": [
+      "Frame title",
+      "Live/latest or historical frame display"
+    ]
+  },
+  {
+    "part": "Revision selector",
+    "source": "public/app.js:74-78,196-200,604",
+    "states": [
+      "Live \u00b7 head",
+      "Fixed revision",
+      "ID/label/author when available",
+      "Hidden with no revisions",
+      "Preserve selected revision during updates"
+    ]
+  },
+  {
+    "part": "Viewport preset selector",
+    "source": "public/app.js:22-25,190-210,581-601",
+    "states": [
+      "Desktop 1280\u00d7800",
+      "Tablet 768\u00d71024",
+      "Phone 375\u00d7812",
+      "Custom focuses width",
+      "Narrow screen preferred initial viewport"
+    ]
+  },
+  {
+    "part": "Viewport width field",
+    "source": "public/app.js:204,621-645",
+    "states": [
+      "Integer 1\u20134096",
+      "Invalid input reverts",
+      "Custom state",
+      "Changes saved pair to temporary",
+      "Retains preferred size"
+    ]
+  },
+  {
+    "part": "Viewport height field",
+    "source": "public/app.js:206,621-645",
+    "states": [
+      "Integer 1\u20134096",
+      "Invalid input reverts",
+      "Custom state",
+      "Changes saved pair to temporary"
+    ]
+  },
+  {
+    "part": "Preview zoom selector",
+    "source": "public/app.js:194-207,324-344",
+    "states": [
+      "Fit width",
+      "100%",
+      "75%",
+      "50%",
+      "25%",
+      "Rescales around unmodified native viewport"
+    ]
+  },
+  {
+    "part": "Interactive revision preview",
+    "source": "public/app.js:92-95,228-243,289-345",
+    "states": [
+      "Sandboxed HTML iframe",
+      "Single panel vs left/right panels",
+      "Nested HTML preview",
+      "Scrolls at zoom",
+      "No revisions yet fallback with explanation"
+    ]
+  },
+  {
+    "part": "Comparison heading / revision captions",
+    "source": "public/app.js:228-236,274-284",
+    "states": [
+      "Temporary comparison",
+      "Pinned comparison or saved name",
+      "Left/Right labels, frame and revision descriptions",
+      "Temporary status hidden on pins"
+    ]
+  },
+  {
+    "part": "Edit pair button",
+    "source": "public/app.js:283,415-432",
+    "states": [
+      "Opens chooser seeded from current exact pair"
+    ]
+  },
+  {
+    "part": "Pin comparison button",
+    "source": "public/app.js:476-508,626-644",
+    "states": [
+      "Pin comparison",
+      "Pinning\u2026 disabled",
+      "Pinned disabled",
+      "Matching saved pair reopened",
+      "Comparison pinned notice",
+      "Request error restores action",
+      "Changing dimensions makes view temporary"
+    ]
+  },
+  {
+    "part": "Compare revisions dialog",
+    "source": "public/app.js:407-436,649-669",
+    "states": [
+      "Compare revisions modal",
+      "Initial picks from current frame and prior revision or next available frame",
+      "Cancel/Escape",
+      "Error alert"
+    ]
+  },
+  {
+    "part": "Left frame selector",
+    "source": "public/app.js:425-431,610",
+    "states": [
+      "Lists available frames with revisions",
+      "Selection rebuilds paired revision selector"
+    ]
+  },
+  {
+    "part": "Left revision selector",
+    "source": "public/app.js:425-436",
+    "states": [
+      "Available left revision labels",
+      "Preselected exact ref"
+    ]
+  },
+  {
+    "part": "Right frame selector",
+    "source": "public/app.js:425-431,610",
+    "states": [
+      "Lists frames with revisions",
+      "Selection rebuilds right revision selector"
+    ]
+  },
+  {
+    "part": "Right revision selector",
+    "source": "public/app.js:425-436",
+    "states": [
+      "Available right revision labels",
+      "Preselected exact ref"
+    ]
+  },
+  {
+    "part": "Open comparison dialog action",
+    "source": "public/app.js:411-415,650-668",
+    "states": [
+      "Open comparison",
+      "Select two available revisions",
+      "Select a different frame or revision for one side",
+      "Valid pair opens"
+    ]
+  },
+  {
+    "part": "Add comment / cancel placement",
+    "source": "public/app.js:208,553",
+    "states": [
+      "Tool unpressed or pressed",
+      "Cancel placement",
+      "No action without revision",
+      "Switch out of picker",
+      "Focus restoration",
+      "Refresh deferred during placement"
+    ]
+  },
+  {
+    "part": "Point placement overlay and keyboard cursor",
+    "source": "public/app.js:237-242,285,437-443,717-739",
+    "states": [
+      "Choose point in single/left/right preview",
+      "Initial keyboard cursor center",
+      "Arrow keys move 2%",
+      "Shift+arrows move 10%",
+      "Enter places",
+      "Escape cancels",
+      "Hint and draft cross"
+    ]
+  },
+  {
+    "part": "Published numbered comment marker",
+    "source": "public/app.js:221-230,511-516,791-803",
+    "states": [
+      "Numbered overlay",
+      "Selected marker",
+      "Click opens and focuses matching thread",
+      "Scoped to revision and side",
+      "Hidden on mismatch of viewport, path, or scroll"
+    ]
+  },
+  {
+    "part": "Comment composer modal",
+    "source": "public/app.js:460-470",
+    "states": [
+      "Add a comment",
+      "Shows frame, revision and viewport",
+      "Draft point saved",
+      "Modal closes on cancel",
+      "Draft marker removed on close"
+    ]
+  },
+  {
+    "part": "Comment text field",
+    "source": "public/app.js:465,669-679",
+    "states": [
+      "Required",
+      "Autofocus",
+      "Empty whitespace error Enter a comment",
+      "Disabled during submission",
+      "Draft preserved on failure"
+    ]
+  },
+  {
+    "part": "Post comment action",
+    "source": "public/app.js:465,677-705",
+    "states": [
+      "Post comment",
+      "Submit/cancel disabled while pending",
+      "Escape blocked while pending",
+      "Inline failure",
+      "Success notice and open selected thread",
+      "Stops following live head"
+    ]
+  },
+  {
+    "part": "Dialog Cancel",
+    "source": "public/app.js:410-414,561,704-716",
+    "states": [
+      "Compare chooser or new comment composer",
+      "Cancel button or Escape",
+      "Pending comment request blocks cancellation"
+    ]
+  },
+  {
+    "part": "Component dialog Close",
+    "source": "public/app.js:561,743-752",
+    "states": [
+      "Close mapped component dialog",
+      "Close unmapped fallback dialog",
+      "Escape"
+    ]
+  },
+  {
+    "part": "Comments toggle and sidebar",
+    "source": "public/app.js:210,249-272,562",
+    "states": [
+      "Closed/open",
+      "Comments count when nonzero",
+      "No comments on these revisions",
+      "Tracks selected revision(s)"
+    ]
+  },
+  {
+    "part": "Comment thread metadata",
+    "source": "public/app.js:253-269",
+    "states": [
+      "Number and author or Comment fallback",
+      "Localized date if valid",
+      "Text",
+      "Frame/revision, viewport and normalized coordinates",
+      "Comparison side",
+      "Optional nested path and scroll position",
+      "Optional element label/selector",
+      "Selected/focused thread"
+    ]
+  },
+  {
+    "part": "Agent reply in thread",
+    "source": "public/app.js:257-258",
+    "states": [
+      "Author or Reply fallback and reply text",
+      "Rendered under original note",
+      "No new-reply control in these browser sources"
+    ]
+  },
+  {
+    "part": "Pick component tool",
+    "source": "public/app.js:209,538-543,437-456",
+    "states": [
+      "Unpressed/pressed",
+      "Disabled without revision",
+      "Select or keyboard-position point",
+      "Escape cancels",
+      "Timeout notice when preview returns no response"
+    ]
+  },
+  {
+    "part": "Component ID dialog",
+    "source": "public/app.js:743-752",
+    "states": [
+      "Stable ID read-only field",
+      "Scoped reference in title",
+      "No stable component ID fallback",
+      "Close button",
+      "Copy ID hidden when unmarked"
+    ]
+  },
+  {
+    "part": "Copy component ID action",
+    "source": "public/app.js:544-552",
+    "states": [
+      "Copies scoped frame/file#id",
+      "Component ID copied notice and closes",
+      "Clipboard denial shows and selects full reference with keyboard-copy notice"
+    ]
+  },
+  {
+    "part": "Focused component handoff",
+    "source": "public/app.js:776-783,841-858",
+    "states": [
+      "Exact revision or pair",
+      "Optional nested HTML file",
+      "Focus-changed component once per iframe",
+      "Unavailable target/revision handling",
+      "Preserves user scroll on later refresh"
+    ]
+  }
+]

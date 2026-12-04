@@ -1,0 +1,38 @@
+{
+  "id": "r1",
+  "label": "Interactive design study",
+  "agent": "Feedback",
+  "createdAt": "2026-12-04T07:48:01.033Z",
+  "changedFiles": [
+    "console.css",
+    "index.html"
+  ],
+  "changedFileCount": 2,
+  "changedComponents": [
+    {
+      "file": "index.html",
+      "id": "workbench-top"
+    },
+    {
+      "file": "index.html",
+      "id": "view-title"
+    },
+    {
+      "file": "index.html",
+      "id": "pair-presets"
+    },
+    {
+      "file": "index.html",
+      "id": "comparison-inputs"
+    },
+    {
+      "file": "index.html",
+      "id": "compare-actions"
+    },
+    {
+      "file": "index.html",
+      "id": "compared-editions"
+    }
+  ],
+  "changedComponentCount": 6
+}

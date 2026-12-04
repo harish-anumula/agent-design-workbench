@@ -1,0 +1,22 @@
+{
+  "id": "r2",
+  "label": "Fix specimen height clipping, move note badge to header, add 390px thumb dock & readable phone framing",
+  "agent": "Neon High",
+  "createdAt": "2026-12-04T11:25:20.938Z",
+  "changedFiles": [
+    "app.js",
+    "data.js",
+    "index.html",
+    "styles.css"
+  ],
+  "changedFileCount": 4,
+  "changedComponents": [
+    {
+      "file": "index.html",
+      "id": "workspace-topbar"
+    }
+  ],
+  "changedComponentCount": 1,
+  "parentRevision": "r1",
+  "baseRevision": "r1"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "r4",
+  "label": "Apply dialog actions inside the sandboxed preview",
+  "agent": "review-designer",
+  "createdAt": "2026-12-04T07:36:23.522Z",
+  "changedFiles": [
+    "review.js"
+  ],
+  "changedFileCount": 1,
+  "changedComponents": [],
+  "changedComponentCount": 0,
+  "parentRevision": "r3",
+  "baseRevision": "r3"
+}

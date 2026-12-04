@@ -1,0 +1,31 @@
+{
+  "id": "r1",
+  "label": "Proof interaction study",
+  "agent": "System designer",
+  "createdAt": "2026-12-04T07:47:01.798Z",
+  "changedFiles": [
+    "index.html",
+    "proof.css",
+    "specimens.css"
+  ],
+  "changedFileCount": 3,
+  "changedComponents": [
+    {
+      "file": "index.html",
+      "id": "masthead"
+    },
+    {
+      "file": "index.html",
+      "id": "title"
+    },
+    {
+      "file": "index.html",
+      "id": "reading-proof"
+    },
+    {
+      "file": "index.html",
+      "id": "margin-controls"
+    }
+  ],
+  "changedComponentCount": 4
+}

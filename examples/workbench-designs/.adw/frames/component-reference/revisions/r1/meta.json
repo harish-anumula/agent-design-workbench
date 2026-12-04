@@ -1,0 +1,30 @@
+{
+  "id": "r1",
+  "label": "Initial feedback study",
+  "agent": "feedback",
+  "createdAt": "2026-12-04T07:32:16.386Z",
+  "changedFiles": [
+    "index.html",
+    "system.css"
+  ],
+  "changedFileCount": 2,
+  "changedComponents": [
+    {
+      "file": "index.html",
+      "id": "document-header"
+    },
+    {
+      "file": "index.html",
+      "id": "review-toolbar"
+    },
+    {
+      "file": "index.html",
+      "id": "component-targets"
+    },
+    {
+      "file": "index.html",
+      "id": "component-reference"
+    }
+  ],
+  "changedComponentCount": 4
+}

@@ -1,0 +1,16 @@
+{
+  "id": "r2",
+  "label": "Improve mobile feedback access and scale the actual preview",
+  "agent": "Review design",
+  "createdAt": "2026-12-04T07:48:53.465Z",
+  "changedFiles": [
+    "review.css",
+    "review.js",
+    "specimen.svg"
+  ],
+  "changedFileCount": 3,
+  "changedComponents": [],
+  "changedComponentCount": 0,
+  "parentRevision": "r1",
+  "baseRevision": "r1"
+}

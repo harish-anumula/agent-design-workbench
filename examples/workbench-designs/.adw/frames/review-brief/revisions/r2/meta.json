@@ -1,0 +1,26 @@
+{
+  "id": "r2",
+  "label": "Readable phone scale and component-focused handoff",
+  "agent": "review-designer",
+  "createdAt": "2026-12-04T07:34:27.603Z",
+  "changedFiles": [
+    "index.html",
+    "review.css",
+    "review.js",
+    "system.css"
+  ],
+  "changedFileCount": 4,
+  "changedComponents": [
+    {
+      "file": "index.html",
+      "id": "review-decision"
+    },
+    {
+      "file": "index.html",
+      "id": "revision-switch"
+    }
+  ],
+  "changedComponentCount": 2,
+  "parentRevision": "r1",
+  "baseRevision": "r1"
+}

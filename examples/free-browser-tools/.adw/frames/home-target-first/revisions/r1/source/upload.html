@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Fit an image · Free Browser Tools</title>
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important} :root{color-scheme:light;--sans:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,sans-serif;--serif:Georgia,"Times New Roman",serif;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+html{background:var(--paper);color:var(--ink);font:16px/1.5 var(--sans)}
+body{margin:0;min-height:100vh} button,input,select,a{font:inherit} button,a,input,select{touch-action:manipulation} button{cursor:pointer} button:disabled{cursor:wait;opacity:.72} a{color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px} .sr{position:absolute;width:1px;height:1px;clip:rect(0,0,0,0);overflow:hidden;white-space:nowrap}
+header,main,footer{max-width:var(--max);margin-inline:auto;width:calc(100% - 64px)}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:76px;border-bottom:1px solid var(--line);padding-block:12px}
+.brand{font-weight:780;letter-spacing:-.06em;font-size:1.15rem;display:flex;align-items:center;gap:10px;line-height:1.15}
+.mark{width:25px;height:25px;border:1px solid currentColor;display:inline-grid;place-items:center;flex:none;border-radius:4px}
+.mark::before{content:"";height:9px;width:9px;box-shadow:3px -3px 0 0 var(--paper),4px -4px 0 0 currentColor;border:1px solid currentColor}
+.category{font-size:.78rem;color:var(--muted);overflow-wrap:anywhere}
+main{padding:clamp(34px,6vw,88px) 0 44px}
+h1,h2,p,dl,dd{margin:0} h1, h2, button, a, label, dd, .drop-hint,.drop-title,.preview-tag{overflow-wrap:anywhere} h1{font-size:clamp(3.1rem,7.5vw,7rem);font-weight:500;line-height:.9;letter-spacing:-.085em}
+.intro p{max-width:40ch;font-size:1rem;color:var(--muted);margin-top:24px}
+.workbench{min-width:0;display:grid;gap:var(--gap,24px);align-items:start} .workbench>*{min-width:0}
+.sectionhead{min-width:0;display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:16px} h2{font-size:1.125rem;line-height:1.2;letter-spacing:-.03em} .preview-tag{color:var(--muted);font-size:.75rem;text-align:right}
+fieldset{padding:0;margin:0;border:0;min-width:0} .presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.presets button{border:1px solid var(--line);border-radius:var(--control-radius,8px);background:var(--surface);color:var(--ink);padding:10px 4px;min-height:60px;display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:4px;line-height:1.1}
+.presets button b{font:700 clamp(.9rem,3vw,1.45rem)/1 var(--sans);font-variant-numeric:tabular-nums;letter-spacing:-.06em} .presets button span{font:.7rem var(--mono)}
+.presets button[aria-pressed=true]{border-color:var(--selection);box-shadow:0 0 0 1px var(--selection) inset;background:var(--selected);color:var(--selected-ink)}
+.field{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:48px;margin-top:8px;font-size:.875rem}
+input[type=number],select{min-width:0;height:48px;border:1px solid var(--line);border-radius:var(--control-radius,8px);background:var(--surface);color:var(--ink);font-size:1rem;width:114px;padding:0 10px}
+.inputwrap{display:flex;align-items:center;gap:7px;color:var(--muted)} input[type=number]{width:86px} input[aria-invalid=true]{border-color:var(--danger)}
+.dropzone{min-height:210px;border:1px dashed var(--drop-border);border-radius:var(--control-radius,8px);padding:20px;display:flex;align-items:center;flex-direction:column;justify-content:center;text-align:center;background:var(--drop-bg)}
+.dropzone[data-drag=true]{border-style:solid;background:var(--selected);color:var(--selected-ink)} .drop-title{font-size:1.025rem;font-weight:760;max-width:100%} .drop-hint{font-size:.85rem;color:var(--muted);margin-block:2px 12px;max-width:100%}
+.upload-icon{width:40px;height:40px;display:grid;place-items:center;margin-bottom:8px;border-radius:50%;background:var(--selected);color:var(--selected-ink)}
+.upload-icon i{display:block;height:2px;width:16px;background:currentColor;position:relative;margin-top:16px} .upload-icon i::before,.upload-icon i::after{content:"";display:block;position:absolute;left:50%;transform:translateX(-50%)} .upload-icon i::before{height:14px;width:2px;background:currentColor;bottom:4px} .upload-icon i::after{height:6px;width:6px;border-left:2px solid currentColor;border-top:2px solid currentColor;bottom:11px;transform:translateX(-50%) rotate(45deg)}
+.choose,.sample{background:none;color:inherit;border:0;min-height:48px;font-weight:700;padding:7px 14px} .choose{background:var(--surface);border:1px solid var(--drop-border);border-radius:var(--control-radius,8px)} .sample{text-decoration:underline;text-underline-offset:3px;font-size:.875rem}
+.stage{display:grid;isolation:isolate;aspect-ratio:1.58;position:relative;overflow:hidden;background:var(--canvas);border-radius:var(--control-radius,8px)} .stage img,.stage canvas{grid-area:1/1;width:100%;height:100%;min-width:0;min-height:0;object-fit:contain} .stage #after{clip-path:inset(0 0 0 var(--position,50%))} .split{position:absolute;inset:0 auto 0 var(--position,50%);width:2px;background:#fff;display:grid;place-items:center} .split span{display:grid;place-items:center;width:34px;height:34px;margin-left:-16px;border-radius:50%;background:white;color:#171717;font-weight:750}
+.image-keys{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none} .image-keys span{background:#151515db;color:white;padding:4px 8px;font-size:.75rem;border-radius:4px} .slider{min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.8rem;padding-top:8px} .slider input{max-width:50%;min-height:44px;accent-color:var(--selection)}
+.image-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px} .image-stats>div{padding:10px 0;border-top:1px solid var(--line)} .image-stats dt{font-size:.8rem;color:var(--muted)} .image-stats dd{font-size:.9rem;font-weight:700;font-variant-numeric:tabular-nums}
+.run,.download{display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;min-height:52px;text-align:start;font-weight:780;padding:10px 16px;border-radius:var(--control-radius,8px);border:1px solid var(--selection);text-decoration:none} .run{background:var(--primary);color:var(--on-primary)} .download{background:var(--selected);color:var(--selected-ink);margin-top:8px}
+@media (hover:hover){button:hover,.download:hover{filter:brightness(.93)} .sample:hover{text-decoration-thickness:2px}}
+#status{color:var(--muted);min-height:2.6em;margin-top:9px;font-size:.84rem} #status[data-error=true]{color:var(--danger)}
+footer{border-top:1px solid var(--line);padding:18px 0 24px;color:var(--muted);font-size:.875rem}
+@media(max-width:720px){header,main,footer{width:calc(100% - 32px)}header{min-height:58px}main{padding-top:32px}.workbench{gap:16px}.intro p{margin-top:16px}.sectionhead{margin-bottom:12px}}
+
+:root{--paper:#f5ecdd;--ink:#242017;--surface:#fff9ef;--muted:#5f5647;--line:#bcae96;--selection:#9f3d25;--selected:#f6d8c7;--selected-ink:#642b1e;--primary:#a33e25;--on-primary:#fff8e9;--focus:#9f3d25;--drop-bg:#f7eee2;--drop-border:#93816a;--canvas:#ded0ba;--danger:#912820;--max:1176px;--control-radius:4px}
+main{display:grid;grid-template-columns:minmax(290px,.92fr) minmax(0,1.15fr);column-gap:clamp(36px,8vw,132px);align-items:start}
+.intro{grid-column:1;position:sticky;top:24px} .intro h1{font-family:var(--serif);letter-spacing:-.082em}
+.intro h1::after{content:"";display:block;width:76%;margin-top:38px;border-top:4px double var(--line)}
+.workbench{grid-column:2;grid-template-columns:minmax(0,1fr);--gap:22px}
+.limits,.source,.preview{padding:20px 22px;background:var(--surface);border-top:1px solid var(--line)}
+.limits{border-top:5px solid var(--selection)} .source{border-top:1px solid var(--line)} .preview{padding-block:18px}
+.actions{grid-row:3}
+@media(max-width:720px){main{display:block}.intro{position:static;margin-bottom:24px}.intro h1::after{display:none}.limits,.source,.preview{padding-inline:14px}}
+</style></head>
+<body class="flow">
+<header><a class="brand" href="home.html"><span class="mark" aria-hidden="true"></span>Free Browser Tools</a><a class="category" href="home.html">All tools</a></header><main><section class="intro"><h1>Make your<br>upload fit.</h1><p>Start with the limit on your form. Get an image that fits it, right here in your browser.</p></section><div class="workbench">
+    <section class="limits" aria-labelledby="limit-heading">
+      <div class="sectionhead"><h2 id="limit-heading">Set a file size limit</h2></div>
+      <fieldset><legend class="sr">Common size limits</legend>
+        <div class="presets">
+          <button type="button" data-size="200" aria-pressed="false"><b>200</b><span>KB</span></button>
+          <button type="button" data-size="500" aria-pressed="true"><b>500</b><span>KB</span></button>
+          <button type="button" data-size="1000" aria-pressed="false"><b>1,000</b><span>KB</span></button>
+        </div>
+      </fieldset>
+      <label class="field">Exact limit <span class="inputwrap"><input id="limit" type="number" min="1" max="50000" step="1" inputmode="numeric" value="500" required aria-describedby="status"><span>KB</span></span></label>
+      <label class="field">Output format <select id="format"><option value="image/jpeg">JPEG</option><option value="image/webp">WebP</option><option value="image/png">PNG</option></select></label>
+    </section>
+    <section class="source" aria-labelledby="source-heading">
+      <div class="sectionhead"><h2 id="source-heading">Image</h2></div>
+      <div id="dropzone" class="dropzone">
+        <div class="upload-icon" aria-hidden="true"><i></i></div>
+        <p id="drop-title" class="drop-title">Drop your image here</p>
+        <p id="drop-hint" class="drop-hint">JPEG, PNG or WebP</p>
+        <input type="file" id="file" accept="image/jpeg,image/png,image/webp" hidden>
+        <button type="button" id="choose" class="choose">Choose image</button>
+        <button type="button" id="sample" class="sample">Use sample image</button>
+      </div>
+    </section>
+    <section class="actions" aria-label="Prepare image">
+      <button type="button" id="run" class="run">Make it fit <span aria-hidden="true">→</span></button>
+      <a id="download" class="download" hidden>Download image <span aria-hidden="true">↓</span></a>
+      <p id="status" role="status" aria-live="polite">Choose an image to begin.</p>
+    </section>
+    <section class="preview" aria-labelledby="preview-heading">
+      <div class="sectionhead"><h2 id="preview-heading">Preview</h2><span id="preview-tag" class="preview-tag">Sample image</span></div>
+      <div id="stage" class="stage">
+        <canvas id="sample-art" width="960" height="610" role="img" aria-label="Sample illustration of layered mountains beneath an orange sun"></canvas>
+        <img id="before" alt="Original image preview" hidden>
+        <img id="after" alt="Compressed image preview" hidden>
+        <div id="split" class="split" hidden><span aria-hidden="true">↔</span></div>
+        <div id="image-keys" class="image-keys" hidden><span>Original</span><span>Result</span></div>
+      </div>
+      <label id="slider-label" class="slider" hidden>Compare original and result <input id="slider" type="range" min="0" max="100" value="50"></label>
+      <dl id="image-stats" class="image-stats" hidden>
+        <div><dt>Original</dt><dd id="original-size"></dd></div>
+        <div id="result-stat" hidden><dt>Result</dt><dd id="result-size"></dd></div>
+      </dl>
+    </section></div></main>
+<footer>Files stay in your browser.</footer>
+<script>
+function paintSample(canvas) {
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width, h = canvas.height;
+  const sky = ctx.createLinearGradient(0, 0, 0, h);
+  sky.addColorStop(0, '#1e4154');
+  sky.addColorStop(.49, '#8da0a1');
+  sky.addColorStop(1, '#e8b98c');
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, w, h);
+  ctx.save();
+  ctx.scale(w / 960, h / 610);
+  ctx.fillStyle = '#f5b47e';
+  ctx.beginPath();
+  ctx.arc(688, 225, 103, 0, Math.PI * 2);
+  ctx.fill();
+  const peaks = [
+    ['#5d7779', '#9f9b82', [[0,365],[63,351],[125,290],[177,308],[259,217],[313,260],[371,329],[400,319],[462,339],[541,272],[571,301],[611,288],[677,351],[736,334],[810,263],[871,310],[922,306],[960,266]]],
+    ['#2b6268', '#987d56', [[0,322],[51,345],[103,353],[154,389],[201,375],[246,420],[290,411],[335,386],[440,442],[480,419],[539,439],[588,393],[622,406],[670,380],[737,389],[806,334],[844,352],[885,333],[926,351],[960,328]]],
+    ['#284c49', '#777253', [[0,388],[31,389],[92,423],[154,416],[209,449],[248,444],[304,479],[375,476],[421,452],[493,489],[562,474],[599,438],[667,432],[715,412],[761,395],[814,416],[874,376],[920,389],[960,381]]],
+    ['#193c37', '#274b44', [[0,490],[55,482],[107,494],[162,470],[217,488],[279,484],[328,514],[393,507],[453,548],[504,539],[582,563],[640,536],[698,536],[751,498],[811,505],[865,481],[922,489],[960,472]]],
+    ['#152822', '#22332c', [[0,475],[45,492],[93,505],[149,538],[216,536],[260,555],[311,548],[342,555],[383,575],[417,610],[589,610],[631,590],[691,593],[745,574],[818,546],[892,531],[920,510],[960,510]]]
+  ];
+  let state = 3761;
+  const rand = () => {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    return state / 4294967296;
+  };
+  for (const [top, bottom, points] of peaks) {
+    const ridge = ctx.createLinearGradient(0, points[0][1] - 80, 0, 610);
+    ridge.addColorStop(0, top);
+    ridge.addColorStop(1, bottom);
+    ctx.fillStyle = ridge;
+    ctx.beginPath();
+    ctx.moveTo(points[0][0], points[0][1]);
+    for (let i = 1; i < points.length; i++) {
+      const [x0, y0] = points[i-1], [x1, y1] = points[i];
+      for (let j = 1; j < 10; j++) {
+        ctx.lineTo(x0 + (x1-x0)*j/10, y0 + (y1-y0)*j/10 + (rand()-.5)*8);
+      }
+      ctx.lineTo(x1, y1);
+    }
+    ctx.lineTo(960, 610);
+    ctx.lineTo(0, 610);
+    ctx.closePath();
+    ctx.fill();
+    ctx.save();
+    ctx.clip();
+    ctx.lineWidth = 1;
+    for (let i = 0; i < 790; i++) {
+      const x = rand()*960, y = 230 + rand()*380;
+      ctx.strokeStyle = i%2 ? 'rgba(245,225,182,.073)' : 'rgba(10,22,24,.11)';
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + 5 + rand()*40, y + 3 + rand()*19);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  ctx.restore();
+  const pixels = ctx.getImageData(0, 0, w, h);
+  for (let i=0; i<pixels.data.length; i+=4) {
+    const grain = (rand() - .5) * 21;
+    pixels.data[i] += grain;
+    pixels.data[i + 1] += grain;
+    pixels.data[i + 2] += grain;
+  }
+  ctx.putImageData(pixels, 0, 0);
+}
+
+const el = (id) => document.getElementById(id);
+const limit = el('limit');
+const format = el('format');
+const stage = el('stage');
+const run = el('run');
+const download = el('download');
+const sampleArt = el('sample-art');
+const before = el('before');
+const after = el('after');
+const status = el('status');
+const sourceHint = el('drop-hint');
+const sourceTitle = el('drop-title');
+const formatter = new Intl.NumberFormat(document.documentElement.lang, {maximumFractionDigits:1});
+const number = value => formatter.format(value);
+const dimensions = (w, h) => number(w) + ' × ' + number(h) + ' px';
+function fileSize(bytes) {
+  if (bytes < 1000) return number(bytes) + ' B';
+  if (bytes < 1000000) return number(bytes / 1000) + ' KB';
+  return number(bytes / 1000000) + ' MB';
+}
+const supported = new Set(['image/jpeg', 'image/png', 'image/webp']);
+const extensions = {'image/jpeg':'jpg', 'image/png':'png', 'image/webp':'webp'};
+const params = new URLSearchParams(location.search);
+if (supported.has(params.get('format'))) format.value = params.get('format');
+if (params.has('limit') && Number.isInteger(Number(params.get('limit'))) && Number(params.get('limit')) >= 1 && Number(params.get('limit')) <= 50000) limit.value = params.get('limit');
+
+let source, sourceURL, resultURL, revision = 0, sourceRequest = 0;
+let busy = false;
+function announce(message, error = false) {
+  status.dataset.error = String(error);
+  status.textContent = message;
+}
+function updatePresets() {
+  document.querySelectorAll('[data-size]').forEach(button => {
+    button.setAttribute('aria-pressed', String(Number(button.dataset.size) === Number(limit.value)));
+  });
+}
+function clearResult() {
+  revision++;
+  busy = false;
+  run.disabled = false;
+  if (resultURL) URL.revokeObjectURL(resultURL);
+  resultURL = null;
+  after.hidden = true;
+  download.hidden = true;
+  download.removeAttribute('href');
+  for (const id of ['split','image-keys','slider-label','result-stat']) el(id).hidden = true;
+  el('preview-tag').textContent = source ? 'Original' : 'Sample image';
+}
+function updateSettings() {
+  clearResult();
+  updatePresets();
+  limit.removeAttribute('aria-invalid');
+  announce(source ? 'Ready to make your image fit.' : 'Choose an image to begin.');
+}
+function toBlob(canvas, type, quality) {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('The browser could not create this image.')), type, quality);
+  });
+}
+function showFile(blob, name, request) {
+  const url = URL.createObjectURL(blob);
+  const image = new Image();
+  image.onload = () => {
+    if (request !== sourceRequest) {
+      URL.revokeObjectURL(url);
+      return;
+    }
+    if (sourceURL) URL.revokeObjectURL(sourceURL);
+    sourceURL = url;
+    source = {blob, name, image};
+    clearResult();
+    before.src = url;
+    before.hidden = false;
+    sampleArt.hidden = true;
+    el('image-stats').hidden = false;
+    el('original-size').textContent = fileSize(blob.size) + ' · ' + dimensions(image.naturalWidth, image.naturalHeight);
+    sourceTitle.textContent = name;
+    sourceHint.textContent = fileSize(blob.size);
+    el('choose').textContent = 'Replace image';
+    announce('Image loaded. Make it fit when you’re ready.');
+  };
+  image.onerror = () => {
+    URL.revokeObjectURL(url);
+    if (request === sourceRequest) announce('That image could not be opened. Try another JPEG, PNG or WebP.', true);
+  };
+  image.src = url;
+}
+function openFile(file) {
+  const request = ++sourceRequest;
+  if (!file) return;
+  if (!(supported.has(file.type) || (!file.type && /\.(jpe?g|webp|png)$/i.test(file.name)))) {
+    announce('Choose a JPEG, PNG or WebP file.', true);
+    return;
+  }
+  if (file.size > 60000000) {
+    announce('Choose an image under 60 MB.', true);
+    return;
+  }
+  clearResult();
+  announce('Opening image…');
+  showFile(file, file.name, request);
+}
+function loadSample() {
+  const request = ++sourceRequest;
+  clearResult();
+  announce('Opening sample image…');
+  if (!sampleArt.dataset.painted) {
+    paintSample(sampleArt);
+    sampleArt.dataset.painted = 'true';
+  }
+  toBlob(sampleArt, 'image/png').then(blob => showFile(blob, 'Dusk in the mountains.png', request)).catch(() => {
+    if (request === sourceRequest) announce('The sample could not be loaded. Choose an image to continue.', true);
+  });
+}
+async function fitImage(input, target, type, current) {
+  const {blob, image} = input;
+  const {naturalWidth, naturalHeight} = image;
+  if (blob.size <= target && blob.type === type) return {blob, width:naturalWidth, height:naturalHeight};
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d', {alpha: type !== 'image/jpeg'});
+  let scale = Math.min(1, 4096 / Math.max(naturalWidth, naturalHeight));
+  for (let pass=0; pass < 20; pass++) {
+    if (current !== revision) return;
+    canvas.width = Math.max(1, Math.round(naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(naturalHeight * scale));
+    if (type === 'image/jpeg') {
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+    ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+    const width = canvas.width, height = canvas.height;
+    let high = await toBlob(canvas, type, .92);
+    if (high.type !== type) throw new Error('This browser cannot export the selected format. Choose JPEG or PNG.');
+    if (high.size <= target) return {blob:high, width, height};
+    if (type !== 'image/png') {
+      const floor = await toBlob(canvas, type, .3);
+      if (floor.size <= target) {
+        let result = floor;
+        let lowQuality = .3, highQuality = .92;
+        for (let step=0; step<7; step++) {
+          if (current !== revision) return;
+          const quality = (lowQuality + highQuality) / 2;
+          const test = await toBlob(canvas, type, quality);
+          if (test.size <= target) {
+            result = test;
+            lowQuality = quality;
+          } else {
+            highQuality = quality;
+          }
+        }
+        return {blob:result, width, height};
+      }
+      high = floor;
+    }
+    if (width === 1 && height === 1) break;
+    scale *= Math.max(.35, Math.min(.82, .96 * Math.sqrt(target / high.size)));
+  }
+  throw new Error('The selected format couldn’t fit that limit. Try a larger limit or a different format.');
+}
+async function processImage() {
+  if (busy) return;
+  limit.removeAttribute('aria-invalid');
+  if (!limit.checkValidity()) {
+    limit.setAttribute('aria-invalid','true');
+    announce('Enter a whole number from 1 to 50,000 KB.', true);
+    limit.focus();
+    return;
+  }
+  if (!source) {
+    announce('Choose an image or use the sample image first.', true);
+    el('choose').focus();
+    return;
+  }
+  clearResult();
+  const current = revision;
+  const target = Number(limit.value) * 1000;
+  const type = format.value;
+  const input = source;
+  busy = true;
+  run.disabled = true;
+  announce('Preparing image…');
+  try {
+    const result = await fitImage(input, target, type, current);
+    if (current !== revision) return;
+    resultURL = URL.createObjectURL(result.blob);
+    after.src = resultURL;
+    after.hidden = false;
+    for (const id of ['split','image-keys','slider-label','result-stat']) el(id).hidden = false;
+    el('slider').value = 50;
+    stage.style.setProperty('--position','50%');
+    el('result-size').textContent = fileSize(result.blob.size) + ' · ' + dimensions(result.width, result.height);
+    el('preview-tag').textContent = 'Original and result';
+    download.href = resultURL;
+    download.download = input.name.replace(/\.[^.]+$/, '') + '-fit.' + extensions[type];
+    download.hidden = false;
+    announce(result.blob === input.blob ? 'Your image already fits this limit.' : fileSize(result.blob.size) + ' · Fits the ' + fileSize(target) + ' limit.');
+    download.focus();
+  } catch (error) {
+    if (current === revision) announce(error.message, true);
+  } finally {
+    if (current === revision) {
+      busy = false;
+      run.disabled = false;
+    }
+  }
+}
+el('choose').addEventListener('click', () => el('file').click());
+el('file').addEventListener('change', () => {
+  openFile(el('file').files[0]);
+  el('file').value = '';
+});
+el('sample').addEventListener('click', loadSample);
+el('slider').addEventListener('input', event => stage.style.setProperty('--position', event.target.value + '%'));
+el('dropzone').addEventListener('dragover', event => {
+  event.preventDefault();
+  el('dropzone').dataset.drag = 'true';
+});
+el('dropzone').addEventListener('dragleave', () => delete el('dropzone').dataset.drag);
+el('dropzone').addEventListener('drop', event => {
+  event.preventDefault();
+  delete el('dropzone').dataset.drag;
+  openFile(event.dataTransfer.files[0]);
+});
+for (const button of document.querySelectorAll('[data-size]')) {
+  button.addEventListener('click', () => {
+    limit.value = button.dataset.size;
+    updateSettings();
+  });
+}
+limit.addEventListener('input', updateSettings);
+format.addEventListener('change', updateSettings);
+run.addEventListener('click', processImage);
+updatePresets();
+paintSample(sampleArt);
+sampleArt.dataset.painted = 'true';
+</script></body></html>

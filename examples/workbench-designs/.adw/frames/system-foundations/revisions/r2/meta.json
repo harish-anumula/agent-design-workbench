@@ -1,0 +1,19 @@
+{
+  "id": "r2",
+  "label": "Reveal CSS tokens from swatches and align the settings panel",
+  "agent": "System designer",
+  "createdAt": "2026-12-04T07:33:43.451Z",
+  "changedFiles": [
+    "index.html"
+  ],
+  "changedFileCount": 1,
+  "changedComponents": [
+    {
+      "file": "index.html",
+      "id": "type-specimen"
+    }
+  ],
+  "changedComponentCount": 1,
+  "parentRevision": "r1",
+  "baseRevision": "r1"
+}

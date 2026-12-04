@@ -1,0 +1,27 @@
+{
+  "id": "r1",
+  "label": "Original r2 · Document recovery",
+  "agent": "Studio baseline",
+  "createdAt": "2026-12-04T07:44:00.928Z",
+  "changedFiles": [
+    "index.html",
+    "library.json",
+    "system.css"
+  ],
+  "changedFileCount": 3,
+  "changedComponents": [
+    {
+      "file": "index.html",
+      "id": "document-header"
+    },
+    {
+      "file": "index.html",
+      "id": "document-navigation"
+    },
+    {
+      "file": "index.html",
+      "id": "recovery-state"
+    }
+  ],
+  "changedComponentCount": 3
+}
