@@ -155,6 +155,14 @@ const entries = {
       state: opt,
     },
   ],
+  'edit-comment': [
+    'Update the text of a comment at its existing anchor. Use its observed version.',
+    { comment: str, text: str, version: z.number().int().nonnegative().optional() },
+  ],
+  'delete-comment': [
+    'Remove a comment and its thread from review. Use its observed version.',
+    { comment: str, version: z.number().int().nonnegative().optional() },
+  ],
   reply: [
     'Respond to a comment, optionally with a revision of the same frame.',
     { comment: str, text: str, revision: opt, author: opt },

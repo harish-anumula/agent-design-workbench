@@ -225,7 +225,7 @@ export async function serve(root, port = 0) {
         }
         if (req.method === 'GET' && ['pins'].includes(action))
           return json(res, 200, await runOp(root, action === 'doc' ? 'list' : 'pins', {}));
-        if (req.method !== 'POST' || !['annotate', 'pin', 'place', 'duplicate'].includes(action))
+        if (req.method !== 'POST' || !['annotate', 'edit-comment', 'delete-comment', 'pin', 'place', 'duplicate'].includes(action))
           return json(res, 405, { error: 'Method unavailable' });
         if (
           req.headers.origin !== 'http://' + authority ||

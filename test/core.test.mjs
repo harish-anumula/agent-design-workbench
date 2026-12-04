@@ -52,7 +52,7 @@ test('page, scratch frame, immutable revisions, promotion, discussion, and compa
     viewport: { width: 320, height: 720 }, side: 'left', author: 'Reviewer', state: 'open',
   };
   const comment = await op('annotate', note);
-  assert.deepEqual(comment, { ...note, id: comment.id, createdAt: comment.createdAt, replies: [] });
+  assert.deepEqual(comment, { ...note, id: comment.id, createdAt: comment.createdAt, version: 0, replies: [] });
   const reply = await op('reply', { comment: comment.id, text: 'Updated', revision: second.id });
   const comparison = {
     id: 'review', left: { frame: frame.id, revision: first.id },
@@ -68,6 +68,33 @@ test('page, scratch frame, immutable revisions, promotion, discussion, and compa
   assert.equal(listed.revisions[1].agent,'local');
   assert.equal(listed.revisions[1].baseRevision,'r1');
   assert.equal(listed.revisions[1].parentRevision,'r1');
+});
+
+test('comment edits preserve the anchor and replies, reject stale writes and remove deleted threads', async t => {
+  const { op, source } = await fixture(t);
+  await op('frame', { id: 'hero', title: 'Hero', scratch: true });
+  await op('save', { frame: 'hero', label: 'First', sourceDir: source });
+  const anchor = { frame: 'hero', revision: 'r1', x: 0.35, y: 0.02, viewport: { width: 390, height: 844 }, state: '{"scrollY":50}' };
+  const comment = await op('annotate', { ...anchor, text: 'Original' });
+  const reply = await op('reply', { comment: comment.id, text: 'Acknowledged' });
+  const attempts = await Promise.allSettled(['First edit', 'Second edit'].map(text =>
+    op('edit-comment', { comment: comment.id, version: 0, text })));
+  assert.deepEqual(attempts.map(result => result.status).sort(), ['fulfilled', 'rejected']);
+  assert.equal(attempts.find(result => result.status === 'rejected').reason.code, 'CONFLICT');
+
+  const [edited] = await op('comments');
+  for (const [key, value] of Object.entries(anchor)) assert.deepEqual(edited[key], value);
+  assert.equal(edited.id, comment.id);
+  assert.equal(edited.version, 1);
+  assert.deepEqual(edited.replies, [reply]);
+  assert.ok(edited.updatedAt);
+  await assert.rejects(op('delete-comment', { comment: comment.id, version: 0 }), { code: 'CONFLICT' });
+  const removed = await op('delete-comment', { comment: comment.id, version: 1 });
+  assert.deepEqual(removed, { id: comment.id, version: 2, deleted: true });
+  assert.deepEqual(await op('delete-comment', { comment: comment.id, version: 1 }), removed);
+  assert.deepEqual(await op('comments'), []);
+  await assert.rejects(op('edit-comment', { comment: comment.id, text: 'Don’t revive' }), { code: 'NOT_FOUND' });
+  await assert.rejects(op('reply', { comment: comment.id, text: 'Late reply' }), { code: 'NOT_FOUND' });
 });
 
 test('exclusive creation and concurrent revision, promotion, and reply writes', async t => {

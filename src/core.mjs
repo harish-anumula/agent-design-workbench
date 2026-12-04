@@ -451,14 +451,67 @@ export async function readFrame(root, id) {
   return frameView(await frameDir(store, id));
 }
 
+async function commentEntry(store, key) {
+  return entityDir(await collection(store, 'comments'), id(key, 'comment'), 'Comment');
+}
+
+async function latestCommentChange(dirname) {
+  const changes = path.join(dirname, 'changes');
+  if (!(await statIfPresent(changes))) return null;
+  const entries = await readdir(await directory(changes, 'Comment changes'));
+  let latest = 0;
+  for (const name of entries) {
+    if (/^[1-9]\d{0,14}\.json$/.test(name)) latest = Math.max(latest, Number(name.slice(0, -5)));
+  }
+  return latest ? readRecord(changes, String(latest), 'Comment change') : null;
+}
+
+async function commentView(entry, change) {
+  const { dirname, record } = entry;
+  return {
+    ...record,
+    ...(change ? { text: change.text, updatedAt: change.updatedAt } : {}),
+    version: Number(change?.id ?? 0),
+    replies: await listRecords(await directory(path.join(dirname, 'replies'), 'Comment replies')),
+  };
+}
+
 async function listComments(store) {
-  const comments = await listEntities(await collection(store, 'comments'), 'Comment');
-  return Promise.all(
-    comments.map(async ({ dirname, record }) => ({
-      ...record,
-      replies: await listRecords(await directory(path.join(dirname, 'replies'), 'Comment replies')),
-    }))
-  );
+  const entries = await listEntities(await collection(store, 'comments'), 'Comment');
+  const comments = await Promise.all(entries.map(async (entry) => {
+    const change = await latestCommentChange(entry.dirname);
+    return change?.deleted ? null : commentView(entry, change);
+  }));
+  return comments.filter(Boolean);
+}
+
+async function changeComment(store, args, deleted) {
+  const entry = await commentEntry(store, args.comment);
+  const current = await latestCommentChange(entry.dirname);
+  const version = Number(current?.id ?? 0);
+  if (current?.deleted) {
+    if (deleted) return { id: entry.record.id, version, deleted: true };
+    fail('NOT_FOUND', 'This comment has been deleted');
+  }
+  if (args.version !== undefined && args.version !== version)
+    fail('CONFLICT', 'This comment changed. Close this dialog and reopen the latest comment.');
+  const change = {
+    id: String(version + 1),
+    updatedAt: new Date().toISOString(),
+    ...(deleted ? { deleted: true } : { text: string(args.text, 'text', 10_000) }),
+  };
+
+  // Keep the anchor immutable. Competing writers must win the same next version.
+  const changes = path.join(entry.dirname, 'changes');
+  await mkdir(changes, { recursive: true });
+  await directory(changes, 'Comment changes');
+  try {
+    await publishJson(path.join(changes, change.id + '.json'), change);
+  } catch (error) {
+    if (error.code === 'CONFLICT') fail('CONFLICT', 'This comment changed. Close this dialog and reopen the latest comment.');
+    throw error;
+  }
+  return deleted ? { id: entry.record.id, version: version + 1, deleted: true } : commentView(entry, change);
 }
 
 function eventId() {
@@ -490,7 +543,7 @@ async function annotate(store, args) {
     if (args[name] !== undefined) record[name] = string(args[name], name, name === 'state' ? 4096 : 300);
   }
   await createEntity(await collection(store, 'comments'), record, 'replies');
-  return { ...record, replies: [] };
+  return { ...record, version: 0, replies: [] };
 }
 
 async function pinSide(store, side, name) {
@@ -565,12 +618,13 @@ export async function runOp(root, op, args = {}) {
     }
     case 'annotate':
       return annotate(store, args);
+    case 'edit-comment':
+      return changeComment(store, args, false);
+    case 'delete-comment':
+      return changeComment(store, args, true);
     case 'reply': {
-      const comment = await entityDir(
-        await collection(store, 'comments'),
-        id(args.comment, 'comment'),
-        'Comment'
-      );
+      const comment = await commentEntry(store, args.comment);
+      if ((await latestCommentChange(comment.dirname))?.deleted) fail('NOT_FOUND', 'This comment has been deleted');
       const record = {
         id: eventId(),
         comment: args.comment,

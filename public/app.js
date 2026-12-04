@@ -499,7 +499,7 @@ function toolbar() {
     <div class="control-group review-tools">
       ${hasPreview ? `<button data-action="mark" class="${state.marking && !pickMode ? '' : pickMode ? 'tool-quiet' : 'primary'}" aria-pressed="${state.marking&&!pickMode}">${icon('point')}${state.marking&&!pickMode ? 'Cancel placement' : 'Add comment'}</button>` : ''}
       <button class="tool-quiet" data-action="pick-component" title="Find and copy a stable component ID" aria-label="Pick component" aria-pressed="${pickMode}"${hasPreview ? '' : ' disabled'}>${icon('component')}<span>${pickMode ? 'Picking' : 'Pick'}</span></button>
-      <button class="tool-quiet" data-action="comments" aria-controls="comments" aria-label="${commentLabel}" title="${commentLabel}">${icon('comment')}${comments ? `<span aria-hidden="true">${comments}</span>` : ''}</button>
+      <button class="tool-quiet" data-action="comments" aria-controls="comments" aria-pressed="${commentsVisible()}" aria-label="${commentLabel}" title="${commentLabel}">${icon('comment')}${comments ? `<span aria-hidden="true">${comments}</span>` : ''}</button>
     </div>
   </div>`;
 }
@@ -507,6 +507,14 @@ function toolbar() {
 function activeRefs() { return state.view === 'compare' ? [state.pair.left, state.pair.right] : [state.single]; }
 function activeComments() {
   return state.doc.comments.filter((comment) => activeRefs().some((ref) => ref.frame === comment.frame && ref.revision === comment.revision));
+}
+function commentSide(comment) {
+  if (state.view !== 'compare') return '';
+  const sides = ['left', 'right'].filter((side) => {
+    const ref = state.pair[side];
+    return ref.frame === comment.frame && ref.revision === comment.revision;
+  });
+  return sides.length === 1 ? sides[0] : sides.includes(comment.side) ? comment.side : '';
 }
 function percent(value) {
   const numeric = Number(value);
@@ -522,7 +530,7 @@ function markerAt(comment, label, action = '') {
 function panel(ref, side) {
   const comments = activeComments().map((comment, index) => ({comment, label: index + 1})).filter(({comment}) =>
     comment.frame === ref.frame && comment.revision === ref.revision &&
-    (!side || !comment.side || comment.side === side));
+    (!side || !commentSide(comment) || commentSide(comment) === side));
   const beforeAfter = isBeforeAfter();
   const sideName = side === 'left' ? (beforeAfter ? 'Before' : 'Left') : (beforeAfter ? 'After' : 'Right');
   const revision = revisionById(frameById(ref.frame), ref.revision);
@@ -552,24 +560,38 @@ function commentInspector() {
   const comments = activeComments();
   const items = comments.map((comment, index) => {
     const date = readableDate(comment.createdAt || comment.created_at || comment.timestamp);
-    const dimensions = comment.viewport && `${comment.viewport.width} × ${comment.viewport.height}`;
+    const edited = comment.updatedAt ? 'Edited' : '';
     const location = annotationLocation(comment);
-    const locationPath = location?.path?.split('/').slice(4).join('/') || '';
+    const path = location?.path?.split('/').slice(4).join('/') || '';
     const replies = (comment.replies || []).map((reply) => `<div class="thread-reply"><strong>${escapeHtml(reply.author || 'Reply')}</strong>
       ${reply.revision ? `<small> · ${escapeHtml(reply.revision)}</small>` : ''}<p>${escapeHtml(reply.text || reply)}</p></div>`).join('');
-    const side = state.view === 'compare' && comment.side ? (isBeforeAfter() ? (comment.side === 'left' ? 'Before' : 'After') : `${comment.side[0].toUpperCase()}${comment.side.slice(1)}`) : '';
-    return `<article class="thread${comment.id === state.selectedComment ? ' selected' : ''}" data-comment="${escapeHtml(comment.id)}" tabindex="-1">
-      <div class="thread-header"><strong><span class="pin-dot">${index + 1}</span>${escapeHtml(comment.author || 'Reviewer')}</strong>${date ? `<small>${escapeHtml(date)}</small>` : ''}</div>
-      <p>${escapeHtml(comment.text)}</p>
-      <div class="thread-meta"><small>${escapeHtml([side, comment.revision, location?.componentId ? '#' + location.componentId : ''].filter(Boolean).join(' · '))}</small>
-      ${dimensions ? `<small>${escapeHtml(dimensions)}</small>` : ''}<small>${percent(comment.x).toFixed(0)}%, ${percent(comment.y).toFixed(0)}%</small></div>
-      ${locationPath ? `<div class="thread-meta"><small>${escapeHtml(locationPath)}</small><small>Scroll ${Math.round(location.scrollX || 0)}, ${Math.round(location.scrollY || 0)}</small></div>` : ''}
-      ${location?.label || location?.selector ? `<div class="thread-meta"><small class="hit-label">${escapeHtml(location.label || '')}</small>
-        ${location.selector ? `<small><code>${escapeHtml(location.selector)}</code></small>` : ''}</div>` : ''}
-      ${replies}</article>`;
+    const side = commentSide(comment);
+    const sideName = side ? (isBeforeAfter() ? (side === 'left' ? 'Before' : 'After') : (side === 'left' ? 'Left' : 'Right')) : '';
+    const selected = comment.id === state.selectedComment;
+    const id = escapeHtml(comment.id);
+    const author = escapeHtml(comment.author || 'Reviewer');
+    return `<article class="thread${selected ? ' selected' : ''}" data-comment="${id}" tabindex="-1" aria-label="Comment ${index + 1} by ${author}">
+      <div class="thread-header"><button class="thread-select" data-action="select-comment" data-id="${id}" aria-pressed="${selected}">
+        <span class="pin-dot">${index + 1}</span>${author}</button>
+        <small>${escapeHtml([date, edited].filter(Boolean).join(' · '))}</small></div>
+      <p class="thread-text">${escapeHtml(comment.text)}</p>
+      <small class="thread-anchor">${escapeHtml([sideName, comment.revision, location?.componentId ? '#' + location.componentId : '', path === 'index.html' ? '' : path].filter(Boolean).join(' · '))}</small>
+      ${replies}
+      ${selected ? `<div class="thread-actions">
+        <button data-action="edit-comment" data-id="${id}">Edit</button>
+        <button data-action="delete-comment" data-id="${id}">Delete</button>
+      </div>
+      <details class="thread-location">
+        <summary>Location details</summary>
+        <small>${escapeHtml([path, comment.viewport && `${comment.viewport.width} × ${comment.viewport.height}`,
+          `${percent(comment.x).toFixed(0)}%, ${percent(comment.y).toFixed(0)}%`,
+          path && `Scroll ${Math.round(location.scrollX || 0)}, ${Math.round(location.scrollY || 0)}`].filter(Boolean).join(' · '))}</small>
+        ${location?.label ? `<small>${escapeHtml(location.label)}</small>` : ''}
+        ${location?.selector ? `<small><code>${escapeHtml(location.selector)}</code></small>` : ''}
+      </details>` : ''}</article>`;
   }).join('');
-  return `<section class="ins-sec comments" id="comments" tabindex="-1" aria-labelledby="comments-heading"><h2 id="comments-heading">Comments on ${state.view === 'compare' ? 'these revisions' : 'this revision'}</h2>
-    ${items ? `<div class="thread-list">${items}</div>` : '<p>No comments on these revisions. Use Add comment, then click the screen.</p>'}</section>`;
+  return `<section class="ins-sec comments" id="comments" tabindex="-1" aria-label="Comments">
+    ${items ? `<div class="thread-list">${items}</div>` : '<p>No comments yet. Use Add comment to place one on the preview.</p>'}</section>`;
 }
 
 function workspaceMarkup() {
@@ -707,6 +729,8 @@ function insHead(kicker, title, meta, actions = '') {
 function renderInspector() {
   if (!state.doc) return;
   const scroll = inspector.querySelector('.insp-body')?.scrollTop || 0;
+  const active = document.activeElement;
+  const focusedThread = inspector.contains(active) ? active.closest('.thread') : null;
   let html = '';
   if (state.view === 'overview') {
     const frame = spatial.active ? spatial.selected : null;
@@ -716,6 +740,11 @@ function renderInspector() {
   inspector.innerHTML = `<div class="insp-body">${html}</div>`;
   inspector.querySelector('.insp-body').scrollTop = scroll;
   syncShell();
+  if (focusedThread) {
+    const thread = inspector.querySelector(`[data-comment="${CSS.escape(focusedThread.dataset.comment)}"]`);
+    const control = active.dataset.action && thread?.querySelector(`[data-action="${CSS.escape(active.dataset.action)}"]`);
+    (control || thread || inspector.querySelector('#comments'))?.focus({preventScroll: true});
+  }
 }
 function pageInspector() {
   const frames = state.scope === 'all' ? state.doc.frames : framesIn(state.scope === 'scratch' ? null : state.page);
@@ -763,13 +792,18 @@ function screenInspector() {
   const meta = revision ? escapeHtml([revision.id, revision.agent, ago(revision.createdAt), (revision.changedComponents || []).length ? 'changed ' + revision.changedComponents.map((c) => '#' + c.id).join(', ') : ''].filter(Boolean).join(' · ')) : 'No revisions yet';
   const marking = state.marking && !pickMode;
   // Desktop keeps its single emphasized Add comment in the toolbar; the phone sheet carries it instead.
-  const actions = revision && phone() ? `<button class="${marking ? '' : 'primary'}" data-action="ins-mark" aria-pressed="${marking}">${icon('point')}${marking ? 'Click the screen…' : 'Add comment'}</button>
+  const commentAction = revision && phone() ? `<button class="${marking ? '' : 'primary'}" data-action="ins-mark" aria-pressed="${marking}">${icon('point')}${marking ? 'Cancel placement' : 'Add comment'}</button>` : '';
+  const actions = commentAction ? commentAction + `
     ${comparison && phone() ? `<button data-action="compare">Edit pair</button>` : ''}
     ${comparison && phone() ? `<button data-action="ins-pin"${state.pins.some((p) => p.id === state.pinId) ? ' disabled' : ''}>${icon('pin')}${state.pinId ? 'Pinned' : 'Pin'}</button>` : ''}
     ${!comparison && previousRevision(frame, revision.id) && phone() ? `<button data-action="compare-previous">${icon('compare')}Compare</button>` : ''}` : '';
   const otherFrame = comparison && state.pair.left.frame !== state.pair.right.frame ? frameById(state.pair.left.frame) : null;
+  if (state.commentsOpen) {
+    const count = activeComments().length;
+    const commentActions = `<button class="quiet" data-action="close-comments">${icon('back')}Details</button>` + commentAction;
+    return insHead(kicker, 'Comments', count === 1 ? '1 comment' : `${count} comments`, commentActions) + commentInspector();
+  }
   return insHead(kicker, revision ? revision.label || revision.id : frame.title, meta, actions) +
-    commentInspector() +
     (revision ? referenceSection(frame, revision.id) : '') +
     `<section class="ins-sec"><h2>History <span class="hint">${comparison ? 'click: right · ⌥-click: left' : 'click to lock'}</span></h2>${historyHtml(frame, comparison ? 'compare' : 'frame')}</section>` +
     (otherFrame ? `<section class="ins-sec"><h2>${escapeHtml(otherFrame.title)}</h2>${historyHtml(otherFrame, 'compare')}</section>` : '') +
@@ -790,6 +824,7 @@ function syncShell() {
   app.classList.toggle('has-sheet', hasSheet);
   if (!hasSheet && ui.sheetFull) ui.sheetFull = false;
   app.classList.toggle('sheet-full', hasSheet && ui.sheetFull);
+  main.querySelector('[data-action="comments"]')?.setAttribute('aria-pressed', commentsVisible());
   if (hasSheet) {
     const head = inspector.querySelector('.ins-head');
     // The peek always shows the whole head, including its actions, even when it reflows later.
@@ -833,6 +868,9 @@ function render(focusMain = false) {
   if (focusMain) main.focus();
 }
 
+function visiblePointLayer() {
+  return [...main.querySelectorAll('.point-layer')].find(element => element.getClientRects().length);
+}
 function resetInteraction() {
   stopMotionLoop();
   showPreviewSettings(false);
@@ -840,6 +878,7 @@ function resetInteraction() {
   pickMode = false;pickRequest=null;
   state.marking = false;
   state.draft = null;
+  state.commentsOpen = false;
   state.selectedComment = null;
   ui.sheetFull = false;
 }
@@ -868,7 +907,7 @@ function openFrame(id, options = {}) {
   if (options.mark && state.single.revision) state.marking = true;
   render(true);
   recordRoute();
-  if (state.marking) main.querySelector('.point-layer')?.focus();
+  if (state.marking) visiblePointLayer()?.focus({preventScroll: true});
 }
 function openComparison(left, right, pin = null) {
   const frame = frameById(right.frame);
@@ -912,9 +951,9 @@ function reportFormError(message) {
   dialog.querySelector('.form-error').hidden = false;
   dialog.querySelector('.form-error').textContent = message;
 }
-function dialogFooter(submitLabel) {
+function dialogFooter(submitLabel, danger = false) {
   return `<p class="form-error" role="alert" hidden></p><div class="dialog-actions">
-    <button type="button" data-action="close-dialog">Cancel</button><button class="primary" type="submit">${submitLabel}</button></div>`;
+    <button type="button" data-action="close-dialog">Cancel</button><button class="${danger ? 'danger' : 'primary'}" type="submit">${submitLabel}</button></div>`;
 }
 function compareDialog() {
   stopMotionLoop();
@@ -1076,21 +1115,98 @@ async function savePin(button) {
   }
 }
 
-function showComment(id) {
-  state.selectedComment = id;
-  state.commentsOpen = true;
-  render();
-  revealComments();
-  const thread = [...inspector.querySelectorAll('[data-comment]')].find((item) => item.dataset.comment === id);
-  thread?.focus({preventScroll: true});
-  thread?.scrollIntoView({block: 'nearest'});
+function commentsVisible() {
+  return state.commentsOpen && (phone() ? ui.sheetFull : !app.classList.contains('no-insp'));
 }
-function revealComments() {
-  if (!phone() && app.classList.contains('no-insp')) { app.classList.remove('no-insp'); afterLayout(); }
-  if (phone()) { ui.sheetFull = true; syncShell(); }
-  const section = inspector.querySelector('#comments');
-  section?.scrollIntoView({block: 'start'});
-  return section;
+function showComments(id) {
+  const notes = activeComments();
+  const note = notes.find((comment) => comment.id === id) || (notes.length === 1 ? notes[0] : null);
+  stopMotionLoop();
+  state.marking = false;
+  pickMode = false;
+  pickRequest = null;
+  state.selectedComment = note?.id ?? null;
+  state.commentsOpen = true;
+  if (phone()) {
+    ui.sheetFull = true;
+    const side = note && commentSide(note);
+    if (side) ui.flip = side;
+  } else app.classList.remove('no-insp');
+  render();
+  const body = inspector.querySelector('.insp-body');
+  const target = note ? inspector.querySelector(`[data-comment="${CSS.escape(note.id)}"]`) : inspector.querySelector('#comments');
+  if (!note || !target) body.scrollTop = 0;
+  else {
+    const view = body.getBoundingClientRect();
+    const row = target.getBoundingClientRect();
+    if (row.top < view.top || row.bottom > view.bottom) {
+      body.scrollTop += Math.min(row.top - view.top - 10, row.bottom - view.bottom + 10);
+    }
+  }
+  target?.focus({preventScroll: true});
+}
+function closeComments() {
+  state.commentsOpen = false;
+  state.selectedComment = null;
+  render();
+  inspector.querySelector('.insp-body').scrollTop = 0;
+  main.querySelector('[data-action="comments"]')?.focus({preventScroll: true});
+}
+
+function commentChangeDialog(id, remove) {
+  if (dialog.open) return;
+  const comment = activeComments().find(item => item.id === id);
+  if (!comment) return;
+  stopMotionLoop();
+  dialog.classList.remove('palette');
+  dialog.dataset.returnAction = remove ? 'delete-comment' : 'edit-comment';
+  dialog.dataset.returnComment = comment.id;
+  const hasReplies = comment.replies?.length;
+  dialog.innerHTML = `<form data-form="${remove ? 'delete-comment' : 'edit-comment'}" data-id="${escapeHtml(comment.id)}" data-version="${comment.version ?? 0}">
+    <h2 id="dialog-heading">${remove ? 'Delete this comment?' : 'Edit comment'}</h2>
+    ${remove
+      ? `<p>${hasReplies ? 'The pin, comment and replies will be removed from the review.' : 'The pin and comment will be removed from the review.'}</p>`
+      : `<label>Comment <textarea name="text" maxlength="10000" required autofocus>${escapeHtml(comment.text)}</textarea></label>`}
+    ${dialogFooter(remove ? 'Delete comment' : 'Save changes', remove)}</form>`;
+  dialog.showModal();
+  if (remove) dialog.querySelector('[data-action="close-dialog"]').focus();
+}
+
+async function submitCommentChange(form, data) {
+  const id = form.dataset.id;
+  const remove = form.dataset.form === 'delete-comment';
+  const text = remove ? '' : data.get('text').trim();
+  if (!remove && !text) {
+    reportFormError('Enter a comment.');
+    form.elements.text.focus();
+    return;
+  }
+  const index = activeComments().findIndex(comment => comment.id === id);
+  const controls = form.querySelectorAll('button, textarea');
+  for (const control of controls) control.disabled = true;
+  dialog.dataset.pending = 'true';
+  try {
+    const result = await request(`/api/${form.dataset.form}`, {
+      comment: id,
+      version: Number(form.dataset.version),
+      ...(remove ? {} : {text}),
+    });
+    writeVersion++;
+    if (remove) state.doc.comments = state.doc.comments.filter(comment => comment.id !== id);
+    else state.doc.comments = state.doc.comments.map(comment => comment.id === id ? result : comment);
+    const remaining = activeComments();
+    delete dialog.dataset.returnAction;
+    delete dialog.dataset.returnComment;
+    dialog.close();
+    showComments(remove ? remaining[Math.min(index, remaining.length - 1)]?.id : id);
+    announce(remove ? 'Comment deleted.' : 'Changes saved.');
+  } catch (error) {
+    refreshQueued = true;
+    reportFormError(error.message);
+  } finally {
+    delete dialog.dataset.pending;
+    for (const control of controls) control.disabled = false;
+  }
 }
 
 async function copyText(text) {
@@ -1241,7 +1357,7 @@ const actions = {
     if (!comment || !revisionById(frameById(comment.frame), comment.revision)) return;
     openFrame(comment.frame, {revision: comment.revision});
     if (comment.viewport) setViewport(Number(comment.viewport.width) || state.width, Number(comment.viewport.height) || state.height);
-    showComment(comment.id);
+    showComments(comment.id);
   },
   'copy-ref': async (button) => {
     const reference = button.dataset.ref;
@@ -1269,8 +1385,7 @@ const actions = {
       ui.sheetFull = false;
     }
     render();
-    const target = [...main.querySelectorAll(pickMode ? '.point-layer' : '[data-action="pick-component"]')]
-      .find(element => element.getClientRects().length);
+    const target = pickMode ? visiblePointLayer() : main.querySelector('[data-action="pick-component"]');
     target?.focus({preventScroll: true});
     if (pickMode && !event.detail && target) {
       target.dataset.keyboard = 'true';
@@ -1292,18 +1407,19 @@ const actions = {
       ui.sheetFull = false;
     }
     render();
-    main.querySelector(state.marking ? '.point-layer' : '[data-action="mark"]')?.focus();
+    const target = state.marking ? visiblePointLayer() : app.querySelector(phone() ? '[data-action="ins-mark"]' : '[data-action="mark"]');
+    target?.focus({preventScroll: true});
     if (!state.marking && refreshQueued) refreshDocument();
   },
   'ins-mark': () => actions.mark(),
   'place-point': commentDialog,
-  'show-comment': (button) => showComment(button.dataset.id),
+  'show-comment': (button) => showComments(button.dataset.id),
+  'select-comment': (button) => showComments(button.dataset.id),
+  'edit-comment': (button) => commentChangeDialog(button.dataset.id, false),
+  'delete-comment': (button) => commentChangeDialog(button.dataset.id, true),
   'close-dialog': () => dialog.close(),
-  comments: () => {
-    state.commentsOpen = true;
-    const section = revealComments();
-    section?.focus({preventScroll: true});
-  },
+  'close-comments': closeComments,
+  comments: () => commentsVisible() ? closeComments() : showComments(state.selectedComment),
   retry: initialize,
 };
 
@@ -1423,6 +1539,10 @@ dialog.addEventListener('submit', async (event) => {
     openComparison(left, right);
     return;
   }
+  if (form.dataset.form === 'edit-comment' || form.dataset.form === 'delete-comment') {
+    await submitCommentChange(form, data);
+    return;
+  }
   const text = data.get('text').trim();
   if (!text) {
     reportFormError('Enter a comment.');
@@ -1446,12 +1566,8 @@ dialog.addEventListener('submit', async (event) => {
     state.marking = false;
     followLatest = false; // Keep the comment on the revision the reviewer just marked.
     recordRoute(true);
-    state.commentsOpen = true;
-    state.selectedComment = result?.comment?.id || result?.id || null;
     dialog.close();
-    render();
-    main.querySelector('[data-action="mark"]')?.focus();
-    if (state.selectedComment) inspector.querySelector(`[data-comment="${CSS.escape(state.selectedComment)}"]`)?.scrollIntoView({block: 'nearest'});
+    showComments(result?.comment?.id || result?.id);
     if (refreshQueued) refreshDocument();
     announce('Comment posted.');
   } catch (error) {
@@ -1469,9 +1585,13 @@ dialog.addEventListener('close', () => {
   if (dialog.classList.contains('palette') && paletteReturn?.isConnected) paletteReturn.focus({preventScroll: true});
   paletteReturn = null;
   dialog.classList.remove('palette');
-  if (dialog.dataset.returnAction === 'pick-component') {
-    delete dialog.dataset.returnAction;
+  const {returnAction, returnComment} = dialog.dataset;
+  delete dialog.dataset.returnAction;
+  delete dialog.dataset.returnComment;
+  if (returnAction === 'pick-component') {
     main.querySelector('[data-action="pick-component"]')?.focus({preventScroll: true});
+  } else if (returnComment) {
+    inspector.querySelector(`[data-comment="${CSS.escape(returnComment)}"] [data-action="${CSS.escape(returnAction)}"]`)?.focus({preventScroll: true});
   }
   if (state.draft) {
     state.draft = null;
@@ -1492,6 +1612,13 @@ document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && motionLoop && !dialog.open) {
     event.preventDefault();
     stopMotionLoop('Loop stopped.');
+    return;
+  }
+  if (!dialog.open && !state.marking && !event.defaultPrevented && event.key === 'Escape' &&
+    state.commentsOpen && (inspector.contains(event.target) || event.target.dataset?.action === 'comments')) {
+    event.preventDefault();
+    if (phone()) ui.sheetFull = false;
+    closeComments();
     return;
   }
   if (!dialog.open && !state.marking && !event.defaultPrevented && event.key === 'Escape' && state.view !== 'overview' &&

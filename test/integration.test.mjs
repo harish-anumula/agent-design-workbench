@@ -243,6 +243,18 @@ test('stdio MCP tools report errors and return actual Chromium captures with lay
   assert.deepEqual(textResult(await call('components',{frame:'screen'})).components,['new-note']);
   const handoff=textResult(await call('review',{ref:'screen/index.html#new-note',since:'r1'}));
   assert.equal(handoff.focus,'index.html#new-note');
+
+  const note = textResult(await call('annotate', {
+    frame: 'screen', revision: 'r1', text: 'Check the button', x: 0.25, y: 0.25,
+    viewport: { width: 320, height: 240 },
+  }));
+  const edited = textResult(await call('edit-comment', { comment: note.id, text: 'Check the button label', version: note.version }));
+  assert.equal(edited.text, 'Check the button label');
+  assert.equal(edited.revision, 'r1');
+  const deleted = textResult(await call('delete-comment', { comment: note.id, version: edited.version }));
+  assert.equal(deleted.deleted, true);
+  assert.deepEqual(textResult(await call('comments')), []);
+
   const { url } = textResult(await call('serve', { port: 0 }));
   const docResponse = await fetch(url + '/api/doc');
   assert.equal(docResponse.status, 200);

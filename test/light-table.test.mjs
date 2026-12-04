@@ -238,6 +238,66 @@ test('keyboard-only review: palette with a dialog name and focus return, open, c
   await context.close();
 });
 
+test('comment count opens feedback, and a pin exposes safe edit and delete actions on its exact revision', { timeout: 45000 }, async (t) => {
+  const { op, host, browser } = await fixture(t);
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  page.setDefaultTimeout(8000);
+  const anchor = {
+    frame: 'toolbar', revision: 'r1', side: 'left', x: 0.3, y: 0.2, viewport: { width: 1280, height: 800 },
+  };
+  const note = await op('annotate', { ...anchor, text: 'Tighten the label' });
+  await op('reply', { comment: note.id, text: 'Acknowledged' });
+  // The revision is now on the opposite side from where the comment was placed.
+  await page.goto(host.url + '/?left=toolbar&lr=r2&right=toolbar&rr=r1&w=1280&h=800');
+  const pin = page.locator('.viewport[data-side="right"]').getByRole('button', { name: 'Show comment 1' });
+  await pin.waitFor();
+  await page.getByRole('button', { name: 'Toggle details' }).click();
+  assert.equal(await page.locator('#inspector').isVisible(), false);
+  const count = page.getByRole('button', { name: 'Comments (1)', exact: true });
+  const thread = page.locator(`[data-comment="${note.id}"]`);
+  await count.click();
+  await thread.filter({ hasText: 'Tighten the label' }).waitFor();
+  assert.equal(await count.getAttribute('aria-pressed'), 'true');
+  assert.equal(await page.locator('#inspector .ins-title').innerText(), 'Comments');
+  assert.equal(await thread.getAttribute('class'), 'thread selected');
+  await page.getByRole('button', { name: 'Toggle details' }).click();
+  assert.equal(await count.getAttribute('aria-pressed'), 'false');
+  await count.click();
+  await thread.waitFor({ state: 'visible' });
+  assert.equal(await count.getAttribute('aria-pressed'), 'true');
+
+  await page.getByRole('button', { name: 'Details', exact: true }).click();
+  await page.locator('#comments').waitFor({ state: 'detached' });
+  await pin.click();
+  await thread.getByRole('button', { name: 'Edit', exact: true }).click();
+  const editor = page.getByRole('dialog', { name: 'Edit comment' });
+  assert.equal(await editor.locator('textarea').inputValue(), 'Tighten the label');
+  await editor.locator('textarea').fill('Give the label space.');
+  await editor.getByRole('button', { name: 'Save changes' }).click();
+  await thread.filter({ hasText: 'Give the label space.' }).waitFor();
+  assert.match(await thread.innerText(), /Edited/);
+  assert.match(await thread.innerText(), /Acknowledged/);
+  const [updated] = await op('comments');
+  assert.equal(updated.id, note.id);
+  for (const [key, value] of Object.entries(anchor)) assert.deepEqual(updated[key], value);
+
+  await thread.getByRole('button', { name: 'Delete', exact: true }).click();
+  const confirm = page.getByRole('dialog', { name: 'Delete this comment?' });
+  assert.equal(await confirm.getByRole('button', { name: 'Cancel' }).evaluate(el => el === document.activeElement), true);
+  await confirm.getByRole('button', { name: 'Cancel' }).click();
+  await pin.waitFor();
+  assert.equal((await op('comments')).length, 1);
+  await thread.getByRole('button', { name: 'Delete', exact: true }).click();
+  await confirm.getByRole('button', { name: 'Delete comment', exact: true }).click();
+  await pin.waitFor({ state: 'detached' });
+  await page.getByText('No comments yet.', { exact: false }).waitFor();
+  assert.equal(await page.getByRole('button', { name: 'Comments', exact: true }).getAttribute('aria-pressed'), 'true');
+  await page.reload();
+  await page.getByRole('button', { name: 'Comments', exact: true }).click();
+  assert.equal(await page.locator('#comments .thread').count(), 0);
+  assert.deepEqual(await op('comments'), []);
+});
+
 for (const width of [320, 390]) {
   test(`phone ${width}: review controls stay visible without sideways scrolling and keep one emphasized Add comment`, { timeout: 40000 }, async (t) => {
     const { host, browser } = await fixture(t);

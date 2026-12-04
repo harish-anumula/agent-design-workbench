@@ -1,5 +1,11 @@
 # Design Workbench
 
+## December 4, 2026 · Comment review
+
+The toolbar count opens a dedicated Comments view. Numbered pins select their matching thread, even when the same revision moves to the other side of a comparison. An open thread has **Edit**, **Delete**, and expandable anchor details. Edits preserve the anchor and replies. Deletion confirms first and removes the pin and thread from review. Comment versions guard concurrent changes.
+
+Verified the count, pin selection, editing, delete confirmation, and collapsed panel recovery in Chromium and WebKit, including phone widths of 320 and 390 pixels. The suite covers stale competing updates and exercises both comment operations via MCP.
+
 ## December 4, 2026 · Focused review controls
 
 The focused preview puts revision, playback, viewport, and review actions in one compact desktop toolbar. **Size & zoom** contains device dimensions, zoom, and the loop interval. Loop is opt-in and restarts the whole preview, using a five-second default. Desktop comparison loops both revisions, and phone comparison loops the visible side. Interacting with the design or starting feedback stops looping.

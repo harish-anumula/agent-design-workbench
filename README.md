@@ -106,6 +106,12 @@ Add a stdio server to your client's MCP configuration. Substitute your checkout 
 
 Operations are named `workbench_<operation>`. Begin with `workbench_guide` and `workbench_list`. `workbench_capture` can return a PNG inline. `workbench_serve` starts a local viewer for the client session.
 
+## Manage feedback
+
+Click the **Comments** count to open the review sidebar. A numbered canvas pin opens its exact thread. Select a comment for **Edit** and **Delete**. Editing keeps the comment’s revision, position and replies. Deleting removes its pin and thread from review after confirmation.
+
+Agents can use `edit-comment` and `delete-comment` through the CLI or matching MCP tools. Read `comments` and send the comment’s `version` to protect newer feedback from a stale write.
+
 ## Review animation
 
 Select a screen on the canvas or open it, then use the triangle button labelled **Replay motion** to see an animation from the start. An open screen restarts at its current saved HTML page. Replay resets the preview’s in-memory state and scroll, so a loading sequence can run again. A URL anchor takes the preview back to its target. On desktop, use the triangle on either side of a comparison or **Replay both**. On a phone, the triangle replays the visible side.
