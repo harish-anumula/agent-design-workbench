@@ -34,14 +34,26 @@ test(
       await page.goto(host.url + '/?left=' + frame + '&lr=' + rev(frame) + '&w=375&h=812');
       const screen = page.frameLocator('.viewport iframe');
       await screen.locator('a[href="upload.html"]').first().click();
-      await screen.locator('#sample').click();
+      const file = screen.locator('#file');
+      // The input can be visible in the document tree before the page script binds its handlers.
+      await file.evaluate((input) => {
+        const doc = input.ownerDocument;
+        if (doc.readyState !== 'complete') {
+          return new Promise((ready) => doc.defaultView.addEventListener('load', ready, { once: true }));
+        }
+      });
+      await file.setInputFiles(fileURLToPath(new URL('./fixtures/upload-sample.png', import.meta.url)));
       await screen.locator('#image-stats').waitFor({ state: 'visible' });
       await screen.locator('#limit').fill('20');
       await screen.locator('#run').click();
       const link = screen.locator('#download');
       await link.waitFor({ state: 'visible' });
-      const bytes = await link.evaluate(async (a) => (await (await fetch(a.href)).blob()).size);
-      assert.ok(bytes > 0 && bytes <= 20000);
+      const output = await link.evaluate(async (a) => {
+        const blob = await (await fetch(a.href)).blob();
+        return { bytes: blob.size, type: blob.type };
+      });
+      assert.equal(output.type, 'image/jpeg');
+      assert.ok(output.bytes > 0 && output.bytes <= 20000);
       await screen.locator('a[href="home.html"]').first().click();
       for (const kind of ['pdf', 'video']) {
         await screen
