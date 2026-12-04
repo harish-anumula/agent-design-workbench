@@ -100,7 +100,9 @@ input:focus, textarea:focus, select:focus { outline: none; box-shadow: inset 0 0
 .tree-row.screen.is-selected svg, .tree-row.screen.is-selected .rev { color: rgba(255,255,255,.82); }
 .tag-notes { font: 600 10px var(--mono); background: var(--note-soft); color: var(--note-ink); padding: 1px 5px; border-radius: 5px; }
 .is-selected .tag-notes { background: rgba(255,255,255,.22); color: #fff; }
-.tag-live { width: 7px; height: 7px; border-radius: 50%; background: var(--live); flex: none; box-shadow: 0 0 0 3px rgba(27,154,102,.15); }
+.tag-live { display: inline-flex; flex: none; color: #146a47; }
+.tag-live svg { width: 13px; height: 13px; }
+.is-selected .tag-live { color: #fff; }
 .tree-row.pin { align-items: flex-start; }
 .tree-row.pin .lbl { white-space: normal; }
 .tree-row.pin small { display: block; font: 11px var(--mono); color: var(--ink-3); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -111,6 +113,7 @@ input:focus, textarea:focus, select:focus { outline: none; box-shadow: inset 0 0
 .act-line { display: flex; gap: 7px; align-items: baseline; min-width: 0; }
 .act-line .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--line-2); flex: none; transform: translateY(-1px); }
 .act-line.is-live .dot { background: var(--live); }
+.act-line > svg { width: 13px; height: 13px; color: #146a47; align-self: center; }
 .act-line span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .act-line b { color: var(--ink-2); font-weight: 560; }
 
@@ -122,8 +125,7 @@ input:focus, textarea:focus, select:focus { outline: none; box-shadow: inset 0 0
 .live-pill { border: 0; background: transparent; cursor: pointer; font: inherit; font-size: 12px; display: inline-flex; align-items: center; gap: 7px; height: 26px; max-width: 300px; padding: 0 10px 0 9px; border-radius: 13px; color: var(--ink-2); font-size: 12px; white-space: nowrap; overflow: hidden; }
 .live-pill span { overflow: hidden; text-overflow: ellipsis; }
 .live-pill:hover { background: rgba(0,0,0,.045); }
-.live-pill i { width: 7px; height: 7px; border-radius: 50%; background: var(--line-2); flex: none; }
-.live-pill.is-live i { background: var(--live); box-shadow: 0 0 0 3px rgba(27,154,102,.15); }
+.live-pill svg { width: 13px; height: 13px; color: #146a47; }
 
 /* ---------- All frames grid ---------- */
 .overview { padding: 0 0 40px; overflow: auto; flex: 1; }
@@ -153,7 +155,27 @@ input:focus, textarea:focus, select:focus { outline: none; box-shadow: inset 0 0
 .heading-label { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.15; }
 .heading-label h1 { font-size: 15px; font-weight: 620; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .heading-label p { font-size: 11.5px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.heading-label .comparison-status { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.comparison-status .status-text { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.edit-tag { display: inline-flex; align-items: center; gap: 4px; flex: 0 1 auto; min-width: 0; color: #146a47; font-weight: 560; }
+.edit-tag svg { width: 12px; height: 12px; flex: none; }
+.edit-tag-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Replay motion: a small play glyph next to the preview it restarts. */
+.workspace button.replay { min-width: 30px; padding: 0 8px; color: var(--accent-2); }
+.workspace button.replay svg { width: 14px; height: 14px; }
+.workspace button.replay.with-text { padding: 0 10px 0 8px; }
+.replay-narrow { display: none; }
+.panel-head { display: flex; align-items: center; gap: 6px; padding-right: 8px; border-bottom: 1px solid var(--line); background: var(--panel); min-width: 0; }
+.panel-head h2 { flex: 1; min-width: 0; border-bottom: 0 !important; }
+.panel-head h2 .revchip, .panel-head h2 .side-label { flex: none; }
+.panel-head button.replay { min-height: 26px; min-width: 26px; padding: 0; box-shadow: none; background: transparent; }
+.panel-head button.replay:hover:not(:disabled) { background: var(--accent-soft); box-shadow: none; }
 .toolbar { display: flex; align-items: center; gap: 6px 10px; flex-wrap: wrap; padding: 8px 12px; border-top: 1px solid var(--line); background: var(--panel-2); }
+/* On wide layouts whole groups wrap to a new row; a group never shrinks underneath its neighbour. */
+@media (min-width: 761px) {
+  .toolbar > .control-group { flex: none; flex-wrap: nowrap; }
+  .toolbar > .control-group.grow { flex: 1 0 auto; }
+}
 .control-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
 .control-group.grow { flex: 1; }
 .toolbar label { display: flex; gap: 6px; align-items: center; color: var(--ink-3); font-size: 12px; min-width: 0; }
@@ -311,6 +333,13 @@ kbd { font: 500 11px var(--mono); padding: 1px 5px; border-radius: 4px; backgrou
   .sh-title, .heading-label { align-items: center; text-align: center; }
   .sh-title h1, .heading-label h1 { font-size: 16px; }
   .live-pill { display: none; }
+  .replay-wide { display: none; }
+  .replay-narrow { display: inline-flex; }
+  .stage.compare .panel-head { display: none; }
+  .workspace button.replay { min-width: 38px; }
+  .heading-label .comparison-status { justify-content: center; max-width: 100%; }
+  /* The sheet already states Live or Locked; on a phone the subtitle names who is editing instead. */
+  .comparison-status:has(.edit-tag) .status-text { display: none; }
   /* Every review control stays visible without sideways scrolling: compact labels, wrapped rows. */
   .toolbar { flex-wrap: wrap; gap: 8px; padding: 8px 10px; }
   .control-group { flex-wrap: nowrap; flex: none; max-width: 100%; }

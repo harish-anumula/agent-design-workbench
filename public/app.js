@@ -21,6 +21,8 @@ const icons = {
   component: '<path d="m12 3 3 3-3 3-3-3zM12 15l3 3-3 3-3-3zM6 9l3 3-3 3-3-3zM18 9l3 3-3 3-3-3z"/>',
   lock: '<rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
   live: '<circle cx="12" cy="12" r="3"/><path d="M6.3 17.7a8 8 0 0 1 0-11.4M17.7 6.3a8 8 0 0 1 0 11.4"/>',
+  play: '<path d="M8.5 6.2v11.6a.6.6 0 0 0 .9.5l9.3-5.8a.6.6 0 0 0 0-1L9.4 5.7a.6.6 0 0 0-.9.5z"/>',
+  edit: '<path d="M14.5 5.5l4 4L9 19H5v-4z"/><path d="M12.5 7.5l4 4"/>',
 };
 const icon = (name) => `<svg viewBox="0 0 24 24" aria-hidden="true">${icons[name]}</svg>`;
 const app = document.querySelector('#app');
@@ -110,8 +112,45 @@ function previewUrl(ref) {
   return `/preview/${encodeURIComponent(ref.frame)}/${encodeURIComponent(ref.revision)}/${file.split('/').map(encodeURIComponent).join('/')}`;
 }
 function iframe(ref, title, thumbnail = false) {
+  const url = previewUrl(ref);
   return `<iframe sandbox="allow-scripts allow-downloads" ${thumbnail ? 'tabindex="-1" aria-hidden="true" loading="lazy"' : ''}
-    referrerpolicy="no-referrer" src="${escapeHtml(previewUrl(ref))}" title="${escapeHtml(title)}"></iframe>`;
+    referrerpolicy="no-referrer" src="${escapeHtml(url)}" data-preview="${escapeHtml(url)}" data-bundle="${escapeHtml(bundlePrefix(ref))}" title="${escapeHtml(title)}"></iframe>`;
+}
+// A preview may navigate inside its own saved revision. Anything else is not its route.
+function bundlePrefix(ref) { return `/preview/${encodeURIComponent(ref.frame)}/${encodeURIComponent(ref.revision)}/`; }
+function routeInBundle(path, prefix) {
+  if (typeof path !== 'string' || typeof prefix !== 'string' || !prefix || path.length > 2048) return null;
+  let url;
+  try { url = new URL(path, window.location.origin); } catch { return null; }
+  if (url.origin !== window.location.origin || !url.pathname.startsWith(prefix)) return null;
+  try {
+    if (!validDesignPath(url.pathname.slice(prefix.length).split('/').map(decodeURIComponent).join('/'))) return null;
+  } catch { return null; }
+  return url.pathname + url.search + url.hash;
+}
+/**
+ * Restart one preview: a fresh browsing context at its current route, so CSS, WAAPI, scripts,
+ * media and scroll all start over. The canonical identity stays, so repaints keep reusing it.
+ */
+function replayFrame(old) {
+  if (!old?.isConnected || state.marking || state.draft || dialog.open) return null;
+  const location = annotationLocation({state: old.dataset.location});
+  const route = routeInBundle(location?.path, old.dataset.bundle) || old.dataset.preview || old.getAttribute('src');
+  const fresh = old.cloneNode(false);
+  delete fresh.dataset.location;
+  fresh.setAttribute('src', route);
+  old.replaceWith(fresh);
+  componentTarget?.focused.add(fresh); // A replay starts at the top; it does not re-scroll to a linked component.
+  if (fresh.closest('.viewport')) updateMarkerVisibility(fresh);
+  return fresh;
+}
+function replayPreview(side) {
+  const sides = side === 'both' ? ['left', 'right'] : [side === 'visible' ? ui.flip : side];
+  const frames = state.view === 'compare'
+    ? sides.map((s) => main.querySelector(`.viewport[data-side="${s}"] iframe`))
+    : [main.querySelector('.viewport iframe')];
+  const replayed = frames.filter(Boolean).map(replayFrame).filter(Boolean);
+  if (replayed.length) announce(replayed.length > 1 ? 'Replaying motion in both previews.' : 'Replaying motion from the start.');
 }
 function readPins(result) { return Array.isArray(result) ? result : result?.pins || []; }
 function selection(condition) { return condition ? ' selected' : ''; }
@@ -154,8 +193,9 @@ function activityLines(limit = 3) {
 function livePill() {
   const [line] = activityLines(1);
   if (!line) return '';
+  const tag = line.live && activityTag(line.frame);
   return `<button class="live-pill quiet${line.live ? ' is-live' : ''}" data-action="locate-frame" data-id="${escapeHtml(line.frame)}"
-    title="${escapeHtml(line.who + ' ' + line.text)}"><i></i><span>${escapeHtml(line.who)} ${escapeHtml(line.live ? 'working · ' + frameTitle(line.frame) : line.text)}</span></button>`;
+    title="${escapeHtml(tag ? tag.full + ' · ' + frameTitle(line.frame) : line.who + ' ' + line.text)}">${tag ? icon('edit') : ''}<span>${escapeHtml(tag ? tag.short + ' · ' + frameTitle(line.frame) : line.who + ' ' + line.text)}</span></button>`;
 }
 
 /* ------------------------------------------------------------ sidebar */
@@ -179,7 +219,7 @@ function renderRail() {
     const selected = selectedFrame === frame.id;
     return `<li><button class="tree-row screen${selected ? ' is-selected' : ''}" data-action="tree-frame" data-id="${escapeHtml(frame.id)}"
       ${selected ? 'aria-current="true"' : ''}>${icon('screen')}<span class="lbl">${escapeHtml(frame.title)}</span>
-      ${live.has(frame.id) ? '<i class="tag-live" title="An agent is working on this screen"></i>' : ''}
+      ${live.has(frame.id) ? `<span class="tag-live" title="${escapeHtml(activityTag(frame.id).full)}">${icon('edit')}<span class="sr-only">${escapeHtml(activityTag(frame.id).full)}</span></span>` : ''}
       ${notes ? `<span class="tag-notes" title="${notes} comment${notes === 1 ? '' : 's'}">${notes}</span>` : ''}
       <span class="rev">${escapeHtml(frame.latest || '—')}</span></button></li>`;
   };
@@ -190,7 +230,7 @@ function renderRail() {
       aria-expanded="${open}" aria-label="${open ? 'Collapse' : 'Expand'} ${escapeHtml(title)}">${icon('chev')}</button>
       <button class="tree-row page" data-action="${action}" data-id="${escapeHtml(id)}" ${current ? 'aria-current="page"' : ''}>
       ${icon(iconName)}<span class="lbl">${escapeHtml(title)}</span>
-      ${frames.some((f) => live.has(f.id)) ? '<i class="tag-live"></i>' : ''}<span class="cnt">${frames.length}</span></button></div>
+      ${frames.some((f) => live.has(f.id)) ? `<span class="tag-live" title="Being edited">${icon('edit')}</span>` : ''}<span class="cnt">${frames.length}</span></button></div>
       ${open && frames.length ? `<ul>${frames.map(screenRow).join('')}</ul>` : ''}</li>`;
   };
   const pages = state.doc.pages.map((page) => group('page:' + page.id, 'page', page.id, page.title, 'page', framesIn(page.id))).join('');
@@ -236,25 +276,45 @@ const spatial = new WorkspaceBoard(main, {
   notice: announce,
   request,
   showActivity,
+  activityTag,
   noteCount: id => commentsFor(id).length,
   selectionChanged: () => { if (state.doc && state.view === 'overview') { renderRail(); renderInspector(); } },
   editing: () => dialog.open || state.marking,
   reload: () => refreshDocument(false, true)
 });
 
+// The soft wash marks a screen being edited; who and what are named outside the design.
 function showActivity(container, frameId) {
   const agents = agentActivity.filter(a => a.frame === frameId);
-  let badge = container.querySelector(':scope > .agent-activity');
-  if (!agents.length) { badge?.remove(); return; }
-  const label = agents.map(a => a.agent || 'Agent').join(', ') + ' working';
-  if (!badge) {
-    badge = document.createElement('div');
-    badge.className = 'agent-activity';
-    badge.append(document.createElement('span'));
-    container.append(badge);
+  let wash = container.querySelector(':scope > .agent-activity');
+  if (!agents.length) { wash?.remove(); return; }
+  if (!wash) {
+    wash = document.createElement('div');
+    wash.className = 'agent-activity';
+    wash.setAttribute('aria-hidden', 'true');
+    container.append(wash);
   }
-  badge.firstChild.textContent = label;
-  badge.title = agents.map(a => [a.agent,a.label].filter(Boolean).join(' · ')).join(', ');
+}
+function activityTag(frameId) {
+  const agents = agentActivity.filter((a) => a.frame === frameId);
+  if (!agents.length) return null;
+  const byAgent = new Map();
+  for (const a of agents) {
+    const who = String(a.agent || '').trim() || 'Agent';
+    if (!byAgent.has(who)) byAgent.set(who, []);
+    const task = String(a.label || '').trim();
+    if (task && !byAgent.get(who).includes(task)) byAgent.get(who).push(task);
+  }
+  const [first, ...others] = byAgent.keys();
+  const tasks = byAgent.get(first);
+  const short = others.length ? `${first} +${others.length}` : tasks.length > 1 ? `${first} · ${tasks.length} tasks` : tasks[0] ? `${first} · ${tasks[0]}` : first;
+  const full = [...byAgent].map(([who, list]) => `${who} is editing${list.length ? ': ' + list.join('; ') : ''}`).join('. ');
+  return {short: short.length > 60 ? short.slice(0, 59) + '…' : short, full};
+}
+function editTagHtml(frameId) {
+  const tag = activityTag(frameId);
+  if (!tag) return '';
+  return `<span class="edit-tag" title="${escapeHtml(tag.full)}">${icon('edit')}<span class="edit-tag-text" aria-hidden="true">${escapeHtml(tag.short)}</span><span class="sr-only">${escapeHtml(tag.full)}</span></span>`;
 }
 
 function navToggle() {
@@ -306,6 +366,10 @@ function renderOverview() {
 function isBeforeAfter() {
   return state.view === 'compare' && state.pair.left.frame === state.pair.right.frame && revisionIndex(state.pair.left) < revisionIndex(state.pair.right);
 }
+function replayButton(side, label, text = '') {
+  const blocked = state.marking || state.draft;
+  return `<button class="replay${text ? ' with-text' : ''}" data-action="replay" data-side="${side}" aria-label="${escapeHtml(label)}" title="${text ? escapeHtml(text) : 'Replay motion'}"${blocked ? ' disabled' : ''}>${icon('play')}${text ? `<span>${escapeHtml(text)}</span>` : ''}</button>`;
+}
 function toolbar() {
   const presetOptions = presets.map((preset) => `<option value="${preset.width}x${preset.height}"${selection(
     state.width === preset.width && state.height === preset.height)}>${preset.name} · ${preset.width}</option>`).join('');
@@ -314,6 +378,14 @@ function toolbar() {
   const zoomOptions = zooms.map(([value, label]) => `<option value="${value}"${selection(state.zoom === value)}>${label}</option>`).join('');
   let revisionControl = '';
   let compareControl = '';
+  let replayControl = '';
+  if (state.view === 'frame' && state.single.revision) replayControl = replayButton('single', 'Replay motion');
+  if (state.view === 'compare') {
+    const visible = ui.flip === 'left' ? state.pair.left.revision : state.pair.right.revision;
+    // Wide layouts show both previews (each heading has its own replay); phones show one side.
+    replayControl = `<span class="replay-wide">${replayButton('both', 'Replay both', 'Replay both')}</span>` +
+      `<span class="replay-narrow">${replayButton('visible', `Replay motion: ${isBeforeAfter() ? (ui.flip === 'left' ? 'Before' : 'After') : (ui.flip === 'left' ? 'Left' : 'Right')} ${visible}`)}</span>`;
+  }
   if (state.view === 'frame') {
     const frame = frameById(state.single.frame);
     if (frame.revisions.length) revisionControl = `<label><span class="sr-only">Revision</span><select data-change="revision" aria-label="Revision"><option value="live"${selection(followLatest)}>Live · ${escapeHtml(frame.latest)}</option>${frame.revisions.map((revision) =>
@@ -329,7 +401,7 @@ function toolbar() {
       <button data-action="flip" data-id="left" aria-pressed="${ui.flip === 'left'}">${escapeHtml(state.pair.left.revision)} ${named[0]}</button>
       <button data-action="flip" data-id="right" aria-pressed="${ui.flip === 'right'}">${escapeHtml(state.pair.right.revision)} ${named[1]}</button></div>`;
   }
-  return `<div class="toolbar${ui.previewOptions ? ' show-preview-options' : ''}"><div class="control-group">${revisionControl}${compareControl}</div>
+  return `<div class="toolbar${ui.previewOptions ? ' show-preview-options' : ''}"><div class="control-group">${replayControl}${revisionControl}${compareControl}</div>
     <div class="control-group grow"><label><span class="sr-only">Viewport</span><select data-change="preset" aria-label="Viewport preset">
     ${presetOptions}<option value="custom"${selection(isCustom)}>Custom</option></select></label>
     <button class="preview-options-toggle" data-action="preview-options" aria-controls="preview-dimensions" aria-expanded="${ui.previewOptions}">Size &amp; zoom</button>
@@ -367,9 +439,10 @@ function panel(ref, side) {
   const revision = revisionById(frameById(ref.frame), ref.revision);
   const title = `${frameTitle(ref.frame)} – ${revisionTitle(ref)}`;
   const heading = side
-    ? `<h2><span class="side-label${side === 'right' ? ' is-b' : ''}">${sideName}</span><span class="revchip${side === 'right' ? ' is-b' : ''}">${escapeHtml(ref.revision)}</span>
+    ? `<div class="panel-head"><h2><span class="side-label${side === 'right' ? ' is-b' : ''}">${sideName}</span><span class="revchip${side === 'right' ? ' is-b' : ''}">${escapeHtml(ref.revision)}</span>
       ${state.pair.left.frame !== state.pair.right.frame ? `<span>${escapeHtml(frameTitle(ref.frame))}</span>` : ''}
-      <small>${escapeHtml([revision?.label, revision?.agent].filter(Boolean).join(' · '))}</small></h2>`
+      <small>${escapeHtml([revision?.label, revision?.agent].filter(Boolean).join(' · '))}</small></h2>
+      ${ref.revision ? replayButton(side, `Replay motion: ${sideName} ${ref.revision}`) : ''}</div>`
     : '';
   return `<section class="preview-panel" aria-label="${side ? `${side} preview` : 'Frame preview'}">
     ${heading}
@@ -427,7 +500,7 @@ function workspaceMarkup() {
   return `<section class="workspace"><header class="workspace-header"><div class="workspace-heading">
     ${navToggle()}
     <button class="quiet back" data-action="back" aria-label="Back to frames on ${escapeHtml(pageTitle)}">${icon('back')}<span>${escapeHtml(pageTitle)}</span></button>
-    <div class="heading-label"><h1>${escapeHtml(title)}</h1><p class="comparison-status">${escapeHtml(subtitle)}</p></div>
+    <div class="heading-label"><h1>${escapeHtml(title)}</h1><p class="comparison-status"><span class="status-text">${escapeHtml(subtitle)}</span>${editTagHtml(frameId)}</p></div>
     ${comparison ? `<button data-action="compare">Edit pair</button><button data-action="pin"${pin ? ' disabled' : ''}>${icon('pin')}${pin ? 'Pinned' : 'Pin comparison'}</button>` : ''}
     ${inspectorToggle()}
     </div>${toolbar()}</header>
@@ -444,14 +517,17 @@ function renderWorkspace() {
   const nextPanels = [...next.querySelectorAll('.preview-panel')];
   const canReuse = current && previousPanels.length === nextPanels.length &&
     previousPanels.every((panel, index) => {
-      const previousSrc = panel.querySelector('iframe')?.getAttribute('src');
-      const nextSrc = nextPanels[index].querySelector('iframe')?.getAttribute('src');
-      return previousSrc === nextSrc;
+      const previous = panel.querySelector('iframe')?.dataset.preview;
+      const next = nextPanels[index].querySelector('iframe')?.dataset.preview;
+      return previous === next;
     });
   if (!canReuse) {
     main.replaceChildren(next);
     return;
   }
+  // Background repaints (activity, pins) must not take focus away from the control in use.
+  const focused = current.contains(document.activeElement) && document.activeElement.closest('.workspace-header, .panel-head') ? document.activeElement : null;
+  const focusKey = focused && ['action', 'side', 'id', 'change'].map((k) => focused.dataset[k] ? `[data-${k}="${CSS.escape(focused.dataset[k])}"]` : '').join('') + (focused.name ? `[name="${CSS.escape(focused.name)}"]` : '');
   current.querySelector('.workspace-header').replaceWith(next.querySelector('.workspace-header'));
   current.querySelector('.comment-hint')?.remove();
   const hint = next.querySelector('.comment-hint');
@@ -460,14 +536,15 @@ function renderWorkspace() {
   current.querySelector('.stage').dataset.flip = ui.flip;
   previousPanels.forEach((panel, index) => {
     const nextPanel = nextPanels[index];
-    const label = panel.querySelector('h2');
-    if (label) label.replaceWith(nextPanel.querySelector('h2'));
+    const label = panel.querySelector('.panel-head');
+    if (label) label.replaceWith(nextPanel.querySelector('.panel-head'));
     const viewport = panel.querySelector('.viewport');
     if (!viewport) return;
     for (const item of viewport.querySelectorAll('.marker, .point-layer')) item.remove();
     viewport.append(...nextPanel.querySelectorAll('.marker, .point-layer'));
     updateMarkerVisibility(viewport.querySelector('iframe'));
   });
+  if (focusKey) current.querySelector(focusKey)?.focus({preventScroll: true});
 }
 
 const resizeObserver = new ResizeObserver(() => scalePreviews());
@@ -575,7 +652,7 @@ function selectedFrameInspector(frame) {
   const pins = pinsFor(frame);
   return insHead(`${icon(page == null ? 'scratch' : 'page')} ${escapeHtml(pageTitle)}`, frame.title,
       latest ? escapeHtml([latest.id, latest.agent, ago(latest.createdAt)].filter(Boolean).join(' · ')) : 'No revisions yet', actions) +
-    (live.length ? `<section class="ins-sec"><h2>Working now</h2>${live.map((a) => `<div class="act-line is-live"><i class="dot"></i><span><b>${escapeHtml(a.agent || 'Agent')}</b> ${escapeHtml(a.label || 'editing')}</span></div>`).join('')}</section>` : '') +
+    (live.length ? `<section class="ins-sec"><h2>Editing now</h2>${live.map((a) => `<div class="act-line is-live">${icon('edit')}<span><b>${escapeHtml(a.agent || 'Agent')}</b> ${escapeHtml(a.label || 'editing')}</span></div>`).join('')}</section>` : '') +
     (latest ? `<section class="ins-sec"><h2>What changed in ${escapeHtml(latest.id)}</h2><div class="change-card"><div class="what">${escapeHtml(latest.label || latest.id)}</div>
       <div class="pair">${prior ? `<span class="revchip">${escapeHtml(prior.id)}</span>→` : ''}<span class="revchip is-b">${escapeHtml(latest.id)}</span>
       <span>${escapeHtml((latest.changedComponents || []).map((c) => '#' + c.id).join(', ') || (latest.changedFiles || []).join(', '))}</span></div>
@@ -945,6 +1022,7 @@ function locateFrame(id) {
 
 /* ------------------------------------------------------------ actions */
 const actions = {
+  replay: (button) => replayPreview(button.dataset.side),
   'preview-options': () => {
     ui.previewOptions = !ui.previewOptions;
     render();
@@ -1280,9 +1358,12 @@ window.addEventListener('message', (event) => {
     !Number.isFinite(scrollX) || !Number.isFinite(scrollY)) return;
   for (const iframe of main.querySelectorAll('.viewport iframe')) {
     if (iframe.contentWindow !== event.source) continue;
-    iframe.dataset.location = JSON.stringify({path, scrollX, scrollY});
+    // A preview that leaves its saved revision no longer has a trustworthy location.
+    const route = routeInBundle(path, iframe.dataset.bundle);
+    if (route) iframe.dataset.location = JSON.stringify({path: route, scrollX, scrollY});
+    else delete iframe.dataset.location;
     updateMarkerVisibility(iframe);
-    focusLinkedComponent(iframe);
+    if (route) focusLinkedComponent(iframe);
     break;
   }
 });
@@ -1467,6 +1548,12 @@ async function refreshDocument(manual = false, force = false) {
     }
     else if (activityChanged) {
       if (state.view === 'overview' && spatial.active) {spatial.activity=agentActivity;spatial.draw();decorateBoardHead();}
+      if (state.view !== 'overview') {
+        // Only the who-is-editing tag changes; previews, inputs and focus stay as they are.
+        const status = main.querySelector('.comparison-status');
+        status?.querySelector('.edit-tag')?.remove();
+        status?.insertAdjacentHTML('beforeend', editTagHtml(focusedFrameId()));
+      }
       renderRail();
       syncBadges();
     }

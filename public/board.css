@@ -19,6 +19,18 @@
 .board-label span { overflow: hidden; text-overflow: ellipsis; }
 .board-label small { font: 500 11px var(--mono); color: var(--ink-3); }
 .board-label .tag-notes { flex: none; }
+.board-label .board-name { flex: 0 1 auto; min-width: 4em; }
+/* Live editing: a pencil plus agent and task in the label row, quiet and outside the design. */
+.board-label .edit-tag { display: inline-flex; align-items: center; gap: 4px; flex: 0 40 auto; min-width: 2.2em; max-width: 55%; color: #146a47; font-weight: 560; }
+.board-label .edit-tag[hidden] { display: none; }
+.board-label .edit-tag svg { width: 13px; height: 13px; flex: none; }
+.board-label .edit-tag-text { overflow: hidden; text-overflow: ellipsis; }
+.board-replay { margin-left: auto; flex: none; display: inline-grid; place-items: center; width: 24px; height: 22px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--accent-2); cursor: pointer; }
+.board-replay[hidden] { display: none; }
+.board-replay svg { width: 14px; height: 14px; }
+.board-replay:hover:not(:disabled) { background: var(--accent-soft); }
+.board-replay:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.board-replay:disabled { opacity: .4; cursor: default; }
 .board-surface { position: relative; overflow: hidden; width: 100%; height: 100%; border-radius: 3px; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.06), 0 2px 4px rgba(0,0,0,.04), 0 12px 32px rgba(30,25,15,.08); }
 .board-frame:hover .board-surface { box-shadow: 0 0 0 1.5px rgba(44,72,220,.45), 0 12px 32px rgba(30,25,15,.08); }
 .board-frame.chosen .board-surface { box-shadow: 0 0 0 2px var(--accent), 0 12px 32px rgba(30,25,15,.1); }
@@ -62,12 +74,8 @@
 
 /* Live agent work stays a quiet frame-level signal. */
 .agent-activity { pointer-events: none; position: absolute; inset: 0; z-index: 1; box-shadow: inset 0 0 0 1.5px rgba(27,154,102,.55); background: linear-gradient(117deg, transparent 20%, rgba(27,154,102,.06) 45%, transparent 75%); background-size: 250% 100%; animation: work-light 4s ease-in-out infinite alternate; }
-.agent-activity span { display: inline-flex; align-items: center; gap: 6px; position: absolute; right: 8px; top: 8px; max-width: calc(100% - 16px); padding: 4px 8px; border-radius: 12px; background: rgba(255,255,255,.96); box-shadow: 0 0 0 1px rgba(27,154,102,.3), 0 1px 3px rgba(0,0,0,.08); color: #146a47; font: 600 11px var(--ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.agent-activity span::before { content: ''; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--live); animation: work-pulse 1.4s ease-in-out infinite; }
-.board-far .agent-activity span { font-size: 0; top: 2px; right: 2px; padding: 3px; }
 @keyframes work-light { from { background-position: 0 0; } to { background-position: 100% 0; } }
-@keyframes work-pulse { 50% { opacity: .35; } }
-@media (prefers-reduced-motion: reduce) { .agent-activity, .agent-activity span::before { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .agent-activity { animation: none; } }
 
 @media (max-width: 760px) {
   .board-head { min-height: 54px; padding: env(safe-area-inset-top) 6px 0; gap: 4px; }
@@ -85,4 +93,5 @@
   .board-edit button.lead { flex-grow: 1.3; }
   .board-edit .long { display: none; }
   .board-edit .short { display: inline; }
+  .board-replay { width: 32px; height: 26px; }
 }

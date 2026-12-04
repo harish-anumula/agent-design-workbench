@@ -182,6 +182,17 @@ class WorkspaceBoard {
     });
     this.schedule();
   }
+  // Restart one loaded preview from its entry page in a fresh browsing context.
+  // Camera, selection and placement are untouched.
+  replay(id) {
+    if (!this.active || this.pending || this.hooks.editing()) return;
+    const old = this.nodes.get(id)?.querySelector('.board-surface iframe');
+    if (!old) return;
+    const fresh = old.cloneNode(false);
+    fresh.setAttribute('src', old.dataset.preview || old.getAttribute('src'));
+    old.replaceWith(fresh);
+    this.hooks.notice?.('Replaying motion from the start.');
+  }
   // Pan, without zooming, until a screen is in view.
   reveal(id) {
     if (!this.active || !id) return;
@@ -278,7 +289,16 @@ class WorkspaceBoard {
         n.className = 'board-frame';
         n.dataset.frame = frame.id;
         n.innerHTML =
-          '<div class="board-label"><span></span><small></small><b class="tag-notes" hidden></b></div><div class="board-surface"></div>';
+          '<div class="board-label"><span class="board-name"></span><small></small><b class="tag-notes" hidden></b>' +
+          '<span class="edit-tag" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5l4 4L9 19H5v-4z"/><path d="M12.5 7.5l4 4"/></svg>' +
+          '<span class="edit-tag-text" aria-hidden="true"></span><span class="sr-only"></span></span>' +
+          '<button type="button" class="board-replay" data-board-replay aria-label="Replay motion" title="Replay motion" hidden>' +
+          '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6.2v11.6a.6.6 0 0 0 .9.5l9.3-5.8a.6.6 0 0 0 0-1L9.4 5.7a.6.6 0 0 0-.9.5z"/></svg></button>' +
+          '</div><div class="board-surface"></div>';
+        n.querySelector('.board-replay').addEventListener('click', (e) => {
+          e.stopPropagation();
+          this.replay(frame.id);
+        });
         this.world.append(n);
         this.nodes.set(frame.id, n);
       }
@@ -287,7 +307,7 @@ class WorkspaceBoard {
       n.style.height = fh + 'px';
       n.classList.toggle('chosen', c.selected === frame.id);
       n.classList.toggle('cutting', this.clip?.kind === 'cut' && this.clip.frame === frame.id);
-      n.querySelector('.board-label span').textContent = frame.title;
+      n.querySelector('.board-name').textContent = frame.title;
       n.querySelector('.board-label small').textContent = frame.latest || '';
       const notes = this.hooks.noteCount?.(frame.id) || 0,
         tag = n.querySelector('.board-label .tag-notes');
@@ -305,12 +325,26 @@ class WorkspaceBoard {
         preview.title = frame.title;
         preview.referrerPolicy = 'no-referrer';
         preview.src = this.hooks.preview({ frame: frame.id, revision: frame.latest });
+        preview.dataset.preview = preview.getAttribute('src');
         surface.replaceChildren(preview);
         surface.dataset.rev = frame.latest;
       }
       const frameEl = surface.querySelector('iframe');
       if (frameEl) frameEl.style.transform = 'scale(' + c.z + ')';
       this.hooks.showActivity(surface, frame.id);
+      // Who is editing sits in the label row, never over the design.
+      const live = this.hooks.activityTag?.(frame.id),
+        edit = n.querySelector('.edit-tag');
+      edit.hidden = !live;
+      edit.title = live ? live.full : '';
+      edit.querySelector('.edit-tag-text').textContent = live ? live.short : '';
+      edit.querySelector('.sr-only').textContent = live ? live.full : '';
+      n.classList.toggle('editing', Boolean(live));
+      // Replay belongs to the selected screen while its preview is loaded.
+      const replay = n.querySelector('.board-replay');
+      const canReplay = c.selected === frame.id && Boolean(frameEl);
+      if (replay.hidden === canReplay) replay.hidden = !canReplay;
+      replay.disabled = Boolean(this.pending) || this.hooks.editing();
     }
     this.root.querySelector('.board-zoom').textContent = Math.round(c.z * 100) + '%';
     for (const t of ['select', 'hand'])
@@ -419,6 +453,7 @@ class WorkspaceBoard {
   }
   down(e) {
     if (e.button !== 0 && e.button !== 1) return;
+    if (e.target.closest('[data-board-replay]')) return; // A control, not a drag handle.
     if (this.pending) return;
     this.dismissMenu();
     this.scene.focus({ preventScroll: true });
