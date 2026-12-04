@@ -44,10 +44,21 @@ test(
       });
       await file.setInputFiles(fileURLToPath(new URL('./fixtures/upload-sample.png', import.meta.url)));
       await screen.locator('#image-stats').waitFor({ state: 'visible' });
-      await screen.locator('#limit').fill('20');
-      await screen.locator('#run').click();
+      const limit = screen.locator('#limit');
+      await limit.fill('20');
+      assert.equal(await limit.inputValue(), '20');
+      assert.ok(await limit.evaluate((input) => input.checkValidity()), direction + ': valid file-size limit');
+      await screen.locator('#format').selectOption('image/jpeg');
+      // Keyboard activation also exercises the real button handler, without relying on
+      // pointer coordinates across the scaled preview and its scroll container.
+      await screen.locator('#run').press('Enter');
       const link = screen.locator('#download');
-      await link.waitFor({ state: 'visible' });
+      try {
+        await link.waitFor({ state: 'visible', timeout: 15_000 });
+      } catch (error) {
+        const status = await screen.locator('#status').innerText({ timeout: 1000 }).catch(() => '(unavailable)');
+        throw new Error(direction + ' upload status: ' + status + '; browser errors: ' + JSON.stringify(errors), { cause: error });
+      }
       const output = await link.evaluate(async (a) => {
         const blob = await (await fetch(a.href)).blob();
         return { bytes: blob.size, type: blob.type };
