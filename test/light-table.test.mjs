@@ -88,7 +88,15 @@ test('Light Table: tree, selection bar, inspector, compare, anchored comment, pi
 
   // Anchored comment on the After side; it lands in the inspector thread and the store.
   await page.locator('[data-action="mark"]').click();
-  await page.locator('[data-action="place-point"]').last().click({ position: { x: 40, y: 8 } });
+  const overlay = page.getByRole('button', { name: 'Place comment in the right preview' });
+  const placementBackground = await overlay.evaluate((element) => getComputedStyle(element).backgroundColor);
+  await overlay.hover({ position: { x: 40, y: 8 } });
+  assert.equal(
+    await overlay.evaluate((element) => getComputedStyle(element).backgroundColor),
+    placementBackground,
+    'moving the pointer onto the preview keeps the annotation overlay translucent'
+  );
+  await overlay.click({ position: { x: 40, y: 8 } });
   await page.locator('textarea').fill('The label reads well.');
   await page.locator('form[data-form="comment"] button[type="submit"]').click();
   await page.locator('#inspector #comments .thread').filter({ hasText: 'The label reads well.' }).waitFor();

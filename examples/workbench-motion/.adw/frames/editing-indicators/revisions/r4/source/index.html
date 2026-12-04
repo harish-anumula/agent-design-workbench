@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Editing indicators · Design Workbench</title>
+<link rel="stylesheet" href="motion.css">
+<script src="motion.js" defer></script>
+</head>
+<body>
+<main>
+  <!-- wb:component study-header -->
+  <header class="study-heading">
+    <h1>Editing indicators</h1>
+    <p>Four ways to show what an agent is doing. Each keeps the same Soft wash.</p>
+  </header>
+  <!-- /wb:component -->
+  <!-- wb:component playback-controls -->
+  <div class="transport" aria-label="Playback controls">
+    <div class="buttons">
+      <button id="play" type="button">Start edit</button>
+      <button id="publish" type="button">Publish revision</button>
+      <button id="finish" type="button">Finish</button>
+    </div>
+    <label class="motion-toggle"><input id="reduce" type="checkbox"> Reduce motion</label>
+  </div>
+  <p id="status" role="status" class="sr-only"></p>
+  <!-- /wb:component -->
+  <!-- wb:component variants-grid -->
+  <div id="variants" class="variants" aria-label="Editing indicator options"></div>
+  <!-- /wb:component -->
+</main>
+<template id="specimen">
+  <article class="variant">
+    <div class="variant-heading">
+      <h2></h2>
+      <span class="current" hidden>In Workbench</span>
+      <p class="variant-description"></p>
+    </div>
+    <div class="preview">
+      <div class="preview-label">
+        <span class="screen-name">Annotation composer</span>
+        <span class="revision">
+          <span class="revision-value"></span>
+          <svg class="revision-check" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.3 3 3 6-6"/></svg>
+        </span>
+        <span class="edit-label">
+          <svg class="pencil" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5l4 4L9 19H5v-4z"/><path d="m12.5 7.5 4 4"/></svg>
+          <span class="edit-description"><b>Layout agent</b><span aria-hidden="true"> · </span>Tuning feedback spacing</span>
+        </span>
+      </div>
+      <div class="artboard">
+        <div class="wash" aria-hidden="true"></div>
+        <p class="art-title">Leave a note</p>
+        <div class="feedback">
+          <span class="field-label">Feedback</span>
+          <p class="field">Give the send button more breathing room.</p>
+        </div>
+        <span class="sample-action">Post note</span>
+      </div>
+    </div>
+  </article>
+</template>
+</body>
+</html>

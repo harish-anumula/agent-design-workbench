@@ -9,7 +9,7 @@
 | `node bin/workbench.mjs serve --doc examples/workbench-model-designs --port 46188` | Independent Opus and Neon workspace prototypes and their author reports |
 
 
-Try the animation-only study with `node bin/workbench.mjs serve --doc examples/workbench-motion --port 46190`. Open **Editing indicators** in the Motion page to run five treatments on the same preview. **Publish revision** triggers the event-based option. The controls simulate editing activity inside the preview.
+Run `node bin/workbench.mjs serve --doc examples/workbench-motion --port 46190` and open **Editing indicators**. Revision `r4` compares the shipped pencil label, an underline sweep, a drawn pencil, and a revision glint. All four share Soft wash. Use **Finish** and **Start edit** to replay the entrance, or **Publish revision** to see the glint. The five original treatments are saved as `r3` in the revision menu.
 
 The study documents contain prototype behavior and illustrative data. The blinded trial preserves its original outputs for evaluation. [Assessment](../design/workbench/assessment.md) · [Component coverage map](http://127.0.0.1:46187/preview/parts-catalogue/r1/coverage.html)
 

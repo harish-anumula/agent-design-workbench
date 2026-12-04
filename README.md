@@ -110,7 +110,7 @@ Operations are named `workbench_<operation>`. Begin with `workbench_guide` and `
 
 Select a screen on the canvas or open it, then use the triangle button labelled **Replay motion** to see an animation from the start. An open screen restarts at its current saved HTML page. Replay resets the preview’s in-memory state and scroll, so a loading sequence can run again. A URL anchor takes the preview back to its target. On desktop, use the triangle on either side of a comparison or **Replay both**. On a phone, the triangle replays the visible side.
 
-Try the [original editing motion study](docs/examples.md) for five animated treatments. To check a loader as an agent, write a replay recipe that captures the loading state and waits for the completed state before taking another screenshot.
+Try the [editing motion study](docs/examples.md) to compare the shipped pencil label with three alternate treatments. To check a loader as an agent, write a replay recipe that captures the loading state and waits for the completed state before taking another screenshot.
 
 ## Replay an interaction
 

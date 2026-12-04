@@ -1,0 +1,29 @@
+{
+  "id": "r4",
+  "label": "Compare dot-free indicators with Soft wash",
+  "agent": "Codex",
+  "createdAt": "2026-12-04T14:16:30.965Z",
+  "changedFiles": [
+    "index.html",
+    "motion.css",
+    "motion.js"
+  ],
+  "changedFileCount": 3,
+  "changedComponents": [
+    {
+      "file": "index.html",
+      "id": "study-header"
+    },
+    {
+      "file": "index.html",
+      "id": "playback-controls"
+    },
+    {
+      "file": "index.html",
+      "id": "variants-grid"
+    }
+  ],
+  "changedComponentCount": 3,
+  "parentRevision": "r3",
+  "baseRevision": "r3"
+}

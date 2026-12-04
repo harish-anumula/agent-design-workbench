@@ -1,5 +1,11 @@
 # Design Workbench
 
+## December 4, 2026 · Annotation visibility and editing indicators
+
+The annotation and component picker overlays retain their translucent tint on pointer hover. The Light Table test now checks the hover state before placing and posting a comment. All 43 tests passed, and Chromium and WebKit exercised mouse placement, component picking, and phone touch placement on the local motion study.
+
+Editing indicators `r4` compares the shipped pencil label with an underline sweep, a drawn pencil, and a revision glint. All four use Soft wash. The draft passed the desktop and phone replay cases, and the saved revision ran in both browsers. [Open the motion study](examples.md)
+
 ## December 4, 2026 · Motion review
 
 Motion review landed in `7781297`, `99c5676`, and `ea990b4`. The canvas and focused viewer can replay a screen. Desktop comparisons replay either side or both, and phone comparisons replay the visible side. Focused replay restarts the current page within the displayed revision. Active canvas screens keep Soft wash and show the agent and task beside the title. The [README](../README.md#review-animation) covers the control and the animation study.

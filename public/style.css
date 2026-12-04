@@ -41,7 +41,7 @@ code { font: 12px/1.4 var(--mono); }
   background: var(--surface); box-shadow: inset 0 0 0 1px var(--line-2);
   font-weight: 550; white-space: nowrap; line-height: 1.2;
 }
-.workspace button:hover:not(:disabled), .inspector button:hover:not(:disabled), .dialog button:hover:not(:disabled), .btn:hover:not(:disabled) { box-shadow: inset 0 0 0 1px #b8b4ab; background: #fdfdfc; }
+.workspace button:hover:not(:disabled, .point-layer), .inspector button:hover:not(:disabled), .dialog button:hover:not(:disabled), .btn:hover:not(:disabled) { box-shadow: inset 0 0 0 1px #b8b4ab; background: #fdfdfc; }
 button.primary, .workspace button.primary, .inspector button.primary, .dialog button.primary { background: var(--accent); color: #fff; box-shadow: none; font-weight: 620; }
 button.primary:hover:not(:disabled), .inspector button.primary:hover:not(:disabled), .workspace button.primary:hover:not(:disabled), .dialog button.primary:hover:not(:disabled) { background: var(--accent-2); box-shadow: none; }
 .workspace button[aria-pressed="true"], .inspector button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-2); box-shadow: inset 0 0 0 1px #b9c3f5; }
