@@ -1359,8 +1359,9 @@ window.addEventListener('message', (event) => {
   }
   if (event.data?.type !== 'workbench-location') return;
   const {path, scrollX, scrollY} = event.data;
-  if (typeof path !== 'string' || !path.startsWith('/preview/') || path.length > 2048 ||
-    !Number.isFinite(scrollX) || !Number.isFinite(scrollY)) return;
+  // Shape only here: a well-formed report from a known preview that has left /preview/ must still
+  // reach that iframe below and clear its route.
+  if (typeof path !== 'string' || path.length > 2048 || !Number.isFinite(scrollX) || !Number.isFinite(scrollY)) return;
   for (const iframe of main.querySelectorAll('.viewport iframe')) {
     if (iframe.contentWindow !== event.source) continue;
     // A preview that leaves its saved revision no longer has a trustworthy location.
@@ -1398,7 +1399,11 @@ function updateMarkerVisibility(iframe) {
     const location = annotationLocation(comment || {});
     const sizeMatches = !comment?.viewport ||
       (Number(comment.viewport.width) === state.width && Number(comment.viewport.height) === state.height);
-    marker.hidden = !sizeMatches || Boolean(current && location?.path && (location.path !== path ||
+    // A pin recorded at a route and scroll position shows only once this preview has reported
+    // that exact place; until then (fresh replay, or a preview outside its bundle) it stays hidden.
+    // Older pins without a route keep the viewport check alone.
+    const scoped = Boolean(location?.path);
+    marker.hidden = !sizeMatches || (scoped && (!current || location.path !== path ||
       Math.abs(location.scrollX - scrollX) > 3 || Math.abs(location.scrollY - scrollY) > 3));
   }
 }

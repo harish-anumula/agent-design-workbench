@@ -149,10 +149,29 @@ test('replay rejects reports outside the locked bundle and falls back to the can
   await frame.waitForURL(/detail\.html/);
   await p.waitForFunction(() => /detail\.html/.test(document.querySelector('.viewport iframe').dataset.location || ''));
   // A preview script claims routes in another revision, through traversal and with encoded dots.
-  for (const spoof of ['/preview/loader/r2/index.html', '/preview/loader/r1/../r2/index.html', '/preview/loader/r1/%2e%2e/r2/index.html', '/api/doc', 'javascript:alert(1)']) {
+  // Each claim starts from a valid stored route, so each one proves on its own that it clears it,
+  // including well-formed paths outside /preview/.
+  for (const [i, spoof] of ['/preview/loader/r2/index.html', '/preview/loader/r1/../r2/index.html', '/preview/loader/r1/%2e%2e/r2/index.html', '/api/doc', 'javascript:alert(1)'].entries()) {
+    await frame.evaluate((y) => parent.postMessage({ type: 'workbench-location', path: '/preview/loader/r1/screens/detail.html', scrollX: 0, scrollY: y }, '*'), i + 1);
+    await p.waitForFunction(() => /detail\.html/.test(document.querySelector('.viewport iframe').dataset.location || ''));
     await frame.evaluate((path) => parent.postMessage({ type: 'workbench-location', path, scrollX: 0, scrollY: 0 }, '*'), spoof);
     await p.waitForFunction(() => !document.querySelector('.viewport iframe').dataset.location);
   }
+  // A fresh replay's pending route is also cleared by a report outside /preview/ from that iframe.
+  await frame.evaluate(() => parent.postMessage({ type: 'workbench-location', path: '/preview/loader/r1/screens/detail.html?step=2', scrollX: 0, scrollY: 7 }, '*'));
+  await p.waitForFunction(() => /detail\.html/.test(document.querySelector('.viewport iframe').dataset.location || ''));
+  const pending = await p.evaluate(() => {
+    document.querySelector('button[data-action="replay"][data-side="single"]').click();
+    const el = document.querySelector('.viewport iframe');
+    const before = el.dataset.pendingRoute || null;
+    window.dispatchEvent(new MessageEvent('message', { origin: 'null', source: el.contentWindow, data: { type: 'workbench-location', path: '/api/doc', scrollX: 0, scrollY: 0 } }));
+    return { before, after: el.dataset.pendingRoute || null, location: el.dataset.location || null };
+  });
+  assert.equal(pending.before, '/preview/loader/r1/screens/detail.html?step=2', 'the replay carried the measured route');
+  assert.deepEqual([pending.after, pending.location], [null, null]);
+  frame = await frameOf(viewportFrame(p));
+  await frame.waitForURL(/screens\/detail\.html\?step=2$/); // the replay reopened the carried route
+  await frame.locator('#escape').waitFor();
   // The real bridge then reports the genuine in-bundle route again, which replay may use.
   await frame.evaluate(() => scrollTo(0, 40));
   await p.waitForFunction(() => /detail\.html/.test(document.querySelector('.viewport iframe').dataset.location || ''));
@@ -310,4 +329,34 @@ test('phone and reduced motion: one replay control for the visible side; the des
   await p.locator('[data-action="flip"][data-id="left"]').tap();
   await p.getByRole('button', { name: 'Replay motion: Before r1' }).waitFor();
   await context.close();
+});
+
+test('route-scoped comment pins stay hidden until the fresh preview reports that exact place; older pins keep showing', { timeout: 40000 }, async (t) => {
+  const { op, host, browser } = await fixture(t);
+  const viewport = { width: 1280, height: 800 };
+  const scoped = await op('annotate', { frame: 'loader', revision: 'r1', text: 'Bar starts too thin', x: 0.1, y: 0.05, viewport,
+    state: JSON.stringify({ path: '/preview/loader/r1/index.html', scrollX: 0, scrollY: 0 }) });
+  const legacy = await op('annotate', { frame: 'loader', revision: 'r1', text: 'Older pin', x: 0.5, y: 0.5, viewport });
+  const p = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  p.setDefaultTimeout(8000);
+  await p.goto(host.url + '/?left=loader&lr=r1&w=1280&h=800');
+  const pin = (id) => p.locator(`.viewport [data-action="show-comment"][data-id="${id}"]`);
+  await pin(scoped.id).waitFor();
+  await pin(legacy.id).waitFor();
+  // Replay clears the measured location: in that same turn the scoped pin hides, the older one stays.
+  const sameTurn = await p.evaluate(([a, b]) => {
+    document.querySelector('button[data-action="replay"][data-side="single"]').click();
+    const hidden = (id) => document.querySelector(`.viewport [data-action="show-comment"][data-id="${id}"]`).hidden;
+    return { scoped: hidden(a), legacy: hidden(b) };
+  }, [scoped.id, legacy.id]);
+  assert.deepEqual(sameTurn, { scoped: true, legacy: false });
+  await pin(scoped.id).waitFor(); // back once the fresh preview reports index.html at the top
+  // Elsewhere in the bundle the scoped pin hides; it never shows for a different route.
+  const frame = await frameOf(viewportFrame(p));
+  await frame.locator('#next').click();
+  await frame.waitForURL(/detail\.html/);
+  await pin(scoped.id).waitFor({ state: 'hidden' });
+  assert.equal(await pin(legacy.id).isVisible(), true);
+  await pin(legacy.id).click();
+  await p.locator(`#comments .thread[data-comment="${legacy.id}"].selected`).waitFor();
 });
