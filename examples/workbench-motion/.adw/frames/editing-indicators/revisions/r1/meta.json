@@ -1,0 +1,27 @@
+{
+  "id": "r1",
+  "label": "Compare five ways to show active editing",
+  "agent": "Codex",
+  "createdAt": "2026-12-04T13:32:53.296Z",
+  "changedFiles": [
+    "index.html",
+    "motion.css",
+    "motion.js"
+  ],
+  "changedFileCount": 3,
+  "changedComponents": [
+    {
+      "file": "index.html",
+      "id": "study-header"
+    },
+    {
+      "file": "index.html",
+      "id": "playback-controls"
+    },
+    {
+      "file": "index.html",
+      "id": "variants-grid"
+    }
+  ],
+  "changedComponentCount": 3
+}

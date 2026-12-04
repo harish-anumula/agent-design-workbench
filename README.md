@@ -45,6 +45,26 @@ node bin/workbench.mjs list --doc examples/workbench-library
 node bin/workbench.mjs status --doc examples/workbench-library --short
 ```
 
+### Prompts you can give an agent
+
+Open this repository in your coding agent, or give it the absolute path to the repository and the document folder. Point it to [the Workbench skill](.agents/skills/design-workbench/SKILL.md) so it can use the CLI. If you've configured MCP, it can use the equivalent tools.
+
+**Explore alternatives**
+
+> Read the Design Workbench skill. Open `examples/workbench-motion` as the document. Inspect the Editing indicators frame, then create a scratchpad with two new editing indicator options. Use the same artboard and editing state for both. Capture each at desktop width and give me a Workbench link where I can compare them.
+
+**Revise a screen without losing the baseline**
+
+> In `examples/workbench-library`, check out the latest revision of `annotation-composer` to a new folder. Keep the post button beside the character count at narrow widths. Save a new revision from that checkout, run the `examples/replay/composer.json` recipe with the new revision and a fresh output folder, and give me a before-and-after review link.
+
+**Act on visual feedback**
+
+> After I leave a comment, read it on the Workbench Library’s annotation composer. Inspect the exact revision and component attached to the comment. Make the change in a checkout, save it as a new revision, and reply to the comment with what changed and the new revision.
+
+**Show that an agent is working**
+
+> Open the Workbench Library canvas. Start an activity for `annotation-composer` with your agent name and a short label for what you’re doing. Keep it active with a heartbeat as needed, and finish the activity when you’re done. Leave saved revisions available for review.
+
 ### Add a scratchpad
 
 A source bundle is a directory with an `index.html` and relative assets. Workbench snapshots it so an older link or comment still resolves to the same design.

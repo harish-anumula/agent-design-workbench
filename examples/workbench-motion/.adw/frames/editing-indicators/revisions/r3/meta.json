@@ -1,0 +1,14 @@
+{
+  "id": "r3",
+  "label": "Emphasize the action available in each state",
+  "agent": "Codex",
+  "createdAt": "2026-12-04T13:34:28.641Z",
+  "changedFiles": [
+    "motion.js"
+  ],
+  "changedFileCount": 1,
+  "changedComponents": [],
+  "changedComponentCount": 0,
+  "parentRevision": "r2",
+  "baseRevision": "r2"
+}

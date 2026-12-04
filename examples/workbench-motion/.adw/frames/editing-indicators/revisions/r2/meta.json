@@ -1,0 +1,15 @@
+{
+  "id": "r2",
+  "label": "Match the current wash for a fair comparison",
+  "agent": "Codex",
+  "createdAt": "2026-12-04T13:33:28.198Z",
+  "changedFiles": [
+    "index.html",
+    "motion.css"
+  ],
+  "changedFileCount": 2,
+  "changedComponents": [],
+  "changedComponentCount": 0,
+  "parentRevision": "r1",
+  "baseRevision": "r1"
+}

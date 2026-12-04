@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Editing motion studies · Workbench</title>
+<link rel="stylesheet" href="motion.css">
+<script src="motion.js" defer></script>
+</head>
+<body>
+<!-- wb:component study-header -->
+<header class="study-mast">
+  <a href="#top" class="wordmark"><i aria-hidden="true"></i>Design Workbench</a>
+  <span>Motion study</span>
+</header>
+<!-- /wb:component -->
+<main id="top">
+<!-- wb:component playback-controls -->
+<div class="head">
+  <div><h1>Editing indicators</h1><p>Compare how the same frame shows active work and a published revision.</p></div>
+  <div class="transport" aria-label="Playback controls">
+    <div class="buttons">
+      <button id="play" class="primary" type="button">Start edit</button>
+      <button id="publish" type="button">Publish revision</button>
+      <button id="finish" type="button">Finish</button>
+    </div>
+    <label class="motion-toggle"><input id="reduce" type="checkbox"> Reduce motion</label>
+  </div>
+</div>
+<p id="status" role="status" class="sr-only"></p>
+<!-- /wb:component -->
+<!-- wb:component variants-grid -->
+<div id="variants" class="variants" aria-label="Editing indicator options"></div>
+<!-- /wb:component -->
+</main>
+<template id="specimen">
+  <article class="variant">
+    <div class="variant-heading"><h2></h2><span class="variant-label"></span></div>
+    <p class="variant-description"></p>
+    <div class="preview">
+      <div class="artboard">
+        <div class="arthead"><span>Patterns</span><span class="revision"></span></div>
+        <div class="artbody">
+          <p class="art-title">Annotation composer</p>
+          <div class="target"><span class="target-label">Feedback</span><span class="field">Describe what should change.</span></div>
+          <div class="art-actions"><span class="sample-action">Post note</span></div>
+        </div>
+        <div class="effect" aria-hidden="true"></div>
+        <div class="work-badge"><span class="badge-icon" aria-hidden="true"><i></i><i></i><i></i></span><span class="badge-text"></span></div>
+      </div>
+    </div>
+  </article>
+</template>
+</body>
+</html>
