@@ -38,7 +38,18 @@ Each writer edits its own checkout. Checkout records the concrete base and retur
 <!-- wb:component toolbar --><header>…</header><!-- /wb:component -->
 ```
 
-Use `components` to get their IDs. Use `begin` with frame, agent and a short real task label, renew the returned token with `heartbeat` while working, and `finish` when done. Presence is advisory and expires after a stopped process. A plain save also becomes visible when published.
+Use `components` to get their IDs. With `begin`, give the frame, your agent name, and a short task label that names the action and what the reviewer can see. Renew with `heartbeat` before the activity expires. Supply a new label when the task changes. Use `finish` when work ends.
+
+For example, in Workbench Library, use the token returned by `begin` in place of `TOKEN`:
+
+```sh
+node bin/workbench.mjs begin --doc examples/workbench-library --frame annotation-composer --agent "Layout agent" --label "Tuning feedback spacing"
+node bin/workbench.mjs heartbeat --doc examples/workbench-library --frame annotation-composer --token TOKEN
+node bin/workbench.mjs heartbeat --doc examples/workbench-library --frame annotation-composer --token TOKEN --label "Checking phone layout"
+node bin/workbench.mjs finish --doc examples/workbench-library --frame annotation-composer --token TOKEN
+```
+
+Presence expires after renewal stops. Saved revisions appear as they are published.
 
 To show progress, publish a meaningful component at a time with `component` and its starting `baseRevision`; use `create: true` to append a new region. The open live view shows completed milestones as they arrive. A normal save automatically reads the checkout’s base. A full source bundle prepared outside a checkout must identify its base when updating an existing frame.
 

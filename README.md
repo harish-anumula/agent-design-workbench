@@ -65,7 +65,7 @@ Open this repository in your coding agent, or give it the absolute path to the r
 
 **Show that an agent is working**
 
-> Open the Workbench Library canvas. Start an activity for `annotation-composer` with your agent name and a short label for what you’re doing. Keep it active with a heartbeat as needed, and finish the activity when you’re done. Leave saved revisions available for review.
+> Open the Workbench Library canvas. Start an activity for `annotation-composer` with your agent name and the label **Tuning feedback spacing**. Renew it while you work, then change the label to **Checking phone layout** when you start that check. Finish the activity when you’re done and leave the saved revisions available for review.
 
 ### Add a scratchpad
 

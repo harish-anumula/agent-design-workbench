@@ -29,9 +29,21 @@ const boardEntries = {
   activity: ['Read current agent activity on this document.', {}],
   begin: [
     'Show work in progress on a frame. Keep the returned token for heartbeat and finish.',
-    { frame: str, agent: str, label: opt, ttl },
+    {
+      frame: str,
+      agent: str,
+      label: opt.describe('Describe the current task in a short plain-language phrase, such as Tuning feedback spacing.'),
+      ttl,
+    },
   ],
-  heartbeat: ['Renew a live activity and optionally update its label.', { ...session, label: opt, ttl }],
+  heartbeat: [
+    'Renew a live activity and optionally update its label.',
+    {
+      ...session,
+      label: opt.describe('Supply a label when the task changes, such as Checking phone layout. Omit it to keep the current label.'),
+      ttl,
+    },
+  ],
   finish: ['Clear this agent activity when the work ends.', session],
 };
 const limit = z.number().int().min(1).max(100).optional();
