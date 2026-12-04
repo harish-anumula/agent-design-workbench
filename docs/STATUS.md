@@ -1,5 +1,11 @@
 # Design Workbench
 
+## December 4, 2026 · Motion review
+
+Motion review landed in `7781297`, `99c5676`, and `ea990b4`. The canvas and focused viewer can replay a screen. Desktop comparisons replay either side or both, and phone comparisons replay the visible side. Focused replay restarts the current page within the displayed revision. Active canvas screens keep Soft wash and show the agent and task beside the title. The [README](../README.md#review-animation) covers the control and the animation study.
+
+All 43 tests passed locally in Chromium. The new cases exercise CSS and JavaScript playback, rapid replay on a nested route, replay in locked comparisons, route-scoped feedback pins, canvas camera and editing labels, and reduced motion on phones. A separate browser run checked focused and comparison toolbar layout from 761 to 1440 CSS pixels, including desktop with both panels, plus phone replay at 390 pixels.
+
 ## 0.3.0 · Light Table and replay
 
 The desktop workspace uses the accepted Light Table layout with a page tree, spatial canvas and contextual inspector. Review links and the core annotation flow adapt to phones. Agents can replay named interaction cases against a saved revision or working bundle. Each case returns screenshots, layout findings, errors and failed requests. See the [README](../README.md) for setup and a working recipe.

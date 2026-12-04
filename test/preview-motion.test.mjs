@@ -198,7 +198,7 @@ test('replay rejects reports outside the locked bundle and falls back to the can
 });
 
 test('compare replays A or B independently or both at once, keeps distinct locked routes, and survives pinning', { timeout: 60000 }, async (t) => {
-  const { browser, host } = await fixture(t);
+  const { root, browser, host } = await fixture(t);
   const p = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   p.setDefaultTimeout(8000);
   const errors = [];
@@ -253,6 +253,13 @@ test('compare replays A or B independently or both at once, keeps distinct locke
   await p.locator('#rail [data-action="open-pin"]').waitFor();
   assert.equal(await marked(left()), 'pinned-left');
   assert.equal(await marked(right()), 'pinned-right');
+
+  await boardOp(root, 'begin', { frame: 'loader', agent: 'Motion agent', label: 'Tuning loader', ttl: 60 });
+  const editor = p.locator('.comparison-status .edit-tag-text', { hasText: 'Motion agent · Tuning loader' });
+  await editor.waitFor();
+  await p.getByRole('combobox', { name: 'Viewport preset' }).selectOption('768x1024');
+  await p.locator('.comparison-status .status-text', { hasText: 'Temporary comparison' }).waitFor();
+  assert.equal(await editor.isVisible(), true);
   assert.deepEqual(errors, []);
 });
 

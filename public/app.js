@@ -1220,7 +1220,7 @@ function setViewport(width, height) {
   main.querySelector('[data-change="preset"]').value = preset ? `${width}x${height}` : 'custom';
   if (changed && state.pinId) {
     state.pinId = null;
-    main.querySelector('.comparison-status').textContent = `Temporary comparison · ${state.pair.left.revision} → ${state.pair.right.revision}`;
+    main.querySelector('.comparison-status .status-text').textContent = `Temporary comparison · ${state.pair.left.revision} → ${state.pair.right.revision}`;
     const pin = main.querySelector('[data-action="pin"]');
     pin.disabled = false;
     pin.className = '';
