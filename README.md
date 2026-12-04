@@ -2,7 +2,7 @@
 
 A local design workspace where agents author HTML and people review it. Explore on a spatial canvas, compare exact revisions, and leave feedback tied to the screen or component you saw. A workbench document is a folder you can keep in Git.
 
-![Agent Design Workbench showing the canvas, page tree, and selection inspector](docs/images/workspace.png)
+![The Workbench canvas with two screens, an active agent label, and the selected screen’s revision history](docs/images/workspace.png)
 
 ## Get started
 
@@ -16,7 +16,9 @@ npx playwright install chromium
 npm start
 ```
 
-Open [the local workspace](http://127.0.0.1:46185/) on a desktop to try the Workbench Library. Focused review links also support narrow screens. Select a screen to see its actions, and use **Open screen** to inspect it. Review a pair, pin the comparison, or mark a point and leave a comment. Preview folders can include HTML, styles, scripts, local images and bundled components. Stop the viewer with Ctrl+C.
+Open [the local workspace](http://127.0.0.1:46185/) on a desktop to try the Workbench Library. Focused review links also support narrow screens. Select a screen to see its actions, and use **Open screen** to inspect it. Review a pair, pin the comparison, or mark a point and leave a comment. Preview folders can include HTML, styles, scripts, local images and bundled components.
+
+Start the local viewer when you want to review in a browser, and stop it with Ctrl+C when you’re done. It reads the document, serves the saved previews, and writes feedback to the project folder. Your designs and comments stay on disk between sessions, and the CLI works on those files directly. Individual HTML designs can open on their own when their bundles support file URLs.
 
 <details>
 <summary>Use another document or port</summary>
@@ -25,7 +27,7 @@ Open [the local workspace](http://127.0.0.1:46185/) on a desktop to try the Work
 node bin/workbench.mjs serve --doc /path/to/design-document --port 0
 ```
 
-The command prints its loopback URL. Port 0 lets the OS choose a free port. On Linux, use `npx playwright install --with-deps chromium` if the browser needs system libraries. Serve and normal file operations can run before installing Chromium. Install it to capture and replay.
+The command prints its loopback URL. Port 0 lets the OS choose a free port. On Linux, use `npx playwright install --with-deps chromium` if the browser needs system libraries. Serve and normal file operations can run before installing Chromium. Install it for CLI and MCP screenshot capture and scripted replay.
 
 </details>
 
@@ -33,7 +35,7 @@ The command prints its loopback URL. Port 0 lets the OS choose a free port. On L
 
 Open a focused link from your agent to see a specific frame, revision or before/after pair. Comments keep the revision and viewport they came from even while an agent publishes another change. Copy a component reference into chat to point the agent at the relevant source.
 
-![Fixed-revision comparison at phone width with contextual feedback](docs/images/review.png)
+![Side-by-side comparison of two phone-width revisions with the compact playback toolbar and a selected comment showing Edit and Delete](docs/images/review.png)
 
 ## Give an agent the workbench
 

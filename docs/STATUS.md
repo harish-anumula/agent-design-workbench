@@ -1,5 +1,9 @@
 # Design Workbench
 
+## December 4, 2026 · Review workflow update
+
+This update includes the annotation overlay fix and the revised Soft wash study (`3f84bbb`), the compact toolbar, looping and component highlighting (`b19cb53`), and editable comment threads (`c1d1c7d`). The README screenshots come from the bundled Workbench Library with sample feedback. The README also explains when to start and stop the local viewer.
+
 ## December 4, 2026 · Comment review
 
 The toolbar count opens a dedicated Comments view. Numbered pins select their matching thread, even when the same revision moves to the other side of a comparison. An open thread has **Edit**, **Delete**, and expandable anchor details. Edits preserve the anchor and replies. Deletion confirms first and removes the pin and thread from review. Comment versions guard concurrent changes.
