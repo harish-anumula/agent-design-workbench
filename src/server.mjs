@@ -3,10 +3,10 @@ import { watch } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { boardOp } from './board.mjs';
 import { documentView } from './document-view.mjs';
-import { readFile, realpath, stat } from 'node:fs/promises';
+import { lstat, readFile, realpath, stat } from 'node:fs/promises';
 import { extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { runOp, revisionDir } from './core.mjs';
+import { runOp, revisionDir, sharedRevisionDir } from './core.mjs';
 
 const viewerDir = fileURLToPath(new URL('../public/', import.meta.url));
 const types = {
@@ -244,17 +244,20 @@ export async function serve(root, port = 0) {
       }
       if (!['GET', 'HEAD'].includes(req.method)) return json(res, 405, { error: 'Method unavailable' });
       let dir = viewerDir,
-        segments;
-      if (pathname.startsWith('/preview/')) {
+        segments,
+        isSharedPreview = false;
+      if (pathname.startsWith('/preview/_shared/')) {
+        const [, , , rev, ...parts] = pathname.split('/').map(decodeURIComponent);
+        if (!parts.length) return json(res, 404, { error: 'Unknown resource' });
+        dir = await sharedRevisionDir(root, rev);
+        segments = parts;
+        isSharedPreview = true;
+        res.setHeader('Access-Control-Allow-Origin', '*');
+      } else if (pathname.startsWith('/preview/')) {
         const [, , frame, rev, ...parts] = pathname.split('/').map(decodeURIComponent);
         dir = await revisionDir(root, frame, rev);
         segments = parts.length ? parts : ['index.html'];
         res.setHeader('Access-Control-Allow-Origin', '*');
-        if (['.html', '.svg', '.htm'].includes(extname(segments.at(-1)).toLowerCase()))
-          res.setHeader(
-            'Content-Security-Policy',
-            "sandbox allow-scripts allow-downloads; frame-ancestors 'self'; object-src 'none'"
-          );
       } else {
         segments = [pathname === '/' ? 'index.html' : pathname.slice(1)];
         if (!['index.html', 'style.css', 'app.js', 'board.js', 'board.css'].includes(segments[0]))
@@ -263,13 +266,24 @@ export async function serve(root, port = 0) {
       if (segments.some((s) => !s || s === '.' || s === '..' || /[/\\\x00]/.test(s)))
         return json(res, 404, { error: 'Unknown resource' });
       const base = await realpath(dir);
-      const file = await realpath(resolve(base, ...segments));
-      if (!file.startsWith(base + sep) || !(await stat(file)).isFile())
+      const expected = resolve(base, ...segments);
+      const file = await realpath(expected);
+      // Reject symlinks or path escapes inside preview/shared bundles; evaluate CSP on resolved extension.
+      if (!file.startsWith(base + sep) || (pathname.startsWith('/preview/') && file !== expected))
         return json(res, 404, { error: 'Unknown resource' });
-      res.setHeader('Content-Type', types[extname(file).toLowerCase()] || 'application/octet-stream');
+      const st = await lstat(file);
+      if (!st.isFile()) return json(res, 404, { error: 'Unknown resource' });
+      const ext = extname(file).toLowerCase();
+      if (pathname.startsWith('/preview/') && ['.html', '.svg', '.htm'].includes(ext)) {
+        res.setHeader(
+          'Content-Security-Policy',
+          "sandbox allow-scripts allow-downloads; frame-ancestors 'self'; object-src 'none'"
+        );
+      }
+      res.setHeader('Content-Type', types[ext] || 'application/octet-stream');
       if (req.method === 'HEAD') return res.end();
       const content = await readFile(file);
-      if (pathname.startsWith('/preview/') && extname(file).toLowerCase() === '.html') {
+      if (pathname.startsWith('/preview/') && !isSharedPreview && ext === '.html') {
         res.end(content.toString('utf8') + locationBridge);
       } else res.end(content);
     } catch (e) {

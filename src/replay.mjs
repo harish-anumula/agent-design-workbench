@@ -222,7 +222,7 @@ async function runStep(page, step, context) {
 }
 
 async function runCase(browser, run, c) {
-  const { origin, targetPath, bundle, runDir, caseTimeoutMs } = run;
+  const { origin, targetPath, bundle, runDir, caseTimeoutMs, allowShared = false } = run;
   const result = {
     name: c.name, ok: true, clean: true, width: c.width, height: c.height,
     url: null, screenshot: null, snapshots: [], steps: [],
@@ -263,7 +263,10 @@ async function runCase(browser, run, c) {
       let inside = false;
       try {
         const parsed = new URL(url);
-        inside = parsed.origin === origin && parsed.pathname.startsWith(bundle);
+        inside =
+          parsed.origin === origin &&
+          (parsed.pathname.startsWith(bundle) ||
+            (allowShared && parsed.pathname.startsWith('/preview/_shared/')));
       } catch { /* Unparseable URLs stay outside. */ }
       if (inside && ['GET', 'HEAD'].includes(request.method())) return route.continue();
       const shown = local(url).slice(0, 300);
@@ -400,7 +403,15 @@ async function freshRunDirectory(outputDir) {
  * `bundle` is the path prefix of the design bundle that cases may read.
  * A failing or stalled case never removes the evidence of its siblings.
  */
-export async function replay({ origin, targetPath, bundle, cases, outputDir, caseTimeoutMs = REPLAY_BOUNDS.caseTimeoutMs }) {
+export async function replay({
+  origin,
+  targetPath,
+  bundle,
+  cases,
+  outputDir,
+  caseTimeoutMs = REPLAY_BOUNDS.caseTimeoutMs,
+  allowShared = false,
+}) {
   if (!bundle || !targetPath.startsWith(bundle)) throw new Error('The target must be inside its preview bundle.');
   const runDir = await freshRunDirectory(outputDir);
   const executablePath = process.env.WORKBENCH_CHROMIUM_EXECUTABLE || undefined;
@@ -409,7 +420,7 @@ export async function replay({ origin, targetPath, bundle, cases, outputDir, cas
   try {
     for (const c of cases) {
       try {
-        results.push(await runCase(browser, { origin, targetPath, bundle, runDir, caseTimeoutMs }, c));
+        results.push(await runCase(browser, { origin, targetPath, bundle, runDir, caseTimeoutMs, allowShared }, c));
       } catch (error) {
         results.push({ name: c.name, ok: false, clean: false, width: c.width, height: c.height, url: null, screenshot: null, snapshots: [], steps: [],
           failedStep: { index: 0, action: 'open', message: `The case could not start: ${firstLine(error)}` },

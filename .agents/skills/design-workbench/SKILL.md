@@ -26,7 +26,7 @@ Run `list` to find pages, scratchpads, revisions and comments. Before changing a
 
 ## Maintain a Brand & Design System Bible frame (Design-System-First)
 
-For multi-screen products, keep one dedicated frame on the main page (e.g. `components` or `design-system`) as the single source of truth covering `00 Brand & Logo`, `01 Colors` (stepped tonal cards, Light/Dark tokens, contrast), `02 Typography & RTL`, `03 Component State Matrix` (rest/hover/active/focus/disabled/error), `04 Iconography & Art`, and `05 Grids & Spacing`. When adding or changing a color, font, icon, illustration, or shared component, update and verify the Design System Bible frame **first**, then propagate the exact tokens/assets to the other frames and production code.
+For multi-screen products, keep one dedicated frame on the main page (e.g. `components` or `design-system`) as the single source of truth covering `00 Brand & Logo`, `01 Colors` (stepped tonal cards, Light/Dark tokens, contrast), `02 Typography & RTL`, `03 Component State Matrix` (rest/hover/active/focus/disabled/error), `04 Iconography & Art`, and `05 Grids & Spacing`. When adding or changing a color, font, icon, illustration, or shared component, update and verify the Design System Bible frame **first**, publish shared CSS/SVG tokens via `shared-save` (`/preview/_shared/sN/`, pinning concrete `sN` revisions in published frames so pinned comparisons remain immutable), prune superseded explorations cleanly with `archive-frame` / `delete-frame` / `delete-page`, and verify the whole page in one pass with `audit --page <id>`.
 
 ## Review with a human
 

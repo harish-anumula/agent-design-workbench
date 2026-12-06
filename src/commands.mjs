@@ -2,9 +2,9 @@ import { z } from 'zod/v4';
 import { cp, lstat, mkdir, readFile, readdir, realpath, rm, writeFile, rename } from 'node:fs/promises';
 import path from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
-import { runOp, revisionDir, listComponents, readFrame } from './core.mjs';
+import { runOp, revisionDir, sharedRevisionDir, listComponents, readFrame } from './core.mjs';
 import { serve } from './server.mjs';
-import { boardOp } from './board.mjs';
+import { boardOp, clearFrameActivity } from './board.mjs';
 import { documentView } from './document-view.mjs';
 import { status, log, checkoutInfo, checkoutFile } from './history.mjs';
 
@@ -152,6 +152,58 @@ const entries = {
   promote: [
     'Move a scratchpad and its history onto a document page.',
     { frame: str, page: str, agent: opt, version: z.number().int().nonnegative().optional() },
+  ],
+  'archive-frame': [
+    'Move any frame or scratchpad onto an archive page (creating the archive page if needed).',
+    {
+      frame: str,
+      page: opt,
+      pageTitle: opt,
+      agent: opt,
+      version: z.number().int().nonnegative().optional(),
+    },
+  ],
+  'delete-frame': [
+    'Permanently delete a frame and clean up its orphaned comments, pins and active leases.',
+    { frame: str },
+  ],
+  'delete-page': [
+    'Delete a document page. Refuses if frames are on the page unless moveFramesTo or deleteFrames is supplied.',
+    {
+      page: str,
+      moveFramesTo: opt,
+      deleteFrames: z.boolean().optional(),
+      agent: opt,
+    },
+  ],
+  'shared-save': [
+    'Save a new immutable version (s1, s2, ...) of the shared design-system kit served at /preview/_shared/<rev>/.',
+    { sourceDir: str, label: str, baseRevision: opt, agent: opt },
+  ],
+  'shared-list': [
+    'List saved versions and latest files of the shared design-system kit.',
+    {},
+  ],
+  'shared-checkout': [
+    'Copy a saved shared design-system kit revision into a new directory for editing.',
+    { revision: opt, dest: str, agent: opt },
+  ],
+  audit: [
+    'Audit one frame, a whole page, or all published frames in Chromium for HTTP status, console/page errors, external/API/WebSocket requests, overflow, local links, dark mode and RTL.',
+    {
+      page: opt,
+      frame: opt,
+      revision: opt,
+      viewports: z.array(z.strictObject({ name: caseName.optional(), width: size, height: size })).min(1).max(8).optional(),
+      themes: z.array(z.enum(['light', 'dark'])).min(1).max(2).optional(),
+      rtl: z.boolean().optional(),
+      checkLinks: z.boolean().optional(),
+      allowExternal: z.boolean().optional(),
+      failOnLayoutFindings: z.boolean().optional(),
+      maxHeaderHeight: z.number().int().min(1).max(400).optional(),
+      outputDir: opt,
+      caseTimeoutMs: z.number().int().min(1000).max(60_000).optional(),
+    },
   ],
   annotate: [
     'Attach a comment to an exact rendered revision. Coordinates are fractions of the viewport.',
@@ -403,8 +455,135 @@ export function workspace(root, { agent = process.env.WORKBENCH_AGENT } = {}) {
     }
     if (name === 'status') return status(root, a, inventory);
     if (name === 'log') return log(root, a);
-    if (['place', 'duplicate', 'component', 'promote'].includes(name)) a.agent ??= sessionAgent;
-    if (name === 'promote') return boardOp(root, name, a);
+    if (['place', 'duplicate', 'component', 'promote', 'archive-frame', 'delete-page'].includes(name)) a.agent ??= sessionAgent;
+    if (name === 'promote' || name === 'archive-frame') return boardOp(root, name, a);
+    if (name === 'delete-frame') {
+      await clearFrameActivity(root, a.frame);
+      return runOp(root, 'delete-frame', a);
+    }
+    if (name === 'delete-page') {
+      if (a.moveFramesTo && a.deleteFrames) {
+        throw Object.assign(new Error('Supply either moveFramesTo or deleteFrames, not both'), { code: 'INVALID' });
+      }
+      if (a.moveFramesTo === a.page) {
+        throw Object.assign(new Error('moveFramesTo must be a different page than the one being deleted'), { code: 'INVALID' });
+      }
+      const doc = await documentView(root);
+      if (!doc.pages.some((p) => p.id === a.page)) {
+        throw Object.assign(new Error(`Page ${a.page} does not exist`), { code: 'NOT_FOUND' });
+      }
+      if (a.moveFramesTo && !doc.pages.some((p) => p.id === a.moveFramesTo)) {
+        throw Object.assign(new Error(`Target page ${a.moveFramesTo} does not exist`), { code: 'NOT_FOUND' });
+      }
+      const onPage = doc.frames.filter((f) => f.page === a.page);
+      const movedFrames = [];
+      const deletedFrames = [];
+      if (onPage.length) {
+        if (a.moveFramesTo) {
+          for (const f of onPage) {
+            await boardOp(root, 'archive-frame', { frame: f.id, page: a.moveFramesTo, agent: a.agent });
+            movedFrames.push(f.id);
+          }
+        } else if (a.deleteFrames) {
+          for (const f of onPage) {
+            await clearFrameActivity(root, f.id);
+            await runOp(root, 'delete-frame', { frame: f.id });
+            deletedFrames.push(f.id);
+          }
+        } else {
+          throw Object.assign(
+            new Error(
+              `Page ${a.page} still contains ${onPage.length} frame(s) (${onPage.map((f) => f.id).join(', ')}). Supply moveFramesTo or deleteFrames: true.`
+            ),
+            { code: 'CONFLICT', details: { page: a.page, frames: onPage.map((f) => f.id) } }
+          );
+        }
+      }
+      // Recheck membership right before unlinking page to guard against concurrent arrivals.
+      const remaining = (await documentView(root)).frames.filter((f) => f.page === a.page);
+      if (remaining.length) {
+        throw Object.assign(
+          new Error(`Page ${a.page} received concurrent frame(s) (${remaining.map((f) => f.id).join(', ')}); retry delete-page.`),
+          { code: 'CONFLICT', details: { page: a.page, frames: remaining.map((f) => f.id) } }
+        );
+      }
+      await runOp(root, 'delete-page', { page: a.page });
+      return { page: a.page, deleted: true, movedFrames, deletedFrames };
+    }
+    if (name === 'shared-list') {
+      const list = await runOp(root, 'shared-list', {});
+      const files = list.latest ? await inventory(await sharedRevisionDir(root, list.latest)) : [];
+      return {
+        ...list,
+        urlBase: list.latest ? `/preview/_shared/${list.latest}/` : null,
+        latestUrlBase: list.latest ? '/preview/_shared/latest/' : null,
+        files,
+      };
+    }
+    if (name === 'shared-checkout') {
+      const dir = await sharedRevisionDir(root, a.revision ?? 'latest');
+      const baseRevision = path.basename(path.dirname(dir));
+      const dest = await writableDestination(a.dest);
+      if (dest.startsWith(dir + path.sep))
+        throw new Error('Choose a destination outside the source revision');
+      await mkdir(dest);
+      try {
+        for (const entry of await readdir(dir)) {
+          await cp(path.join(dir, entry), path.join(dest, entry), {
+            recursive: true,
+            errorOnExist: true,
+            force: false,
+          });
+        }
+        await writeFile(
+          path.join(dest, checkoutFile),
+          JSON.stringify({
+            document: await realpath(root),
+            shared: true,
+            agent: a.agent ?? sessionAgent,
+            baseRevision,
+          }) + '\n'
+        );
+      } catch (e) {
+        await rm(dest, { recursive: true, force: true });
+        throw e;
+      }
+      return { dest, shared: true, baseRevision };
+    }
+    if (name === 'shared-save') {
+      a.sourceDir = path.resolve(a.sourceDir);
+      let meta = null;
+      try {
+        const raw = JSON.parse(await readFile(path.join(a.sourceDir, checkoutFile), 'utf8'));
+        if (raw.document !== (await realpath(root)) || !raw.shared) {
+          throw new Error('Checkout belongs to a different document or is not a shared-kit checkout');
+        }
+        meta = raw;
+      } catch (e) {
+        if (e.code !== 'ENOENT') throw e;
+      }
+      if (meta && a.baseRevision && meta.baseRevision !== a.baseRevision)
+        throw new Error('Base revision differs from the shared checkout. Check out the current revision before reconciling.');
+      a.baseRevision ??= meta?.baseRevision;
+      a.agent ??= agent || meta?.agent || sessionAgent;
+      const result = await runOp(root, 'shared-save', a);
+      if (meta && Number(result.id.slice(1)) === Number(meta.baseRevision.slice(1)) + 1) {
+        const marker = path.join(a.sourceDir, checkoutFile),
+          tmp = marker + '.' + randomUUID();
+        try {
+          await writeFile(tmp, JSON.stringify({ ...meta, baseRevision: result.id }) + '\n');
+          await rename(tmp, marker);
+        } catch { /* Non-fatal checkout marker advance failure */ } finally {
+          await rm(tmp, { force: true }).catch(() => {});
+        }
+      }
+      return result;
+    }
+    if (name === 'audit') {
+      const outputDir = a.outputDir ? await writableDestination(a.outputDir) : null;
+      const { audit } = await import('./audit.mjs');
+      return audit(root, { ...a, outputDir });
+    }
     if (name === 'component') return publish(name, a);
     if (name === 'components')
       return listComponents(root, a.frame, a.revision ?? 'latest', a.file ?? 'index.html');
@@ -531,7 +710,7 @@ export function workspace(root, { agent = process.env.WORKBENCH_AGENT } = {}) {
       const host = await serve(root);
       try {
         const bundle = '/preview/' + encodeURIComponent(a.frame) + '/' + encodeURIComponent(revision) + '/';
-        const result = await replay({ origin: host.url, targetPath: bundle + encoded, bundle, cases: a.cases, outputDir });
+        const result = await replay({ origin: host.url, targetPath: bundle + encoded, bundle, cases: a.cases, outputDir, allowShared: true });
         return { frame: a.frame, revision, source: 'revision', file, outputDir, ...result };
       } finally {
         await host.close();

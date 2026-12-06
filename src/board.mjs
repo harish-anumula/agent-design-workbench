@@ -364,11 +364,72 @@ async function changeLease(store, sessions, op, args) {
   return op === 'finish' ? { frame: lease.frame, finished: true } : publicLease(lease);
 }
 
+async function archiveFrame(root, store, args) {
+  const frameId = id(args.frame, 'frame');
+  const page = id(args.page ?? 'archive', 'page');
+  const pageTitle = text(args.pageTitle ?? 'Archive', 'pageTitle');
+  // Validate frame existence and placement version BEFORE creating any archive page.
+  const [doc, positions] = await Promise.all([runOp(root, 'list'), board(store)]);
+  const frame = doc.frames.find((item) => item.id === frameId);
+  if (!frame) fail('NOT_FOUND', 'Unknown frame');
+  const byId = new Map(positions.map((p) => [p.frame, p]));
+  const current = byId.get(frameId);
+  const currentPage = current ? current.page : frame.page;
+  if (args.version !== undefined && args.version !== (current?.version ?? 0)) {
+    fail('CONFLICT', 'Frame placement changed; read its current position');
+  }
+  if (currentPage === page && !(current ? current.page === null : frame.scratch)) {
+    return {
+      frame: frameId,
+      page,
+      archived: true,
+      alreadyArchived: true,
+      version: current?.version ?? 0,
+    };
+  }
+  // Ensure target archive page exists idempotently only after frame + version validation passes.
+  try {
+    await runOp(root, 'page', { id: page, title: pageTitle });
+  } catch (error) {
+    if (error.code !== 'CONFLICT') throw error;
+  }
+  const unplaced = doc.frames.filter((f) => !byId.has(f.id) && !f.scratch && f.page === page).length;
+  let x = Math.min(unplaced, 3) * 1460;
+  for (const p of positions) if (p.page === page && p.frame !== frameId) x = Math.max(x, p.x + 1460);
+  const placement = await place(store, {
+    frame: frameId,
+    page,
+    x,
+    y: 0,
+    version: current?.version ?? 0,
+    agent: args.agent,
+  });
+  return { frame: frameId, page, archived: true, alreadyArchived: false, version: placement.version };
+}
+
+export async function clearFrameActivity(root, frameId) {
+  const store = await storeRoot(root);
+  const sessions = await sessionRoot(store);
+  const names = (await readdir(sessions)).filter((name) => tokenPattern.test(name));
+  await Promise.all(
+    names.map(async (token) => {
+      const dir = path.join(sessions, token);
+      try {
+        const lease = await latest(dir);
+        if (lease?.frame === frameId) await rm(dir, { recursive: true, force: true });
+      } catch (error) {
+        if (!['ENOENT', 'NOT_FOUND'].includes(error.code)) throw error;
+      }
+    })
+  );
+}
+
 export async function boardOp(root, op, args = {}) {
   const store = await storeRoot(root);
   if (op === 'board') return board(store);
   if (op === 'place') return place(store, args);
   if (op === 'promote') return promote(root, store, args);
+  if (op === 'archive-frame') return archiveFrame(root, store, args);
   if (op === 'duplicate') return duplicate(root, store, args);
   if (!['activity', 'begin', 'heartbeat', 'finish'].includes(op))
     fail('INVALID', 'Unknown board operation');

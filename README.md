@@ -79,6 +79,25 @@ node bin/workbench.mjs save --doc ./my-design --frame layout-a --sourceDir ./my-
 node bin/workbench.mjs promote --doc ./my-design --frame layout-a --page workspace
 ```
 
+### Design-System-First: Shared kits, pruning, and multi-frame audit
+
+Keep shared tokens, fonts, and SVG icons in a versioned shared kit (`s1`, `s2`, ...) served at `/preview/_shared/<rev>/` (and `/preview/_shared/latest/` for live previews). Pin concrete revisions such as `../../_shared/s1/tokens.css` in published frames so older comparisons stay immutable:
+
+```sh
+node bin/workbench.mjs shared-save --doc ./my-design --sourceDir ./tokens --label "Initial design system tokens"
+node bin/workbench.mjs shared-list --doc ./my-design
+node bin/workbench.mjs shared-checkout --doc ./my-design --dest ./tmp-tokens
+```
+
+Tidy old explorations without touching `.adw/` by hand, and audit every frame on a page in one Chromium run (`1440px`/`390px`/`320px`, Light/Dark, RTL, overflow, console/page errors, blocked external/API/WebSocket requests, and broken local links):
+
+```sh
+node bin/workbench.mjs archive-frame --doc ./my-design --frame old-draft
+node bin/workbench.mjs delete-frame --doc ./my-design --frame rejected-draft
+node bin/workbench.mjs delete-page --doc ./my-design --page old-explorations --moveFramesTo archive
+node bin/workbench.mjs audit --doc ./my-design --page workspace --maxHeaderHeight 54
+```
+
 Check out a revision to a new directory before editing it. The checkout carries its base revision. Independent file edits and edits to separate named HTML regions can merge. An overlap returns the current head and intervening changes so the author can reconcile them. Use `log` to inspect provenance and `review` to build an exact human handoff.
 
 ### Capture a design

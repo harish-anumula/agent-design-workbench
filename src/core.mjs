@@ -22,6 +22,7 @@ import { componentNames, mergeBundles, patchComponent, revisionChanges } from '.
 const DIRS = ['pages', 'frames', 'comments', 'pins'];
 const ID = /^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$/;
 const REVISION = /^r[1-9][0-9]{0,14}$/;
+const SHARED_REVISION = /^s[1-9][0-9]{0,14}$/;
 const NOFOLLOW = constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK;
 const MAX_SOURCE_BYTES = 256 * 1024 * 1024;
 
@@ -244,6 +245,214 @@ async function resolveRevision(store, frame, revision) {
 export async function revisionDir(root, frame, revision) {
   const store = await storeDir(root);
   return (await resolveRevision(store, frame, revision)).dirname;
+}
+
+async function sharedRevisionsDir(store, create = false) {
+  const shared = path.join(store, 'shared');
+  const revisions = path.join(shared, 'revisions');
+  if (create) {
+    try {
+      await mkdir(shared);
+    } catch (e) {
+      if (e.code !== 'EEXIST') throw e;
+    }
+    await directory(shared, 'Shared kit');
+    try {
+      await mkdir(revisions);
+    } catch (e) {
+      if (e.code !== 'EEXIST') throw e;
+    }
+    await directory(revisions, 'Shared kit revisions');
+    const keep = path.join(revisions, '.gitkeep');
+    if (!(await statIfPresent(keep))) {
+      await writeFile(keep, '', { flag: 'wx' }).catch((e) => { if (e.code !== 'EEXIST') throw e; });
+    }
+    return revisions;
+  }
+  await directory(shared, 'Shared kit');
+  return directory(revisions, 'Shared kit revisions');
+}
+
+async function sharedRevisionIds(revisions) {
+  const entries = await readdir(revisions);
+  return entries
+    .filter((key) => SHARED_REVISION.test(key))
+    .sort((left, right) => Number(left.slice(1)) - Number(right.slice(1)));
+}
+
+async function resolveSharedRevision(store, revision) {
+  const revisions = await sharedRevisionsDir(store, false);
+  const key =
+    revision === undefined || revision === 'latest'
+      ? (await sharedRevisionIds(revisions)).at(-1)
+      : revision;
+  if (key === undefined) fail('NOT_FOUND', 'Shared kit has no revisions');
+  if (typeof key !== 'string' || !SHARED_REVISION.test(key)) fail('INVALID', 'Invalid shared revision ID');
+  const target = await directory(path.join(revisions, key), `Shared revision ${key}`);
+  const record = await readJson(path.join(target, 'meta.json'), `Shared revision ${key}`, key);
+  const dirname = await directory(path.join(target, 'source'), `Source for shared revision ${key}`);
+  return { dirname, record };
+}
+
+export async function sharedRevisionDir(root, revision) {
+  const store = await storeDir(root);
+  return (await resolveSharedRevision(store, revision)).dirname;
+}
+
+async function bundleStats(dir) {
+  let bytes = 0;
+  let entries = 0;
+  let files = 0;
+  async function walk(cur, depth) {
+    if (++entries > 10_000 || depth > 48)
+      fail('INVALID', 'Merged shared bundle has too many entries or is too deeply nested');
+    for (const entry of await readdir(cur, { withFileTypes: true })) {
+      const full = path.join(cur, entry.name);
+      const st = await lstat(full);
+      if (st.isDirectory()) {
+        await walk(full, depth + 1);
+      } else if (st.isFile()) {
+        files++;
+        bytes += st.size;
+        if (bytes > MAX_SOURCE_BYTES) fail('INVALID', 'Merged shared bundle exceeds 256 MiB');
+      } else {
+        fail('INVALID', 'Merged shared bundle entries must be regular files and directories');
+      }
+    }
+  }
+  await walk(dir, 0);
+  return { files, bytes, entries };
+}
+
+async function sharedSave(store, args) {
+  const label = string(args.label, 'label');
+  const agent = string(args.agent ?? 'local', 'agent', 100);
+  const base = args.baseRevision;
+  if (base !== undefined && (typeof base !== 'string' || !SHARED_REVISION.test(base))) {
+    fail('INVALID', 'baseRevision must name a specific shared revision such as s1');
+  }
+  const sourcePath = path.resolve(string(args.sourceDir, 'sourceDir', 4096));
+  const source = await realpath(await directory(sourcePath, 'Source directory'));
+  const relativeStore = path.relative(source, store);
+  if (
+    !relativeStore ||
+    (!path.isAbsolute(relativeStore) &&
+      relativeStore !== '..' &&
+      !relativeStore.startsWith(`..${path.sep}`))
+  ) {
+    fail('INVALID', 'Source directory cannot contain the document store');
+  }
+  const revisions = await sharedRevisionsDir(store, true);
+  const original = base ? await resolveSharedRevision(store, base) : null;
+  const tmp = await mkdtemp(path.join(revisions, '.stage-'));
+  const frozen = path.join(tmp, 'source');
+  try {
+    await copySource(source, frozen, true);
+    if ((await bundleStats(frozen)).files === 0) {
+      fail('INVALID', 'Shared source directory must contain at least one regular file');
+    }
+    for (;;) {
+      const latest = (await sharedRevisionIds(revisions)).at(-1);
+      const details = { shared: true, baseRevision: base ?? null, headRevision: latest ?? null };
+      if (latest && !base) {
+        throw Object.assign(
+          new Error(
+            `Shared kit already has ${latest}; supply the baseRevision your changes were based on`
+          ),
+          { code: 'CONFLICT', details }
+        );
+      }
+      const next = latest ? Number(latest.slice(1)) + 1 : 1;
+      if (next >= 1e15) fail('CONFLICT', 'No shared revision IDs remain available');
+      const key = `s${next}`;
+      const head = latest ? await resolveSharedRevision(store, latest) : null;
+      const staging = await mkdtemp(path.join(revisions, '.stage-'));
+      try {
+        let changes;
+        try {
+          const dest = path.join(staging, 'source');
+          if (!head || base === latest) {
+            await copySource(frozen, dest);
+          } else {
+            await mergeBundles(original.dirname, frozen, head.dirname, dest);
+            if ((await bundleStats(dest)).files === 0) {
+              fail('INVALID', 'Merged shared bundle must contain at least one regular file');
+            }
+          }
+          changes = await revisionChanges(head?.dirname, dest);
+        } catch (error) {
+          if (error.code === 'CONFLICT') {
+            error.details = details;
+            error.message += ` (base ${base}, current ${latest}). Inspect the current shared revision and reconcile before retrying.`;
+          }
+          throw error;
+        }
+        const meta = { id: key, label, agent, createdAt: new Date().toISOString(), ...changes };
+        if (latest) meta.parentRevision = latest;
+        if (base) meta.baseRevision = base;
+        await writeFile(path.join(staging, 'meta.json'), json(meta));
+        if (await publishDirectory(staging, path.join(revisions, key))) {
+          return { id: key, shared: true, urlBase: `/preview/_shared/${key}/`, latestUrlBase: '/preview/_shared/latest/' };
+        }
+      } finally {
+        await rm(staging, { recursive: true, force: true });
+      }
+    }
+  } finally {
+    await rm(tmp, { recursive: true, force: true });
+  }
+}
+
+async function sharedList(store) {
+  const sharedPath = path.join(store, 'shared');
+  if (!(await statIfPresent(sharedPath))) return { latest: null, revisions: [] };
+  await directory(sharedPath, 'Shared kit');
+  const revisionsPath = path.join(sharedPath, 'revisions');
+  if (!(await statIfPresent(revisionsPath))) return { latest: null, revisions: [] };
+  const revisionsDirPath = await directory(revisionsPath, 'Shared kit revisions');
+  const keys = await sharedRevisionIds(revisionsDirPath);
+  const revisions = await Promise.all(
+    keys.map(async (key) => {
+      const dirname = await directory(path.join(revisionsDirPath, key), `Shared revision ${key}`);
+      return readJson(path.join(dirname, 'meta.json'), `Shared revision ${key}`, key);
+    })
+  );
+  return { latest: keys.at(-1) ?? null, revisions };
+}
+
+async function deleteFrame(store, args) {
+  const frameId = id(args.frame, 'frame');
+  const entry = await frameDir(store, frameId);
+
+  // Clean up dependent comments and pins BEFORE removing the frame so any partial failure stays retryable.
+  let removedComments = 0;
+  const commentsDir = await collection(store, 'comments');
+  const commentEntries = await listEntities(commentsDir, 'Comment');
+  for (const c of commentEntries) {
+    if (c.record.frame === frameId) {
+      await rm(c.dirname, { recursive: true, force: true });
+      removedComments++;
+    }
+  }
+  let removedPins = 0;
+  const pinsDir = await collection(store, 'pins');
+  const pinRecords = await listRecords(pinsDir);
+  for (const p of pinRecords) {
+    if (p.left?.frame === frameId || p.right?.frame === frameId) {
+      await rm(path.join(pinsDir, `${p.id}.json`), { force: true });
+      removedPins++;
+    }
+  }
+  await rm(entry.dirname, { recursive: true, force: false });
+  return { frame: frameId, deleted: true, removedComments, removedPins };
+}
+
+async function deletePageRecord(store, args) {
+  const pageId = id(args.page, 'page');
+  const pagesDir = await collection(store, 'pages');
+  await readRecord(pagesDir, pageId, 'Page');
+  await rm(path.join(pagesDir, `${pageId}.json`), { force: false });
+  return { page: pageId, deleted: true };
 }
 
 async function copySource(source, target, omitCheckoutInfo = false) {
@@ -657,6 +866,14 @@ export async function runOp(root, op, args = {}) {
     }
     case 'pins':
       return listRecords(await collection(store, 'pins'));
+    case 'shared-save':
+      return sharedSave(store, args);
+    case 'shared-list':
+      return sharedList(store);
+    case 'delete-frame':
+      return deleteFrame(store, args);
+    case 'delete-page':
+      return deletePageRecord(store, args);
     default:
       fail('INVALID', `Unknown operation: ${op}`);
   }
