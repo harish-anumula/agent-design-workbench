@@ -24,6 +24,10 @@ Run `list` to find pages, scratchpads, revisions and comments. Before changing a
 5. Compare alternatives with the same state, dimensions and content. Explain which better serves the brief and what it costs. A fresh critic can compare the rendered candidates blind when taste matters. For post-click states, use `replay` to drive named desktop and phone cases from one recipe. Review each case’s `ok`, `clean`, `findings`, screenshot and failed step. Save a short recipe for recurring journeys. Decide using the available evidence. Ask the human if an unresolved preference would change the result.
 6. Use `promote` to place a scratchpad on a page when useful. Its ID, revisions and feedback travel with it. Keep unselected experiments as scratchpads when they still explain a decision.
 
+## Maintain a Brand & Design System Bible frame (Design-System-First)
+
+For multi-screen products, keep one dedicated frame on the main page (e.g. `components` or `design-system`) as the single source of truth covering `00 Brand & Logo`, `01 Colors` (stepped tonal cards, Light/Dark tokens, contrast), `02 Typography & RTL`, `03 Component State Matrix` (rest/hover/active/focus/disabled/error), `04 Iconography & Art`, and `05 Grids & Spacing`. When adding or changing a color, font, icon, illustration, or shared component, update and verify the Design System Bible frame **first**, then propagate the exact tokens/assets to the other frames and production code.
+
 ## Review with a human
 
 Start `serve` for the visual workspace. Send a link to a specific frame or comparison when available. Comparisons stay ephemeral until explicitly pinned. A pin points to concrete revisions. When a person asks you to read comments, use `comments`, open the original revision at the recorded viewport, and inspect the relevant side of the comparison. If interaction or scroll state matters, read its recorded path and location; reproduce any transient inputs separately. For a shared control, check where it is used before deciding how broadly to apply the change. Reply with the resulting revision and the evidence that addresses the feedback.
