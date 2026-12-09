@@ -15,6 +15,7 @@ description: "Agent-first visual design & QA engine (`adw` CLI + thin MCP): work
 adw init [dir]                        # Scaffold adw.json, frames/, shared/, baselines/
 adw ls                                # 1-line-per-frame summary (<2 KB; --json for full)
 adw new <id> --title "Hero"           # Create frames/<id>/index.html
+adw rm <id>                           # Delete frames/<id>/ and matching baselines/
 
 # Parallel QA: frames, local HTML files, OR live localhost URLs (warm daemon, 4x parallel)
 adw check [targets...]                # Default: desktop+phone × light+dark, overflow, contrast, errors (<1 KB on pass)
@@ -30,7 +31,6 @@ adw inspect <target> --mode summary   # Progressive Paper-style DOM ladder: summ
 adw diff base.png cur.png --out d.png # Standalone SIMD odiff pixel diff
 adw tokens [targets...]               # Standalone W3C DTCG / CSS token compliance audit
 adw pack [targets...]                 # Zero-server offline pack/<stamp>/index.html + "Copy picks" bar
-adw migrate [dir]                     # Tolerantly migrate legacy .adw/ revisions -> working-tree frames/
 adw daemon [status|start|stop]        # Manage warm background browser daemon (auto-starts; --no-daemon for in-process)
 adw mcp [--doc DIR]                   # Thin 7-tool stdio MCP server (adw_ls/new/check/diff/tokens/pack/inspect)
 ```

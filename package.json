@@ -5,17 +5,10 @@
   "type": "module",
   "description": "Agent-first visual design and QA engine: working-tree HTML frames, warm parallel browser checks, SIMD odiff baselines, W3C DTCG token linter, offline review packs, and thin MCP.",
   "bin": {
-    "adw": "./bin/adw.mjs",
-    "workbench": "./bin/workbench.mjs"
+    "adw": "./bin/adw.mjs"
   },
   "scripts": {
-    "start": "node bin/workbench.mjs serve --doc examples/workbench-library --port 46185",
-    "test": "node --test test/*.test.mjs",
-    "start:tools": "node bin/workbench.mjs serve --doc examples/free-browser-tools --port 46183",
-    "start:designs": "node bin/workbench.mjs serve --doc examples/workbench-designs --port 46186",
-    "check:designs": "node design/workbench/check.mjs",
-    "start:directions": "node bin/workbench.mjs serve --doc examples/workbench-directions --port 46187",
-    "check:directions": "node design/workbench/directions/check.mjs"
+    "test": "node --test test/*.test.mjs"
   },
   "engines": {
     "node": ">=22"

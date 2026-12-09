@@ -2,22 +2,22 @@
 // adw v1.0 — Agent-First Visual Design & QA Engine CLI.
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { parseArgs, suggestClosest } from '../src/v1/cli-args.mjs';
+import { parseArgs, suggestClosest } from '../src/cli-args.mjs';
 import {
   createFrame,
+  deleteFrame,
   initWorkspace,
   listWorkspace,
-  migrateLegacyAdw,
   resolveDocRoot,
   resolveTargets,
-} from '../src/v1/store.mjs';
-import { daemonStart, daemonStatus, daemonStop, executeCheck, executeInspect } from '../src/v1/daemon.mjs';
-import { diffImages } from '../src/v1/diff.mjs';
-import { buildPack } from '../src/v1/pack.mjs';
-import { startStaticServer } from '../src/v1/static-server.mjs';
-import { startMcpServer } from '../src/v1/mcp.mjs';
+} from '../src/store.mjs';
+import { daemonStart, daemonStatus, daemonStop, executeCheck, executeInspect } from '../src/daemon.mjs';
+import { diffImages } from '../src/diff.mjs';
+import { buildPack } from '../src/pack.mjs';
+import { startStaticServer } from '../src/static-server.mjs';
+import { startMcpServer } from '../src/mcp.mjs';
 
-const COMMANDS = ['init', 'ls', 'new', 'check', 'diff', 'tokens', 'pack', 'inspect', 'migrate', 'daemon', 'serve', 'mcp', 'help'];
+const COMMANDS = ['init', 'ls', 'new', 'rm', 'check', 'diff', 'tokens', 'pack', 'inspect', 'daemon', 'serve', 'mcp', 'help'];
 
 function printHelp() {
   console.log(`adw v1.0 — Agent-First Visual Engine (working-tree frames + parallel browser QA + odiff + tokens + offline packs)
@@ -26,6 +26,7 @@ Usage:
   adw init [dir] [--title NAME] [--dark-mode auto|media|attr:data-theme=dark|class:dark]
   adw ls [--doc DIR] [--page PAGE] [--json]
   adw new <id> [--doc DIR] [--title NAME] [--page PAGE] [--force] [--overwrite-html]
+  adw rm <id> [--doc DIR]
   adw check [targets...] [--doc DIR] [--viewports desktop,phone] [--themes light,dark]
             [--dark-mode auto|media|attr:data-theme=dark|class:dark] [--strict-dark] [--rtl]
             [--webkit] [--engines chromium,webkit] [--states] [--tokens [FILE]]
@@ -37,7 +38,6 @@ Usage:
   adw tokens [targets...] [--doc DIR] [--tokens FILE] [--themes light,dark]
   adw pack [targets...] [--doc DIR] [--title NAME] [--output-dir DIR] [--viewports desktop,phone] [--no-full-page] [--open]
   adw inspect <target> [--mode summary|tree|node|styles] [--selector CSS] [--viewport desktop] [--theme light]
-  adw migrate [dir] [--force]
   adw daemon [status|start|stop]
   adw serve [--doc DIR] [--port 0]
   adw mcp [--doc DIR]
@@ -68,7 +68,7 @@ async function main() {
     return;
   }
 
-  const aliasMap = { list: 'ls', create: 'new', audit: 'check', capture: 'check', gallery: 'pack' };
+  const aliasMap = { list: 'ls', create: 'new', delete: 'rm', remove: 'rm', audit: 'check', capture: 'check', gallery: 'pack' };
   const cmd = aliasMap[cmdRaw] || cmdRaw;
 
   if (!COMMANDS.includes(cmd)) {
@@ -149,14 +149,15 @@ async function main() {
     return;
   }
 
-  if (cmd === 'migrate') {
+  if (cmd === 'rm') {
     const { flags, positionals } = parseArgs(rest, {
       doc: { type: 'string' },
-      force: { type: 'boolean', default: false },
       pretty: { type: 'boolean', default: false },
     });
-    const dir = positionals[0] || flags.doc || process.cwd();
-    out(await migrateLegacyAdw(dir, flags), flags.pretty);
+    const id = positionals[0];
+    if (!id) throw Object.assign(new Error('Usage: adw rm <id> [--doc DIR]'), { code: 'INVALID' });
+    const { root } = await resolveDocRoot(flags.doc);
+    out(await deleteFrame(root, id), flags.pretty);
     return;
   }
 
@@ -230,7 +231,11 @@ async function main() {
     const steps = await loadSteps(flags.steps);
     const engines = flags.engines?.length ? flags.engines : flags.webkit ? ['webkit'] : ['chromium'];
     const tokenOpt =
-      flags.tokens === true ? doc?.config?.tokens || true : typeof flags.tokens === 'string' ? flags.tokens : false;
+      flags.tokens === true
+        ? doc?.config?.tokens || true
+        : typeof flags.tokens === 'string'
+          ? path.resolve(process.cwd(), flags.tokens)
+          : false;
 
     const res = await executeCheck(targets, {
       docRoot: doc?.root,
@@ -289,8 +294,8 @@ async function main() {
       sharedDir: doc?.sharedDir,
       title: flags.title || doc?.title,
       outputDir: flags.outputDir,
-      viewports: flags.viewports,
-      themes: flags.themes,
+      viewports: flags.viewports || doc?.config?.viewports,
+      themes: flags.themes || doc?.config?.themes,
       darkMode: flags.darkMode || doc?.config?.darkMode || 'auto',
       fullPage: flags.fullPage,
       open: flags.open,
