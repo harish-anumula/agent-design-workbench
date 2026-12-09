@@ -1,5 +1,20 @@
 # Design Workbench
 
+## December 9, 2026 · v1.1.0 Agent Power Upgrades (Contact Sheets, Live Apps, `--changed`, `--mask`/`--freeze`, `file:line`, `--a11y`)
+
+Shipped all 6 high-leverage agent upgrades on top of pure `adw` v1.0.0, plan-critiqued AND implementation-reviewed by **Claude Opus 5.5** (all 16 P0/P1/P2 findings fixed):
+
+1. **`adw shot` (`src/sheet.mjs`, wired inside `src/check.mjs` + `adw_shot` MCP):** Renders one proportional labelled contact-sheet PNG/JPEG per `(target, engine)` inside the already-warm daemon browser (Desktop+Phone side-by-side, Light/Dark rows, PASS/FAIL pills, error footer, row-height budgeting + truncation flag, auto-cleans raw shots on pass, `.jpg` auto-format inference).
+2. **Managed live-app runner (`src/app-runner.mjs`, `adw check/shot/pack app`):** Allocates a free loopback `{port}`, warms routes sequentially, kills the detached process group cleanly on exit/SIGINT/SIGTERM/SIGHUP, uses per-run pidfiles (`app-<ownerPid>.pid`) with `ownerPid` + `lstart` verification (zero unrelated-PID kill risk), throws `PORT_BUSY` on occupied fixed ports unless `--reuse`, and deduplicates route IDs cleanly.
+3. **Git-scoped `--changed` (`src/git-changed.mjs`):** `git status --porcelain=v1 -z -uall` + merge-base `--base` (rejects `-` prefix, resolves commit SHA via `--verify --end-of-options`, ends with `--`), narrows frame mode to workspace pathspec + global allowlist (`shared/`, `adw.json`, tokens, `assets/`), drops deleted frames, fails open with warning on git error, returns `skipped: "no-changes"` cleanly.
+4. **Stable live `odiff` diffs (`--mask`, `--freeze`, `--freeze-time`):** Playwright native `context.clock.install({ time })` + `timezoneId: 'UTC'` + `locale: 'en-US'` + Mulberry32 `Math.random` + `animations: 'disabled'` + `caret: 'hide'` + CSP-safe `adoptedStyleSheets` transition freeze + validated `--mask` locators (applied on `--diff` shots & snapshots, taken BEFORE axe/`--states` so state never leaks into baselines, allowing all loopback origins on live apps).
+5. **Source-mapped findings (`src/source-map.mjs`):** Unambiguous `file:line` matching ONLY the final compound of CSS selectors (with macOS `realpath` normalization) + DOM `data-astro-source-*` + actionable 1-line `hint` per issue type.
+6. **CSP-safe `--a11y` via `axe-core@4.14.1` (`src/a11y.mjs`):** Evaluates local `axe.min.js` directly via CDP `page.evaluate(src)` (zero CSP errors, no `bypassCSP`), runs WCAG 2.0/2.1/2.2 A+AA once per `(target, engine, viewport)` on first theme, disables redundant `color-contrast` when adw contrast is active, groups violations by rule (`count` + up to 3 selectors).
+
+**Verification (9 Dec 2026):**
+- **`npm test`: 16/16 passing in 7.16s** (`test/adw.test.mjs`, covering all 6 new features + strict-CSP `script-src 'none'; style-src 'self'`, hostile `--base --output=...`, pidfile/PORT_BUSY/`--reuse`/missing cwd, masked live diffs, leaf source-mapping, contact sheets, and MCP 8-tool parity).
+- **Live manual & visual pixel verification on migrated OrigamiTools:** Ran `adw shot v2-01-home` (`1.31s`, 4/4 PASS) and `adw shot v2-03-pdf-studio --a11y` (`1.24s`, caught real `label-content-name-mismatch`, `nested-interactive`, and contrast bugs with exact `index.html:45/81/88/128/170/192` lines + hints), visually inspected BOTH rendered 1680px contact-sheet PNGs via `read_file`, and confirmed `adw check --changed` returns `skipped: "no-changes"` on a clean git tree.
+
 ## December 9, 2026 · v1.0.0 Pure `adw` Agent-First Visual Engine
 
 Shipped pure **`adw` v1.0.0** (`bin/adw.mjs`, globally installed at `~/.local/bin/adw`) and stripped all legacy v0.3 `workbench` canvas/revision/migration code after migrating all local workspaces (`origamitools/design-workbench`: 10/10 frames, `learning-html/design`: 6/6 frames + shared `s3`):

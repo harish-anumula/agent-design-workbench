@@ -9,7 +9,7 @@
 import http from 'node:http';
 import { createHash } from 'node:crypto';
 import { openSync, closeSync } from 'node:fs';
-import { chmod, lstat, mkdir, open, readdir, rm, stat, writeFile } from 'node:fs/promises';
+import { chmod, lstat, mkdir, open, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
@@ -20,7 +20,7 @@ import { runCheck, runInspect } from './check.mjs';
 const DEFAULT_IDLE_MS = Number(process.env.ADW_DAEMON_IDLE_MS) || 10 * 60 * 1000;
 const V1_DIR = path.dirname(fileURLToPath(import.meta.url));
 const CHECKOUT_ID = createHash('sha256').update(V1_DIR).digest('hex').slice(0, 8);
-const CONNECT_ERR_CODES = new Set(['ECONNREFUSED', 'ENOENT', 'EACCES', 'EPERM', 'ECONNRESET', 'ENOTSOCK']);
+const CONNECT_ERR_CODES = new Set(['ECONNREFUSED', 'ENOENT', 'EACCES', 'EPERM', 'ENOTSOCK']);
 
 async function computeCodeHash() {
   try {
@@ -56,7 +56,19 @@ export function daemonPaths() {
 
 async function ensureDaemonDir(dir) {
   await mkdir(dir, { recursive: true, mode: 0o700 });
-  await chmod(dir, 0o700).catch(() => {});
+  if (process.platform !== 'win32') {
+    await chmod(dir, 0o700).catch(() => {});
+    const st = await lstat(dir);
+    if (!st.isDirectory() || st.isSymbolicLink()) {
+      throw Object.assign(new Error(`Unsafe daemon directory (not a real dir): ${dir}`), { code: 'EACCES' });
+    }
+    if (typeof process.getuid === 'function' && st.uid !== process.getuid()) {
+      throw Object.assign(new Error(`Unsafe daemon directory owner on ${dir}`), { code: 'EACCES' });
+    }
+    if ((st.mode & 0o077) !== 0) {
+      throw Object.assign(new Error(`Unsafe daemon directory permissions on ${dir}`), { code: 'EACCES' });
+    }
+  }
 }
 
 function unixRequest(socketPath, method, reqPath, bodyObj, timeoutMs = 60_000) {
@@ -131,7 +143,17 @@ export async function daemonStop() {
   }
 }
 
-async function acquireLock(lockPath, waitMs = 4000) {
+function isPidAlive(pid) {
+  if (!pid || !Number.isInteger(pid) || pid <= 1) return false;
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (e) {
+    return e.code === 'EPERM';
+  }
+}
+
+async function acquireLock(lockPath, waitMs = 5000) {
   const deadline = Date.now() + waitMs;
   while (Date.now() < deadline) {
     try {
@@ -141,11 +163,19 @@ async function acquireLock(lockPath, waitMs = 4000) {
       return true;
     } catch (e) {
       if (e.code !== 'EEXIST') throw e;
-      // Clear stale locks older than 10s
-      const st = await lstat(lockPath).catch(() => null);
-      if (st && Date.now() - st.mtimeMs > 10_000) {
+      // Treat lock as stale ONLY if its holder PID is dead (never prematurely unlink a live lock!)
+      const raw = await readFile(lockPath, 'utf8').catch(() => '');
+      const holderPid = Number(raw.trim());
+      if (holderPid > 1 && !isPidAlive(holderPid)) {
         await rm(lockPath, { force: true }).catch(() => {});
         continue;
+      }
+      if (!holderPid) {
+        const st = await lstat(lockPath).catch(() => null);
+        if (st && Date.now() - st.mtimeMs > 15_000) {
+          await rm(lockPath, { force: true }).catch(() => {});
+          continue;
+        }
       }
       await new Promise((r) => setTimeout(r, 50));
     }
@@ -217,6 +247,7 @@ function normalizeClientOptions(options = {}) {
   if (norm.docRoot) norm.docRoot = path.resolve(cwd, norm.docRoot);
   if (norm.sharedDir) norm.sharedDir = path.resolve(cwd, norm.sharedDir);
   if (norm.outputDir) norm.outputDir = path.resolve(cwd, norm.outputDir);
+  if (norm.sheetOut) norm.sheetOut = path.resolve(cwd, norm.sheetOut);
   if (norm.baselinesDir) norm.baselinesDir = path.resolve(cwd, norm.baselinesDir);
   if (typeof norm.tokens === 'string' && norm.tokens !== 'true') {
     norm.tokens = path.resolve(norm.docRoot || cwd, norm.tokens);
@@ -242,8 +273,14 @@ export async function executeCheck(targets, options = {}) {
       await daemonStart({ waitMs: 5000 });
     }
     const { socket } = daemonPaths();
-    // Scale timeout cleanly with target count so big multi-frame runs never time out prematurely
-    const reqTimeout = Math.max(120_000, (targets?.length || 1) * 15_000);
+    // Scale timeout cleanly with estimated jobs × (a11y adds ~0.8s/page)
+    const nTargets = Math.max(1, targets?.length || 1);
+    const nVps = Math.max(1, normOpts.viewports?.length || 2);
+    const nThemes = Math.max(1, normOpts.themes?.length || 2);
+    const nEng = Math.max(1, normOpts.engines?.length || 1);
+    const estJobs = nTargets * nVps * nThemes * nEng;
+    const perJobMs = normOpts.a11y || normOpts.a11yAll ? 20_000 : 10_000;
+    const reqTimeout = Math.max(120_000, estJobs * perJobMs);
     const res = await unixRequest(socket, 'POST', '/check', { targets, options: normOpts }, reqTimeout);
     return { ...res, daemon: true };
   } catch (err) {
@@ -401,9 +438,14 @@ async function serveDaemon() {
       if (req.method === 'POST' && req.url === '/check') {
         requests++;
         inflight++;
+        const ac = new AbortController();
+        res.once('close', () => {
+          if (!res.writableEnded) ac.abort();
+        });
         try {
           const { targets, options } = await readBody(req);
-          const result = await runCheck(targets, { ...options, getBrowser });
+          const result = await runCheck(targets, { ...options, getBrowser, signal: ac.signal });
+          if (ac.signal.aborted) return;
           return send(200, result);
         } finally {
           inflight--;

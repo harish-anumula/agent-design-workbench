@@ -307,7 +307,7 @@ test('v1 warm daemon accelerates repeat checks and stops cleanly', async () => {
   }
 });
 
-test('v1 thin MCP stdio server exposes exactly 7 compact tools and executes adw_ls', async () => {
+test('v1 thin MCP stdio server exposes exactly 8 compact tools and executes adw_ls', async () => {
   const dir = await makeTempDir();
   try {
     await initWorkspace(dir, { title: 'MCP Test' });
@@ -347,9 +347,9 @@ test('v1 thin MCP stdio server exposes exactly 7 compact tools and executes adw_
     send({ jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} });
     const listRes = await waitForId(2);
     const tools = listRes.result.tools;
-    assert.equal(tools.length, 7);
+    assert.equal(tools.length, 8);
     const schemaBytes = Buffer.byteLength(JSON.stringify(tools));
-    assert.ok(schemaBytes < 6000, `Expected compact MCP schema <6 KB, got ${schemaBytes} B`);
+    assert.ok(schemaBytes < 8000, `Expected compact MCP schema <8 KB, got ${schemaBytes} B`);
 
     send({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'adw_ls', arguments: {} } });
     const callRes = await waitForId(3);
@@ -365,7 +365,7 @@ test('v1 thin MCP stdio server exposes exactly 7 compact tools and executes adw_
 
 test('v1 CLI binary executes help and ls end-to-end', async () => {
   const { stdout } = await execFileAsync(process.execPath, [ADW_BIN, '--help']);
-  assert.match(stdout, /adw v1\.0/);
+  assert.match(stdout, /adw v1\.1/);
 });
 
 test('v1 edge cases: path target attaches workspace, distinct basenames & query URLs, CSS url(/img) in check all, --force preserves HTML, optional --tokens', async () => {
@@ -586,5 +586,280 @@ test('v1 daemon concurrency: 3 parallel cold executeCheck calls share 1 daemon c
     else process.env.ADW_DAEMON_DIR = prevDir;
     await rm(dir, { recursive: true, force: true });
     await rm(sockDir, { recursive: true, force: true });
+  }
+});
+
+test('v1.1 git --changed: scopes frames, ignores unrelated files, widens on shared, drops deleted, rejects hostile --base', async () => {
+  const { resolveChangedTargets } = await import('../src/git-changed.mjs');
+  const dir = await makeTempDir('adw-git-');
+  const git = (args) => execFileAsync('git', args, { cwd: dir });
+  try {
+    // Outside git repo -> mode:all with warning
+    await initWorkspace(dir, { title: 'Git Test' });
+    await createFrame(dir, 'a');
+    await createFrame(dir, 'b');
+    const noGit = await resolveChangedTargets(await listWorkspace(dir));
+    assert.equal(noGit.mode, 'all');
+    assert.match(noGit.warning, /Not inside a git repository/);
+
+    await git(['init', '-q']);
+    await git(['config', 'user.email', 'test@example.com']);
+    await git(['config', 'user.name', 'Test']);
+    await git(['add', '-A']);
+    await git(['commit', '-q', '-m', 'init']);
+
+    // Clean tree -> mode:none
+    assert.equal((await resolveChangedTargets(await listWorkspace(dir))).mode, 'none');
+
+    // Unrelated README.md should NOT widen to all frames
+    await writeFile(path.join(dir, 'README.md'), 'hello\n');
+    assert.equal((await resolveChangedTargets(await listWorkspace(dir))).mode, 'none');
+
+    // Editing frames/a/index.html -> only frame 'a'
+    await writeFile(path.join(dir, 'frames', 'a', 'index.html'), '<h1>Edited A</h1>');
+    const rA = await resolveChangedTargets(await listWorkspace(dir));
+    assert.equal(rA.mode, 'frames');
+    assert.deepEqual(rA.frameIds, ['a']);
+
+    // Deleting frames/b -> dropped cleanly (no NOT_FOUND)
+    await deleteFrame(dir, 'b');
+    const rDel = await resolveChangedTargets(await listWorkspace(dir));
+    assert.equal(rDel.mode, 'frames');
+    assert.deepEqual(rDel.frameIds, ['a']);
+
+    // Editing shared/tokens.css -> widens to 'all'
+    await writeFile(path.join(dir, 'shared', 'tokens.css'), ':root { --bg: #fff; }\n');
+    assert.equal((await resolveChangedTargets(await listWorkspace(dir))).mode, 'all');
+
+    // Hostile --base injection MUST reject and never write target file
+    const evilFile = path.join(dir, 'pwned.txt');
+    const wsNow = await listWorkspace(dir);
+    await assert.rejects(
+      () => resolveChangedTargets(wsNow, { base: `--output=${evilFile}` }),
+      /cannot start with "-"/
+    );
+    await assert.rejects(() => readFile(evilFile));
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('v1.1 adw shot: stitches labelled contact-sheet PNG & JPEG inside warm browser and cleans raw shots on pass', async () => {
+  const dir = await makeTempDir('adw-shot-');
+  try {
+    await initWorkspace(dir, { title: 'Shot Test' });
+    await createFrame(dir, 'clean-opt', { title: 'Clean Option' });
+    const { targets, doc } = await resolveTargets(['clean-opt'], { doc: dir });
+    const outPng = path.join(dir, 'my-sheet.png');
+    const res = await runCheck(targets, {
+      docRoot: doc.root,
+      sharedDir: doc.sharedDir,
+      sheet: true,
+      sheetOut: outPng,
+      screenshots: true,
+      contrast: false,
+    });
+    assert.equal(res.ok, true, JSON.stringify(res));
+    assert.equal(res.sheets.length, 1);
+    assert.equal(res.sheets[0].path, outPng);
+    const pngBytes = await readFile(outPng);
+    assert.equal(pngBytes[0], 0x89); // valid PNG magic
+    assert.equal(pngBytes[1], 0x50);
+    // Raw shots cleaned on pass -> no lingering screenshots array pointing to deleted files
+    assert.equal(res.screenshots, undefined);
+
+    // Reject single-file --out when >1 target requested
+    await createFrame(dir, 'opt-2');
+    const two = await resolveTargets(['clean-opt', 'opt-2'], { doc: dir });
+    await assert.rejects(
+      () => runCheck(two.targets, { docRoot: doc.root, sheet: true, sheetOut: outPng }),
+      /single image file/
+    );
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('v1.1 stable live diffs (--freeze + --mask + @keyframes fadeIn) and invalid-mask reporting', async () => {
+  const dir = await makeTempDir('adw-freeze-');
+  try {
+    await initWorkspace(dir);
+    await createFrame(dir, 'dyn');
+    await writeFile(
+      path.join(dir, 'frames', 'dyn', 'index.html'),
+      `<!doctype html><html lang="en"><head><meta charset="utf-8"><style>
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        body { margin:0; padding:24px; background:#fff; color:#111; font-family:system-ui,sans-serif; }
+        .fade { opacity: 0; animation: fadeIn 2s forwards; }
+        .tick { display:inline-block; padding:4px 8px; background:#e2e8f0; }
+      </style></head><body>
+        <h1 class="fade" id="title">Stable Title</h1>
+        <p id="clock"></p>
+        <p id="rand"></p>
+        <span class="tick" data-adw-mask id="counter">TICK-1</span>
+        <script>
+          document.getElementById('clock').textContent = new Date().toISOString() + ' | ' + new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date());
+          document.getElementById('rand').textContent = Math.random().toFixed(6);
+        </script>
+      </body></html>`
+    );
+
+    const { targets, doc } = await resolveTargets(['dyn'], { doc: dir });
+    const upd = await runCheck(targets, {
+      docRoot: doc.root,
+      viewports: ['desktop'],
+      themes: ['light'],
+      updateBaseline: true,
+    });
+    assert.equal(upd.ok, true, JSON.stringify(upd));
+
+    // Change ONLY the masked counter text -> masked diff MUST still pass!
+    const html = await readFile(path.join(dir, 'frames', 'dyn', 'index.html'), 'utf8');
+    await writeFile(path.join(dir, 'frames', 'dyn', 'index.html'), html.replace('TICK-1', '999999'));
+    const diffOk = await runCheck(targets, {
+      docRoot: doc.root,
+      viewports: ['desktop'],
+      themes: ['light'],
+      diff: true,
+    });
+    assert.equal(diffOk.ok, true, JSON.stringify(diffOk));
+
+    // Invalid mask selector reports invalid-mask issue instead of crashing
+    const badMask = await runCheck(targets, {
+      docRoot: doc.root,
+      viewports: ['desktop'],
+      themes: ['light'],
+      diff: true,
+      mask: ['[[[broken'],
+    });
+    assert.equal(badMask.ok, false);
+    assert.ok(badMask.failures[0].issues.some((i) => i.type === 'invalid-mask'));
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('v1.1 CSP-safe --a11y via axe-core and source-mapped findings (exact leaf line + hint)', async () => {
+  const { annotateFindings } = await import('../src/source-map.mjs');
+  const dir = await makeTempDir('adw-a11y-');
+  // 1. Strict-CSP live HTTP server: script-src 'none'; style-src 'self' (no unsafe-inline!)
+  const srv = http.createServer((req, res) => {
+    res.writeHead(200, {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Content-Security-Policy': "default-src 'self'; script-src 'none'; style-src 'self'; img-src data:",
+    });
+    res.end('<!doctype html><html><head><title>CSP Test</title></head><body><main><button id="emptyBtn"></button><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=="></main></body></html>');
+  });
+  await new Promise((ok) => srv.listen(0, '127.0.0.1', ok));
+  const url = `http://127.0.0.1:${srv.address().port}/`;
+  try {
+    const { targets } = await resolveTargets([url]);
+    const res = await runCheck(targets, {
+      viewports: ['desktop'],
+      themes: ['light'],
+      a11y: true,
+      contrast: false,
+    });
+    assert.equal(res.ok, false);
+    const issues = res.failures[0].issues;
+    // Zero spurious CSP console errors from transition-freeze or axe injection!
+    assert.equal(issues.some((i) => i.type === 'console-error'), false, JSON.stringify(issues));
+    // Caught real WCAG violations (button-name, image-alt, html-has-lang)
+    const rules = new Set(issues.filter((i) => i.type === 'a11y').map((i) => i.rule));
+    assert.ok(rules.has('button-name') || rules.has('image-alt'), JSON.stringify([...rules]));
+
+    // 2. Source-map exact leaf matching: `#main > #bad-btn` must resolve to line of `#bad-btn`, NOT `#main`!
+    await initWorkspace(dir);
+    await createFrame(dir, 'srcmap');
+    const htmlContent = [
+      '<!doctype html>',
+      '<html lang="en">',
+      '<body style="background:#fff;color:#111">',
+      '  <main id="main">',
+      '    <div>spacer</div>',
+      '    <button id="bad-btn" style="background:#fff;color:#e5e7eb">Faint</button>',
+      '  </main>',
+      '</body>',
+      '</html>',
+    ].join('\n');
+    await writeFile(path.join(dir, 'frames', 'srcmap', 'index.html'), htmlContent);
+    const frameT = await resolveTargets(['srcmap'], { doc: dir });
+    const fakeRes = {
+      ok: false,
+      failures: [{ target: 'srcmap', issues: [{ type: 'low-contrast', selector: '#main > #bad-btn', ratio: 1.2, fg: '#e5e7eb', bg: '#ffffff' }] }],
+    };
+    await annotateFindings(fakeRes, frameT.targets, dir);
+    assert.equal(fakeRes.failures[0].issues[0].source, 'frames/srcmap/index.html:6');
+    assert.match(fakeRes.failures[0].issues[0].hint, /4\.5:1/);
+  } finally {
+    srv.close();
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('v1.1 live app runner: isolated {port}, distinct route IDs, clean shutdown, PORT_BUSY & --reuse, missing cwd', async () => {
+  const { prepareAppTarget } = await import('../src/app-runner.mjs');
+  const dir = await makeTempDir('adw-app-');
+  const serverScript = path.join(dir, 'dev-srv.mjs');
+  await writeFile(
+    serverScript,
+    `import http from 'node:http';
+const port = Number(process.env.PORT);
+const srv = http.createServer((req, res) => {
+  res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+  res.end('<!doctype html><html lang="en"><body style="margin:0;background:#fff;color:#111"><h1>Route ' + req.url + '</h1></body></html>');
+});
+srv.listen(port, '127.0.0.1');
+`
+  );
+  try {
+    await initWorkspace(dir, { title: 'App Test' });
+    await writeFile(
+      path.join(dir, 'adw.json'),
+      JSON.stringify({
+        version: 1,
+        title: 'App Test',
+        app: {
+          start: `${process.execPath} ${serverScript}`,
+          url: 'http://127.0.0.1:{port}',
+          routes: ['/', '/home', '/items?q=1', '/items?q=2'],
+        },
+      })
+    );
+
+    const ws = await listWorkspace(dir);
+    const app = await prepareAppTarget(ws);
+    try {
+      assert.equal(app.startedServer, true);
+      assert.equal(app.targets.length, 4);
+      // All 4 route IDs must be strictly unique!
+      const ids = new Set(app.targets.map((t) => t.id));
+      assert.equal(ids.size, 4, JSON.stringify(app.targets.map((t) => t.id)));
+
+      const res = await runCheck(app.targets, { viewports: ['desktop'], themes: ['light'] });
+      assert.equal(res.ok, true, JSON.stringify(res));
+      assert.equal(res.checks, 4);
+
+      // Fixed-port check against this live port without --reuse MUST throw PORT_BUSY, and WITH --reuse MUST succeed!
+      const fixedWs = {
+        ...ws,
+        config: { ...ws.config, app: { start: 'echo noop', url: app.baseUrl, routes: ['/'] } },
+      };
+      await assert.rejects(() => prepareAppTarget(fixedWs, { reuse: false }), /already serving/);
+      const reused = await prepareAppTarget(fixedWs, { reuse: true });
+      assert.equal(reused.startedServer, false);
+      await reused.stop();
+    } finally {
+      await app.stop();
+    }
+
+    // Missing app.cwd must reject cleanly without uncaught exception
+    const badCwdWs = {
+      ...ws,
+      config: { ...ws.config, app: { start: 'echo hi', cwd: './does-not-exist-xyz', url: 'http://127.0.0.1:{port}' } },
+    };
+    await assert.rejects(() => prepareAppTarget(badCwdWs), /does not exist/);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
   }
 });

@@ -11,7 +11,19 @@ export function evaluateDomChecks({ selector = null, maxFindings = 40, maxHeader
   const docEl = document.documentElement;
   const findings = [];
   let truncated = false;
-  const push = (item) => {
+  const domSourceFor = (el) => {
+    const f = el.getAttribute('data-astro-source-file') || el.getAttribute('data-source-file');
+    if (f) {
+      const loc = el.getAttribute('data-astro-source-loc') || el.getAttribute('data-source-loc');
+      return loc ? `${f}:${loc.split(':')[0]}` : f;
+    }
+    return el.getAttribute('data-source-loc') || null;
+  };
+  const push = (item, el) => {
+    if (el) {
+      const ds = domSourceFor(el);
+      if (ds) item.domSource = ds;
+    }
     if (findings.length < maxFindings) findings.push(item);
     else truncated = true;
   };
@@ -76,7 +88,7 @@ export function evaluateDomChecks({ selector = null, maxFindings = 40, maxHeader
     const hr = headerEl.getBoundingClientRect();
     if (hr.height > 0) headerHeight = Math.round(hr.height);
     if (maxHeaderHeight && headerHeight > maxHeaderHeight) {
-      push({ type: 'header-too-tall', selector: stableSelector(headerEl), headerHeight, maxHeaderHeight });
+      push({ type: 'header-too-tall', selector: stableSelector(headerEl), headerHeight, maxHeaderHeight }, headerEl);
     }
   }
 
@@ -89,7 +101,7 @@ export function evaluateDomChecks({ selector = null, maxFindings = 40, maxHeader
     const cs = getComputedStyle(img);
     if (cs.display === 'none' || cs.visibility === 'hidden') continue;
     if (img.complete && img.naturalWidth === 0 && img.getAttribute('src')) {
-      push({ type: 'broken-image', selector: stableSelector(img), src: img.getAttribute('src').slice(0, 160) });
+      push({ type: 'broken-image', selector: stableSelector(img), src: img.getAttribute('src').slice(0, 160) }, img);
     }
   }
 
@@ -115,7 +127,7 @@ export function evaluateDomChecks({ selector = null, maxFindings = 40, maxHeader
     if (!hasShapes) continue;
     const r = svg.getBoundingClientRect();
     if (r.width === 0 || r.height === 0) {
-      push({ type: 'zero-size-svg', selector: stableSelector(svg), bounds: roundRect(r) });
+      push({ type: 'zero-size-svg', selector: stableSelector(svg), bounds: roundRect(r) }, svg);
     }
   }
 
@@ -145,7 +157,7 @@ export function evaluateDomChecks({ selector = null, maxFindings = 40, maxHeader
           selector: stableSelector(el),
           overflowPx: Math.ceil(el.scrollWidth - el.clientWidth),
           bounds: roundRect(rect),
-        });
+        }, el);
       }
       if (isClip(cs.overflowY) && !clamped && el.clientHeight > 0 && el.scrollHeight - el.clientHeight > 2) {
         push({
@@ -154,7 +166,7 @@ export function evaluateDomChecks({ selector = null, maxFindings = 40, maxHeader
           selector: stableSelector(el),
           overflowPx: Math.ceil(el.scrollHeight - el.clientHeight),
           bounds: roundRect(rect),
-        });
+        }, el);
       }
     }
 
@@ -194,7 +206,7 @@ export function evaluateDomChecks({ selector = null, maxFindings = 40, maxHeader
           edges,
           overflowPx: Math.ceil(maxOver),
           bounds: roundRect(rect),
-        });
+        }, el);
         break;
       }
     }
@@ -209,7 +221,7 @@ export function evaluateDomChecks({ selector = null, maxFindings = 40, maxHeader
           edges: [leftOut > 2 && 'left', rightOut > 2 && 'right'].filter(Boolean),
           overflowPx: Math.ceil(Math.max(leftOut, rightOut)),
           bounds: roundRect(rect),
-        });
+        }, el);
       }
     }
   }
@@ -239,7 +251,7 @@ export function evaluateDomChecks({ selector = null, maxFindings = 40, maxHeader
             a: a.sel,
             b: b.sel,
             overlapPx: { w: Math.round(ox), h: Math.round(oy) },
-          });
+          }, a.el);
         }
       }
     }

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// adw v1.0 — Agent-First Visual Design & QA Engine CLI.
+// adw v1.1 — Agent-First Visual Design & QA Engine CLI.
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { parseArgs, suggestClosest } from '../src/cli-args.mjs';
@@ -16,33 +16,37 @@ import { diffImages } from '../src/diff.mjs';
 import { buildPack } from '../src/pack.mjs';
 import { startStaticServer } from '../src/static-server.mjs';
 import { startMcpServer } from '../src/mcp.mjs';
+import { resolveChangedTargets } from '../src/git-changed.mjs';
+import { prepareAppTarget } from '../src/app-runner.mjs';
+import { annotateFindings } from '../src/source-map.mjs';
 
-const COMMANDS = ['init', 'ls', 'new', 'rm', 'check', 'diff', 'tokens', 'pack', 'inspect', 'daemon', 'serve', 'mcp', 'help'];
+const COMMANDS = ['init', 'ls', 'new', 'rm', 'check', 'shot', 'diff', 'tokens', 'pack', 'inspect', 'daemon', 'serve', 'mcp', 'help'];
 
 function printHelp() {
-  console.log(`adw v1.0 — Agent-First Visual Engine (working-tree frames + parallel browser QA + odiff + tokens + offline packs)
+  console.log(`adw v1.1 — Agent-First Visual Engine (working-tree frames + live apps + parallel QA + contact sheets + odiff + axe + tokens)
 
 Usage:
   adw init [dir] [--title NAME] [--dark-mode auto|media|attr:data-theme=dark|class:dark]
   adw ls [--doc DIR] [--page PAGE] [--json]
   adw new <id> [--doc DIR] [--title NAME] [--page PAGE] [--force] [--overwrite-html]
   adw rm <id> [--doc DIR]
-  adw check [targets...] [--doc DIR] [--viewports desktop,phone] [--themes light,dark]
+  adw check [targets...|app] [--doc DIR] [--changed] [--base REF] [--viewports desktop,phone] [--themes light,dark]
             [--dark-mode auto|media|attr:data-theme=dark|class:dark] [--strict-dark] [--rtl]
-            [--webkit] [--engines chromium,webkit] [--states] [--tokens [FILE]]
-            [--diff] [--update-baseline] [--threshold 0.1] [--max-diff-pct 0.1]
-            [--selector CSS] [--full-page] [--scroll-warm] [--wait-for CSS] [--settle MS]
-            [--steps JSON|FILE] [--output-dir DIR] [--concurrency 4]
-            [--verbose] [--no-contrast] [--no-daemon] [--allow-external] [--pretty]
+            [--webkit] [--engines chromium,webkit] [--states] [--a11y] [--a11y-all] [--tokens [FILE]]
+            [--diff] [--update-baseline] [--mask CSS] [--freeze] [--freeze-time ISO] [--threshold 0.1] [--max-diff-pct 0.1]
+            [--reuse] [--routes /a,/b] [--selector CSS] [--full-page] [--scroll-warm] [--wait-for CSS] [--settle MS]
+            [--steps JSON|FILE] [--output-dir DIR] [--concurrency 4] [--verbose] [--no-contrast] [--no-daemon] [--allow-external]
+  adw shot [targets...|app] [--doc DIR] [--changed] [--base REF] [--format png|jpeg] [--keep-raw] [--out FILE]
+            [--viewports desktop,phone] [--themes light,dark] [--webkit] [--full-page] [--reuse] [--routes /a,/b]
   adw diff <base.png> <current.png> [--out DIFF.png] [--threshold 0.1] [--max-diff-pct 0.1]
   adw tokens [targets...] [--doc DIR] [--tokens FILE] [--themes light,dark]
-  adw pack [targets...] [--doc DIR] [--title NAME] [--output-dir DIR] [--viewports desktop,phone] [--no-full-page] [--open]
+  adw pack [targets...|app] [--doc DIR] [--changed] [--base REF] [--title NAME] [--output-dir DIR] [--viewports desktop,phone] [--no-full-page] [--open]
   adw inspect <target> [--mode summary|tree|node|styles] [--selector CSS] [--viewport desktop] [--theme light]
   adw daemon [status|start|stop]
   adw serve [--doc DIR] [--port 0]
   adw mcp [--doc DIR]
 
-Targets can be frame IDs, "all" (default), local .html files/folders, or live http://127.0.0.1:... URLs.`);
+Targets can be frame IDs, "all" (default), "app" (from adw.json), local .html files/folders, or live http://127.0.0.1:... URLs.`);
 }
 
 function out(obj, pretty = false) {
@@ -61,6 +65,55 @@ async function loadSteps(raw) {
   return Array.isArray(parsed) ? parsed : parsed.steps || [];
 }
 
+/**
+ * Shared target & app/changed resolver for check, shot, tokens, and pack.
+ * Returns { targets, doc, appHandle, skipped?, warnings: [] }.
+ */
+async function resolveRunTargets(positionals, flags) {
+  const warnings = [];
+  const wantsApp = positionals.length === 1 && positionals[0] === 'app';
+
+  if (wantsApp) {
+    const { root } = await resolveDocRoot(flags.doc);
+    const doc = await listWorkspace(root);
+    if (flags.changed) {
+      const ch = await resolveChangedTargets(doc, { base: flags.base, isApp: true });
+      if (ch.warning) warnings.push({ type: 'git-changed', message: ch.warning });
+      if (ch.mode === 'none') {
+        return { targets: [], doc, appHandle: null, skipped: 'no-changes', warnings };
+      }
+    }
+    const appHandle = await prepareAppTarget(doc, {
+      reuse: flags.reuse,
+      routes: flags.routes,
+      allowExternal: flags.allowExternal,
+    });
+    return { targets: appHandle.targets, doc, appHandle, warnings };
+  }
+
+  if (flags.changed) {
+    if (positionals.length > 0) {
+      throw Object.assign(
+        new Error('Do not combine explicit frame targets with --changed (use `adw check --changed` or `adw check app --changed`).'),
+        { code: 'INVALID' }
+      );
+    }
+    const { root } = await resolveDocRoot(flags.doc);
+    const doc = await listWorkspace(root, { page: flags.page });
+    const ch = await resolveChangedTargets(doc, { base: flags.base, isApp: false });
+    if (ch.warning) warnings.push({ type: 'git-changed', message: ch.warning });
+    if (ch.mode === 'none') {
+      return { targets: [], doc, appHandle: null, skipped: 'no-changes', warnings };
+    }
+    const ids = ch.mode === 'frames' ? ch.frameIds : [];
+    const { targets } = await resolveTargets(ids, { doc: root, page: flags.page });
+    return { targets, doc, appHandle: null, warnings };
+  }
+
+  const { targets, doc } = await resolveTargets(positionals, { doc: flags.doc, page: flags.page });
+  return { targets, doc, appHandle: null, warnings };
+}
+
 async function main() {
   const [cmdRaw, ...rest] = process.argv.slice(2);
   if (!cmdRaw || ['-h', '--help', 'help'].includes(cmdRaw)) {
@@ -68,7 +121,7 @@ async function main() {
     return;
   }
 
-  const aliasMap = { list: 'ls', create: 'new', delete: 'rm', remove: 'rm', audit: 'check', capture: 'check', gallery: 'pack' };
+  const aliasMap = { list: 'ls', create: 'new', delete: 'rm', remove: 'rm', audit: 'check', capture: 'shot', gallery: 'pack' };
   const cmd = aliasMap[cmdRaw] || cmdRaw;
 
   if (!COMMANDS.includes(cmd)) {
@@ -112,7 +165,8 @@ async function main() {
           title: ws.title,
           darkMode: ws.config.darkMode,
           pages: ws.pages,
-          frames: ws.frames.map((f) => ({ id: f.id, title: f.title, page: f.page, entry: f.entry, source: f.source })),
+          frames: ws.frames.map((f) => ({ id: f.id, title: f.title, page: f.page, entry: f.entry })),
+          ...(ws.config.app ? { app: { url: ws.config.app.url, routes: ws.config.app.routes || ['/'] } } : {}),
           errors: ws.errors,
         },
         flags.pretty
@@ -122,6 +176,9 @@ async function main() {
     console.log(`${ws.title} (${ws.root}) — ${ws.frames.length} frames, darkMode=${ws.config.darkMode}`);
     for (const f of ws.frames) {
       console.log(`  ${f.id.padEnd(28)} [${f.page}]  ${f.title}`);
+    }
+    if (ws.config.app) {
+      console.log(`  app                          [live]  ${ws.config.app.url} (${(ws.config.app.routes || ['/']).join(', ')})`);
     }
     if (ws.errors.length) {
       console.log(`Errors (${ws.errors.length}):`);
@@ -191,10 +248,15 @@ async function main() {
     return;
   }
 
-  if (cmd === 'check' || cmd === 'tokens') {
+  if (cmd === 'check' || cmd === 'shot' || cmd === 'tokens') {
+    const isShot = cmd === 'shot';
     const { flags, positionals } = parseArgs(rest, {
       doc: { type: 'string' },
       page: { type: 'string' },
+      changed: { type: 'boolean', default: false },
+      base: { type: 'string' },
+      reuse: { type: 'boolean', default: false },
+      routes: { type: 'list' },
       viewports: { type: 'list', alias: ['vp'] },
       themes: { type: 'list' },
       darkMode: { type: 'string' },
@@ -210,14 +272,24 @@ async function main() {
       rtl: { type: 'boolean', default: false },
       contrast: { type: 'boolean', default: cmd !== 'tokens' },
       states: { type: 'boolean', default: false },
+      a11y: { type: 'boolean', default: false },
+      a11yAll: { type: 'boolean', default: false },
       tokens: { type: 'optional-file', exts: ['.json', '.css'], default: cmd === 'tokens' },
       diff: { type: 'boolean', default: false },
       updateBaseline: { type: 'boolean', default: false },
+      mask: { type: 'list' },
+      freeze: { type: 'boolean', default: false },
+      freezeTime: { type: 'string' },
       threshold: { type: 'number' },
       maxDiffPct: { type: 'number' },
       maxHeaderHeight: { type: 'number' },
-      outputDir: { type: 'string', alias: ['out', 'o'] },
-      screenshots: { type: 'boolean', default: false },
+      outputDir: { type: 'string' },
+      out: { type: 'string', alias: ['o'] },
+      format: { type: 'string', default: 'png' },
+      quality: { type: 'number' },
+      keepRaw: { type: 'boolean', default: false },
+      sheet: { type: 'boolean', default: isShot },
+      screenshots: { type: 'boolean', default: isShot },
       steps: { type: 'string' },
       allowExternal: { type: 'boolean', default: false },
       allowMotion: { type: 'boolean', default: false },
@@ -227,50 +299,82 @@ async function main() {
       pretty: { type: 'boolean', default: false },
     });
 
-    const { targets, doc } = await resolveTargets(positionals, { doc: flags.doc, page: flags.page });
-    const steps = await loadSteps(flags.steps);
-    const engines = flags.engines?.length ? flags.engines : flags.webkit ? ['webkit'] : ['chromium'];
-    const tokenOpt =
-      flags.tokens === true
-        ? doc?.config?.tokens || true
-        : typeof flags.tokens === 'string'
-          ? path.resolve(process.cwd(), flags.tokens)
-          : false;
+    const { targets, doc, appHandle, skipped, warnings } = await resolveRunTargets(positionals, flags);
+    if (skipped) {
+      out({ ok: true, targets: 0, checks: 0, passed: 0, failed: 0, skipped, ...(warnings.length ? { warnings } : {}) }, flags.pretty);
+      return;
+    }
 
-    const res = await executeCheck(targets, {
-      docRoot: doc?.root,
-      sharedDir: doc?.sharedDir,
-      viewports: flags.viewports || (cmd === 'tokens' ? ['desktop'] : doc?.config?.viewports),
-      themes: flags.themes || doc?.config?.themes,
-      darkMode: flags.darkMode || doc?.config?.darkMode || 'auto',
-      strictDark: flags.strictDark,
-      engines,
-      concurrency: flags.concurrency,
-      selector: flags.selector,
-      fullPage: flags.fullPage,
-      scrollWarm: flags.scrollWarm,
-      waitFor: flags.waitFor,
-      settleMs: flags.settle,
-      rtl: flags.rtl,
-      contrast: flags.contrast,
-      states: flags.states,
-      tokens: tokenOpt,
-      diff: flags.diff,
-      updateBaseline: flags.updateBaseline,
-      diffThreshold: flags.threshold,
-      maxDiffPct: flags.maxDiffPct,
-      maxHeaderHeight: flags.maxHeaderHeight,
-      outputDir: flags.outputDir,
-      screenshots: flags.screenshots,
-      steps,
-      allowExternal: flags.allowExternal,
-      allowMotion: flags.allowMotion,
-      noDaemon: flags.noDaemon,
-      verbose: flags.verbose,
-      failuresOnly: flags.verbose ? false : flags.failuresOnly,
-    });
-    out(res, flags.pretty);
-    if (!res.ok) process.exitCode = 1;
+    try {
+      const steps = await loadSteps(flags.steps);
+      const engines = flags.engines?.length ? flags.engines : flags.webkit ? ['webkit'] : ['chromium'];
+      const tokenOpt =
+        flags.tokens === true
+          ? doc?.config?.tokens || true
+          : typeof flags.tokens === 'string'
+            ? path.resolve(process.cwd(), flags.tokens)
+            : false;
+
+      // Support `--out path/to/sheet.png` for single-target `adw shot` while keeping raw shots in .adw-out/!
+      const outArg = flags.out || flags.outputDir || null;
+      const isImageFile = outArg && /\.(png|jpe?g)$/i.test(outArg);
+      const outputDir = isImageFile ? flags.outputDir || null : outArg;
+      const sheetOut = isImageFile ? path.resolve(outArg) : null;
+      const inferredFormat =
+        flags.format === 'png' && sheetOut && /\.jpe?g$/i.test(sheetOut) ? 'jpeg' : flags.format;
+      const masks = [...(doc?.config?.mask || []), ...(appHandle?.mask || []), ...(flags.mask || [])];
+
+      const res = await executeCheck(targets, {
+        docRoot: doc?.root,
+        sharedDir: doc?.sharedDir,
+        viewports: flags.viewports || (cmd === 'tokens' ? ['desktop'] : doc?.config?.viewports),
+        themes: flags.themes || doc?.config?.themes,
+        darkMode: flags.darkMode || doc?.config?.darkMode || 'auto',
+        strictDark: flags.strictDark,
+        engines,
+        concurrency: flags.concurrency,
+        selector: flags.selector,
+        fullPage: flags.fullPage,
+        scrollWarm: flags.scrollWarm,
+        waitFor: flags.waitFor,
+        settleMs: flags.settle,
+        rtl: flags.rtl,
+        contrast: flags.contrast,
+        states: flags.states,
+        a11y: flags.a11y || Boolean(doc?.config?.a11y),
+        a11yAll: flags.a11yAll,
+        tokens: tokenOpt,
+        diff: flags.diff,
+        updateBaseline: flags.updateBaseline,
+        mask: masks,
+        freeze: flags.freeze,
+        freezeTime: flags.freezeTime,
+        diffThreshold: flags.threshold,
+        maxDiffPct: flags.maxDiffPct,
+        maxHeaderHeight: flags.maxHeaderHeight,
+        outputDir,
+        sheetOut,
+        sheet: flags.sheet,
+        format: inferredFormat,
+        quality: flags.quality,
+        keepRaw: flags.keepRaw,
+        screenshots: flags.screenshots,
+        steps,
+        allowExternal: flags.allowExternal,
+        allowMotion: flags.allowMotion,
+        noDaemon: flags.noDaemon,
+        verbose: flags.verbose,
+        failuresOnly: flags.verbose ? false : flags.failuresOnly,
+      });
+
+      await annotateFindings(res, targets, process.cwd());
+      if (warnings.length) res.warnings = [...warnings, ...(res.warnings || [])];
+      if (appHandle) res.app = { url: appHandle.baseUrl, startedServer: appHandle.startedServer };
+      out(res, flags.pretty);
+      if (!res.ok) process.exitCode = 1;
+    } finally {
+      await appHandle?.stop().catch(() => {});
+    }
     return;
   }
 
@@ -278,6 +382,10 @@ async function main() {
     const { flags, positionals } = parseArgs(rest, {
       doc: { type: 'string' },
       page: { type: 'string' },
+      changed: { type: 'boolean', default: false },
+      base: { type: 'string' },
+      reuse: { type: 'boolean', default: false },
+      routes: { type: 'list' },
       title: { type: 'string' },
       outputDir: { type: 'string', alias: ['out', 'o'] },
       viewports: { type: 'list', alias: ['vp'] },
@@ -285,23 +393,33 @@ async function main() {
       darkMode: { type: 'string' },
       fullPage: { type: 'boolean', default: true },
       open: { type: 'boolean', default: false },
+      allowExternal: { type: 'boolean', default: false },
       noDaemon: { type: 'boolean', default: false },
       pretty: { type: 'boolean', default: false },
     });
-    const { targets, doc } = await resolveTargets(positionals, { doc: flags.doc, page: flags.page });
-    const res = await buildPack(targets, {
-      docRoot: doc?.root || process.cwd(),
-      sharedDir: doc?.sharedDir,
-      title: flags.title || doc?.title,
-      outputDir: flags.outputDir,
-      viewports: flags.viewports || doc?.config?.viewports,
-      themes: flags.themes || doc?.config?.themes,
-      darkMode: flags.darkMode || doc?.config?.darkMode || 'auto',
-      fullPage: flags.fullPage,
-      open: flags.open,
-      noDaemon: flags.noDaemon,
-    });
-    out(res, flags.pretty);
+    const { targets, doc, appHandle, skipped, warnings } = await resolveRunTargets(positionals, flags);
+    if (skipped) {
+      out({ ok: true, options: 0, skipped, ...(warnings.length ? { warnings } : {}) }, flags.pretty);
+      return;
+    }
+    try {
+      const res = await buildPack(targets, {
+        docRoot: doc?.root || process.cwd(),
+        sharedDir: doc?.sharedDir,
+        title: flags.title || doc?.title,
+        outputDir: flags.outputDir,
+        viewports: flags.viewports || doc?.config?.viewports,
+        themes: flags.themes || doc?.config?.themes,
+        darkMode: flags.darkMode || doc?.config?.darkMode || 'auto',
+        fullPage: flags.fullPage,
+        open: flags.open,
+        noDaemon: flags.noDaemon,
+      });
+      if (warnings.length) res.warnings = warnings;
+      out(res, flags.pretty);
+    } finally {
+      await appHandle?.stop().catch(() => {});
+    }
     return;
   }
 
@@ -342,7 +460,6 @@ async function main() {
     });
     const { root } = await resolveDocRoot(flags.doc);
     const ws = await listWorkspace(root);
-    // Dynamic mount lookup so frames added after `adw serve` starts work immediately!
     const srv = await startStaticServer({
       resolveMount: async (mountId) => {
         const cur = await listWorkspace(root);
