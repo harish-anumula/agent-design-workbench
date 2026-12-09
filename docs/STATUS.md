@@ -1,5 +1,21 @@
 # Design Workbench
 
+## December 9, 2026 · v1.0.0 Agent-First Pure C Visual Engine (`adw`)
+
+Shipped **`adw` v1.0.0** (`bin/adw.mjs`, globally installed at `~/.local/bin/adw`) while keeping legacy `workbench` intact for backwards compatibility during active work:
+
+- **Working-tree storage (`src/v1/store.mjs`):** Plain `frames/<id>/` + `shared/` + `baselines/` + `adw.json` (git holds history, agents edit files directly). Upward doc discovery, tolerant per-frame reads (`errors[]` instead of crashing the workspace), unique target IDs (relative paths + query-string URLs), and `adw migrate` to recover corrupt/missing legacy `.adw` `meta.json` revisions and rewrite `/preview/_shared/` paths.
+- **Warm persistent browser daemon (`src/v1/daemon.mjs`):** Per-user `0700` Unix domain socket isolated per checkout, `O_EXCL` spawn lockfile, cached launch Promises (zero double-Chromium cold-start race), code-hash auto-restart on `src/v1/*.mjs` edits, graceful in-flight drain, and automatic in-process fallback when sockets are blocked.
+- **Unified parallel `adw check` (`src/v1/check.mjs`, `dom-checks.mjs`, `contrast.mjs`, `tokens.mjs`, `diff.mjs`):** Accepts working-tree frames, local HTML files, or live localhost URLs (HMR WebSockets auto-ignored). Runs 1 hardened static server per local target (unambiguous root-relative `/assets/...`, Host header check, no ACAO, dot-segment & symlink escape denial), 4× parallel contexts, CSS transition freeze before theme switch, auto dark-mode switching (`data-theme="dark"`, `.dark`, `prefers-color-scheme`) + silent dark-mode unchanged detector (`--strict-dark`), gradient-aware alpha-composited WCAG AA contrast + real UA `Canvas` probing + optional `--states` hover/focus pass, W3C DTCG v2025.10 (object/alias/`oklch`) & CSS `--tokens` linter, optional `--webkit`, `--rtl`, `--wait-for`, `--settle`, `--scroll-warm`, `--steps` replay, and SIMD `odiff-bin` `--diff` / `--update-baseline`. Default `--failures-only` returns `<1 KB` on pass.
+- **Progressive inspection & zero-server offline review (`adw inspect`, `src/v1/pack.mjs`):** Paper-style `summary | tree | node | styles` ladder, plus self-contained offline `pack/<stamp>/index.html` built strictly via DOM `textContent`/`setAttribute` (zero XSS) with rendered PNG Light/Dark & Desktop/Phone switches, lightbox zoom, and 1-click **"Copy picks for chat"**.
+- **Thin 7-tool stdio MCP (`src/v1/mcp.mjs`):** `adw_ls`, `adw_new`, `adw_check`, `adw_diff`, `adw_tokens`, `adw_pack`, `adw_inspect` (~4 KB schema vs 23.6 KB / 39 tools in v0.3).
+- **Cross-harness skill unification:** Single canonical `~/.claude/skills/design-workbench/SKILL.md` synced to `~/.agents/skills/design-workbench` (0 lint issues), with `ui-ux-polish` and `visual-qa-loop` routing routine checks to `adw`.
+
+**Verification (9 Dec 2026):**
+- Independent hostile line-by-line code review by **Claude Opus 5.5** (15 P1s + all P2s fixed and covered by regression tests).
+- **`npm test`: 60/60 passing** (`49` legacy + `11` v1.0/hostile/concurrency tests in 19.6s).
+- **Live real-world OrigamiTools benchmark (on `/tmp` copy):** 10/10 legacy frames migrated cleanly (recovering missing `v2-06-workflows/r2/meta.json`); all 10 frames × 4 checks (40 browser checks) in `1.38s` (`117 B` pass output); warm single-frame 4-check pass in **`168–173 ms`**; 8 WebKit checks in **`754 ms`**; 4-option offline `adw pack` (`16` PNGs) verified live in Microsoft Edge over `file://`.
+
 ## Activity label guidance
 
 The Workbench skill, CLI help, and MCP tool schema now show how to describe the current task, renew its activity, update the label at a milestone, and finish. Calls that omit a label use the existing fallback or retain the active label during renewal.

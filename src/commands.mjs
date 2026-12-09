@@ -590,7 +590,12 @@ export function workspace(root, { agent = process.env.WORKBENCH_AGENT } = {}) {
     if (name === 'list') return documentView(root);
     if (Object.hasOwn(boardEntries, name)) return boardOp(root, name, a);
     if (name === 'guide') {
-      const skill = await readFile(new URL('../SKILL.md', import.meta.url), 'utf8');
+      let skill;
+      try {
+        skill = await readFile(new URL('../SKILL.md', import.meta.url), 'utf8');
+      } catch {
+        skill = await readFile(new URL('../.agents/skills/design-workbench/SKILL.md', import.meta.url), 'utf8');
+      }
       let project = null;
       try {
         project = await readFile(path.join(root, 'DESIGN.md'), 'utf8');
