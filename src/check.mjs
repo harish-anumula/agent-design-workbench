@@ -1,5 +1,5 @@
 // Unified parallel visual check, contact-sheet stitcher, and progressive inspect engine for adw v1.1.
-// Hardened per Opus 5.5 review:
+// Design & security guarantees:
 //  - Playwright native context.clock.install({ time }) + timezoneId:'UTC' + locale:'en-US' + Mulberry32 PRNG
 //  - CSP-safe transition killer via document.adoptedStyleSheets (zero inline <style> CSP console errors)
 //  - CSP-safe axe-core without bypassCSP (consistent light/dark CSP parity!)
@@ -23,9 +23,35 @@ import { DEFAULT_VIEWPORTS } from './store.mjs';
 const HMR_WS_RE = /\/(?:@vite|vite|__vite_hmr|_astro|webpack-hmr|_next\/webpack-hmr|sockjs-node|hmr)\b/i;
 const LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '::1', '[::1]']);
 
+function safeViewportName(name, fallback) {
+  const clean = String(name || '')
+    .trim()
+    .replace(/[^A-Za-z0-9._-]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  return clean && clean !== '.' && clean !== '..' ? clean.slice(0, 48) : fallback;
+}
+
+function assertAllowedUrl(rawUrl, allowExternal) {
+  if (allowExternal) return;
+  let u;
+  try {
+    u = new URL(rawUrl);
+  } catch {
+    throw Object.assign(new Error(`Invalid URL target: ${rawUrl}`), { code: 'INVALID' });
+  }
+  if (!LOOPBACK_HOSTS.has(u.hostname.toLowerCase())) {
+    throw Object.assign(
+      new Error(`Refusing non-loopback URL target "${rawUrl}" without --allow-external.`),
+      { code: 'EXTERNAL_URL_BLOCKED' }
+    );
+  }
+}
+
 function parseViewportSpec(v) {
   if (typeof v === 'object' && v.width && v.height) {
-    return { name: v.name || `${v.width}x${v.height}`, width: Number(v.width), height: Number(v.height) };
+    const w = Number(v.width);
+    const h = Number(v.height);
+    return { name: safeViewportName(v.name, `${w}x${h}`), width: w, height: h };
   }
   const s = String(v).trim().toLowerCase();
   if (s === 'desktop') return { name: 'desktop', width: 1440, height: 900 };
@@ -34,7 +60,7 @@ function parseViewportSpec(v) {
   if (s === 'phone' || s === 'mobile') return { name: 'phone', width: 390, height: 844 };
   if (s === 'compact') return { name: 'compact', width: 320, height: 700 };
   const m = s.match(/^(?:([a-z0-9_-]+)=)?(\d+)x(\d+)$/);
-  if (m) return { name: m[1] || `${m[2]}x${m[3]}`, width: Number(m[2]), height: Number(m[3]) };
+  if (m) return { name: safeViewportName(m[1], `${m[2]}x${m[3]}`), width: Number(m[2]), height: Number(m[3]) };
   throw Object.assign(new Error(`Invalid viewport "${v}". Use desktop, phone, tablet, compact, or WxH.`), {
     code: 'INVALID',
   });
@@ -417,6 +443,10 @@ export async function runCheck(targets, options = {}) {
         signal?.addEventListener('abort', onAbort, { once: true });
 
         try {
+          if (isLiveUrl) {
+            assertAllowedUrl(url, allowExternal);
+          }
+
           if (signal?.aborted) throw new Error('Check aborted');
           const browser = browserMap.get(engine);
           context = await browser.newContext({
@@ -537,11 +567,22 @@ export async function runCheck(targets, options = {}) {
             failedStep = stepRes.failedStep;
           }
 
-          // 1. Static DOM checks
+          // 1. Static DOM checks (fail loudly if an explicit --selector matches 0 elements)
+          let selectorMissingIssue = null;
+          if (selector) {
+            const matchCount = await page.locator(selector).count().catch(() => 0);
+            if (matchCount === 0) {
+              selectorMissingIssue = {
+                type: 'selector-not-found',
+                selector,
+                hint: `Selector "${selector}" matched 0 elements on the page.`,
+              };
+            }
+          }
           const dom = await page.evaluate(evaluateDomChecks, { selector, maxHeaderHeight });
 
           // 2. Capture screenshot & run odiff BEFORE a11y/states so hover menus or axe scroll never taint shots!
-          if (outDir) {
+          if (outDir && !selectorMissingIssue) {
             screenshotPath = path.join(outDir, `${key}.png`);
             const shotOpts = {
               path: screenshotPath,
@@ -611,6 +652,7 @@ export async function runCheck(targets, options = {}) {
           for (const m of badResponses) issues.push({ type: 'http-error', message: m });
           for (const m of failedRequests) issues.push({ type: 'request-failed', message: m });
           for (const m of maskIssues) issues.push(m);
+          if (selectorMissingIssue) issues.push(selectorMissingIssue);
           if (failedStep) issues.push({ type: 'step-failed', ...failedStep });
           for (const f of dom.findings) issues.push(f);
           for (const f of a11yFindings) issues.push(f);
@@ -766,6 +808,11 @@ export async function runInspect(target, options = {}) {
   const theme = options.theme || 'light';
   const darkMode = options.darkMode || 'auto';
   const engine = options.webkit ? 'webkit' : 'chromium';
+  const allowExternal = Boolean(options.allowExternal);
+
+  if (target.kind === 'url') {
+    assertAllowedUrl(target.url, allowExternal);
+  }
 
   const staticSrv =
     target.kind !== 'url'
@@ -785,8 +832,23 @@ export async function runInspect(target, options = {}) {
       viewport: { width: vp.width, height: vp.height },
       colorScheme: theme === 'dark' ? 'dark' : 'light',
       reducedMotion: 'reduce',
+      serviceWorkers: 'block',
     });
     await context.addInitScript(installCspSafeTransitionFreeze);
+    if (!allowExternal) {
+      const targetOrigin = new URL(url).origin;
+      await context.routeWebSocket(/.*/, (ws) => ws.close({ code: 1008, reason: 'External WebSockets blocked' }));
+      await context.route('**/*', (route) => {
+        const reqUrl = route.request().url();
+        if (reqUrl.startsWith('data:') || reqUrl.startsWith('blob:')) return route.continue();
+        try {
+          const p = new URL(reqUrl);
+          if (p.origin === targetOrigin) return route.continue();
+          if (target.kind === 'url' && LOOPBACK_HOSTS.has(p.hostname.toLowerCase())) return route.continue();
+        } catch { /* fall through */ }
+        return route.abort('blockedbyclient');
+      });
+    }
     try {
       const page = await context.newPage();
       await page.goto(url, { waitUntil: 'load', timeout: 20_000 });

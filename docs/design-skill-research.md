@@ -16,6 +16,6 @@ The Workbench skill combines design framing, browser verification and revision r
 | [Interface Design](https://github.com/dammyjay93/interface-design/tree/2f9be3206855bcb2d1d0af262c8bae25cba6658d/.claude/skills/interface-design) | Keep durable design decisions in a per-project source so agents preserve conventions across revisions. |
 | [Frontend UI Engineering](https://github.com/addyosmani/agent-skills/tree/57d90c8b288b6d87787e6451f24af6e095ef4488/skills/frontend-ui-engineering) | Connect responsive, accessibility and UI state decisions to the project's own verification tools. |
 
-Neon supplied a separate read-only critique. Its strongest additions were stress data fixtures, reviewing neighboring consumers after a token change, and pairing settled multi-viewport screenshots with a keyboard check. The review checklist captures those ideas.
+An independent read-only model critique added three useful checks: stress data fixtures, reviewing neighboring consumers after a token change, and pairing settled multi-viewport screenshots with a keyboard check. The review checklist captures those ideas.
 
 The useful common pattern is to name a user action and its observable result. In a Workbench review that might be opening a phone-width comparison, identifying the changed control, leaving feedback, and returning to the same canvas selection. A separate capture of the error path makes navigation and focus regressions reproducible. A visual judgement and a passed geometry check still represent different kinds of evidence.

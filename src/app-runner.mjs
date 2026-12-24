@@ -219,6 +219,11 @@ export async function prepareAppTarget(docInfo, options = {}) {
   }
   const routes = rawRoutes.map((r) => (r.startsWith('/') ? r : '/' + r));
   const readyPath = typeof appCfg.readyPath === 'string' && appCfg.readyPath ? appCfg.readyPath : routes[0] || '/';
+  if (!readyPath.startsWith('/') || readyPath.startsWith('//') || readyPath.includes('@')) {
+    throw Object.assign(new Error(`Invalid app.readyPath "${readyPath}": must be a relative path starting with a single "/".`), {
+      code: 'INVALID',
+    });
+  }
   const readyTimeoutMs = Number(appCfg.readyTimeoutMs) || 30_000;
   const reuse = Boolean(options.reuse) || !appCfg.start;
   const outDir = path.join(docRoot, '.adw-out');

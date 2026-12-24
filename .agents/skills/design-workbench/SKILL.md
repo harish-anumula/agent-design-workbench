@@ -46,8 +46,7 @@ adw daemon [status|start|stop]        # Manage warm background browser daemon (a
 2. **Dark mode works automatically:** `adw check` defaults to `--dark-mode auto`, applying `prefers-color-scheme: dark` plus `[data-theme="dark"]` and/or `.dark` whenever referenced in CSS/DOM (use `--strict-dark` to fail if dark colors match light).
 3. **Act on `source` & `hint` directly:** Failures include unambiguous `file:line` (`frames/<id>/index.html:<line>`) and a 1-line fix `hint` — fix directly without an extra `inspect` round trip.
 4. **Live app setup in `adw.json`:** Add `"app": { "start": "npm run dev -- --port {port}", "url": "http://127.0.0.1:{port}", "routes": ["/", "/pricing"], "mask": ["[data-adw-mask]"] }` so `adw check app` / `adw shot app` runs isolated on a free port with zero worktree collisions.
-5. **Human taste gate (<5% human time):** When presenting options to Harish, run `adw pack` and share the `file://.../pack/<stamp>/index.html` link — zero server required, instant Light/Dark (`d`) & Desktop/Phone (`m`) flips, and 1-click **"Copy picks for chat"**.
-6. **Skill routing (avoid duplicate scripts):**
-   - Use **`adw`** for all contact sheets, multi-viewport, light/dark, WebKit, `--a11y`, contrast, token, `--diff`, live-app, and offline gallery QA.
-   - Use **`ui-ux-polish`** for design principles, cold-start user journeys, and critique rubrics (prefer `gpt-6.2-sol` for blind taste ranking, penalizing busy chrome).
-   - Use **`visual-qa-loop`** only for stitched `ffmpeg` WebGL/lazy full-page captures, blind dual-judge `/10` scoring loops, and git originality audits.
+5. **Human taste gate (<5% human time):** When presenting options for human review, run `adw pack` and share the `file://.../pack/<stamp>/index.html` link — zero server required, instant Light/Dark (`d`) & Desktop/Phone (`m`) flips, and 1-click **"Copy picks for chat"**.
+6. **Workflow tips:**
+   - Use **`adw`** for contact sheets, multi-viewport, light/dark, WebKit, `--a11y`, contrast, token, `--diff`, live-app, and offline gallery QA.
+   - Keep design principles and critique rubrics separate from automated geometry/contrast passes; always inspect at least one rendered contact sheet visually after layout edits.

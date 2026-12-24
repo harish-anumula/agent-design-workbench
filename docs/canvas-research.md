@@ -11,7 +11,7 @@ December 4, 2026. The product assumption for late 2027 is that people delegate m
 
 ## What we learned by using it
 
-Neon reviewed platform guidance and proposed three hypothetical users. We exercised related tasks in Chromium. These are simulated persona checks.
+An independent model reviewer examined platform guidance and proposed three hypothetical users. We exercised related tasks in Chromium. These are simulated persona checks.
 
 - **Occasional reviewer.** Start a comment, let another writer publish, finish commenting. An early version switched to the new head and hid the comment. The viewer now keeps the commented revision in view.
 - **Keyboard and trackpad reviewer.** Pan away, recover a screen, copy it onto a second page, and inspect a component. The board has Fit and Locate, keyboard placement, and an explicit screen selection. The component picker can copy a reference into chat.

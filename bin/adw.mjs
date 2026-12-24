@@ -413,6 +413,7 @@ async function main() {
         darkMode: flags.darkMode || doc?.config?.darkMode || 'auto',
         fullPage: flags.fullPage,
         open: flags.open,
+        allowExternal: flags.allowExternal,
         noDaemon: flags.noDaemon,
       });
       if (warnings.length) res.warnings = warnings;
@@ -433,6 +434,7 @@ async function main() {
       darkMode: { type: 'string' },
       depth: { type: 'number', default: 3 },
       webkit: { type: 'boolean', default: false },
+      allowExternal: { type: 'boolean', default: false },
       noDaemon: { type: 'boolean', default: false },
       pretty: { type: 'boolean', default: false },
     });
@@ -484,8 +486,11 @@ async function main() {
   }
 
   if (cmd === 'mcp') {
-    const { flags } = parseArgs(rest, { doc: { type: 'string' } });
-    await startMcpServer({ defaultDoc: flags.doc || null });
+    const { flags } = parseArgs(rest, {
+      doc: { type: 'string' },
+      allowAppStart: { type: 'boolean', default: false },
+    });
+    await startMcpServer({ defaultDoc: flags.doc || null, allowAppStart: flags.allowAppStart });
     return;
   }
 }

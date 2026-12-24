@@ -123,8 +123,17 @@ export async function initWorkspace(dir, options = {}) {
     );
   }
   const gitignorePath = path.join(root, '.gitignore');
+  const requiredIgnores = ['.adw-out/', 'pack/'];
   if (!(await statSafe(gitignorePath))) {
-    await writeFile(gitignorePath, `.adw-out/\n`, 'utf8');
+    await writeFile(gitignorePath, `${requiredIgnores.join('\n')}\n`, 'utf8');
+  } else {
+    const existingGi = await readFile(gitignorePath, 'utf8');
+    const lines = new Set(existingGi.split(/\r?\n/).map((l) => l.trim()));
+    const missing = requiredIgnores.filter((entry) => !lines.has(entry));
+    if (missing.length) {
+      const prefix = existingGi.length && !existingGi.endsWith('\n') ? '\n' : '';
+      await writeFile(gitignorePath, `${existingGi}${prefix}${missing.join('\n')}\n`, 'utf8');
+    }
   }
   return { root, created: !exists, config };
 }

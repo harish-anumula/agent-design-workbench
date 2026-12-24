@@ -1,5 +1,12 @@
 node_modules/
 .DS_Store
+.adw-out/
+pack/
 artifacts/
-.stage-*
-.adw-stage-*
+.env
+.env*
+*.log
+*.pid
+*.sock
+test-results/
+playwright-report/

@@ -33,7 +33,7 @@ function err(e) {
   };
 }
 
-export async function startMcpServer({ defaultDoc = null } = {}) {
+export async function startMcpServer({ defaultDoc = null, allowAppStart = false } = {}) {
   const server = new McpServer(
     { name: 'adw', version: pkg.version },
     {
@@ -51,6 +51,14 @@ export async function startMcpServer({ defaultDoc = null } = {}) {
     if (raw.length === 1 && raw[0] === 'app') {
       const root = await docRootFor(docArg);
       const doc = await listWorkspace(root);
+      if (doc?.config?.app?.start && !input.reuse && !allowAppStart) {
+        throw Object.assign(
+          new Error(
+            'Refusing to execute adw.json app.start shell command from MCP without --allow-app-start. Start "adw mcp --allow-app-start" for trusted repos, or pass reuse:true against an already-running local server.'
+          ),
+          { code: 'APP_START_DISABLED' }
+        );
+      }
       if (input.changed) {
         const ch = await resolveChangedTargets(doc, { base: input.base, isApp: true });
         if (ch.warning) warnings.push({ type: 'git-changed', message: ch.warning });
@@ -134,7 +142,7 @@ export async function startMcpServer({ defaultDoc = null } = {}) {
     'adw_check',
     {
       description:
-        'Run parallel browser QA on frames, local HTML files, live URLs, or "app" (desktop+phone, light+dark, overflow, contrast, optional changed/webkit/states/a11y/tokens/mask/steps/odiff).',
+        'Run parallel browser QA on frames, local HTML files, loopback URLs (non-loopback needs allowExternal:true), or "app" (note: running app.start from adw.json requires starting the MCP server with --allow-app-start unless reuse:true).',
       inputSchema: z.object({
         targets: z.array(z.string()).optional(),
         doc: z.string().optional(),

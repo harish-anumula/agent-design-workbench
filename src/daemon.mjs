@@ -256,7 +256,7 @@ function normalizeClientOptions(options = {}) {
 }
 
 function isConnectError(err) {
-  return Boolean(err && CONNECT_ERR_CODES.has(err.code));
+  return Boolean(err && !err.statusCode && CONNECT_ERR_CODES.has(err.code));
 }
 
 export async function executeCheck(targets, options = {}) {
@@ -267,12 +267,13 @@ export async function executeCheck(targets, options = {}) {
     return { ...res, daemon: false };
   }
   try {
+    const { dir, socket } = daemonPaths();
+    await ensureDaemonDir(dir);
     const expectedVersion = await computeCodeHash();
     const st = await daemonStatus();
     if (!st.running || st.version !== expectedVersion) {
       await daemonStart({ waitMs: 5000 });
     }
-    const { socket } = daemonPaths();
     // Scale timeout cleanly with estimated jobs × (a11y adds ~0.8s/page)
     const nTargets = Math.max(1, targets?.length || 1);
     const nVps = Math.max(1, normOpts.viewports?.length || 2);
@@ -298,12 +299,13 @@ export async function executeInspect(target, options = {}) {
     return runInspect(target, normOpts);
   }
   try {
+    const { dir, socket } = daemonPaths();
+    await ensureDaemonDir(dir);
     const expectedVersion = await computeCodeHash();
     const st = await daemonStatus();
     if (!st.running || st.version !== expectedVersion) {
       await daemonStart({ waitMs: 5000 });
     }
-    const { socket } = daemonPaths();
     return await unixRequest(socket, 'POST', '/inspect', { target, options: normOpts }, 45_000);
   } catch (err) {
     if (!isConnectError(err)) throw err;

@@ -2,7 +2,7 @@
 
 ## December 9, 2026 · v1.1.0 Agent Power Upgrades (Contact Sheets, Live Apps, `--changed`, `--mask`/`--freeze`, `file:line`, `--a11y`)
 
-Shipped all 6 high-leverage agent upgrades on top of pure `adw` v1.0.0, plan-critiqued AND implementation-reviewed by **Claude Opus 5.5** (all 16 P0/P1/P2 findings fixed):
+Shipped all 6 high-leverage agent upgrades on top of pure `adw` v1.0.0 after independent plan and implementation reviews:
 
 1. **`adw shot` (`src/sheet.mjs`, wired inside `src/check.mjs` + `adw_shot` MCP):** Renders one proportional labelled contact-sheet PNG/JPEG per `(target, engine)` inside the already-warm daemon browser (Desktop+Phone side-by-side, Light/Dark rows, PASS/FAIL pills, error footer, row-height budgeting + truncation flag, auto-cleans raw shots on pass, `.jpg` auto-format inference).
 2. **Managed live-app runner (`src/app-runner.mjs`, `adw check/shot/pack app`):** Allocates a free loopback `{port}`, warms routes sequentially, kills the detached process group cleanly on exit/SIGINT/SIGTERM/SIGHUP, uses per-run pidfiles (`app-<ownerPid>.pid`) with `ownerPid` + `lstart` verification (zero unrelated-PID kill risk), throws `PORT_BUSY` on occupied fixed ports unless `--reuse`, and deduplicates route IDs cleanly.
@@ -13,23 +13,23 @@ Shipped all 6 high-leverage agent upgrades on top of pure `adw` v1.0.0, plan-cri
 
 **Verification (9 Dec 2026):**
 - **`npm test`: 16/16 passing in 7.16s** (`test/adw.test.mjs`, covering all 6 new features + strict-CSP `script-src 'none'; style-src 'self'`, hostile `--base --output=...`, pidfile/PORT_BUSY/`--reuse`/missing cwd, masked live diffs, leaf source-mapping, contact sheets, and MCP 8-tool parity).
-- **Live manual & visual pixel verification on migrated OrigamiTools:** Ran `adw shot v2-01-home` (`1.31s`, 4/4 PASS) and `adw shot v2-03-pdf-studio --a11y` (`1.24s`, caught real `label-content-name-mismatch`, `nested-interactive`, and contrast bugs with exact `index.html:45/81/88/128/170/192` lines + hints), visually inspected BOTH rendered 1680px contact-sheet PNGs via `read_file`, and confirmed `adw check --changed` returns `skipped: "no-changes"` on a clean git tree.
+- **Live manual & visual pixel verification:** Ran `adw shot` and `adw shot --a11y` on real multi-screen HTML workspaces (catching real contrast and `axe-core` accessibility bugs with exact `file:line` hints), visually inspected rendered 1680px contact-sheet PNGs, and confirmed `adw check --changed` returns `skipped: "no-changes"` on a clean git tree.
 
 ## December 9, 2026 · v1.0.0 Pure `adw` Agent-First Visual Engine
 
-Shipped pure **`adw` v1.0.0** (`bin/adw.mjs`, globally installed at `~/.local/bin/adw`) and stripped all legacy v0.3 `workbench` canvas/revision/migration code after migrating all local workspaces (`origamitools/design-workbench`: 10/10 frames, `learning-html/design`: 6/6 frames + shared `s3`):
+Shipped pure **`adw` v1.0.0** (`bin/adw.mjs`) and stripped legacy v0.3 canvas/revision/migration code:
 
 - **Working-tree storage (`src/store.mjs`):** Plain `frames/<id>/` + `shared/` + `baselines/` + `adw.json` (git holds history, agents edit files directly). Upward `adw.json` discovery (including path targets), tolerant per-frame reads (`errors[]`), unique target IDs (relative paths + query-string URLs), `adw new` (never wipes `index.html` on `--force`), and `adw rm <id>` (cleans frame dir + matching `baselines/<id>--*.png`).
 - **Warm persistent browser daemon (`src/daemon.mjs`):** Per-user `0700` Unix socket isolated per checkout, `O_EXCL` spawn lockfile, cached launch Promises, code-hash auto-restart on `src/*.mjs` edits, graceful in-flight drain, and automatic in-process fallback only on socket connection errors.
 - **Unified parallel `adw check` (`src/check.mjs`, `dom-checks.mjs`, `contrast.mjs`, `tokens.mjs`, `diff.mjs`):** Accepts working-tree frames, local HTML files, or live localhost URLs (HMR WebSockets auto-ignored). Runs 1 hardened static server per local target (`src/static-server.mjs`), 4× parallel contexts, CSS transition freeze before theme switch, auto dark-mode switching (`data-theme="dark"`, `.dark`, `prefers-color-scheme`) + silent dark-mode unchanged detector (`--strict-dark`), gradient-aware alpha-composited WCAG AA contrast + real UA `Canvas` probing + optional `--states` hover/focus pass, W3C DTCG v2025.10 (object/alias/`oklch`) & CSS `--tokens` linter, optional `--webkit`, `--rtl`, `--wait-for`, `--settle`, `--scroll-warm`, `--steps` replay, and SIMD `odiff-bin` `--diff` / `--update-baseline`. Default `--failures-only` returns `<1 KB` on pass.
 - **Progressive inspection & zero-server offline review (`adw inspect`, `src/pack.mjs`):** Paper-style `summary | tree | node | styles` ladder, plus self-contained offline `pack/<stamp>/index.html` built strictly via DOM `textContent`/`setAttribute` (zero XSS) with eager local PNG Light/Dark & Desktop/Phone switches, lightbox zoom, `--open`, and 1-click **"Copy picks for chat"**.
-- **Thin 7-tool stdio MCP (`src/mcp.mjs`):** `adw_ls`, `adw_new`, `adw_check`, `adw_diff`, `adw_tokens`, `adw_pack`, `adw_inspect` (~4 KB schema).
-- **Cross-harness skill unification:** Single canonical `~/.claude/skills/design-workbench/SKILL.md` synced to `~/.agents/skills/design-workbench` (`sync_skills.py`: 0 problems), with `ui-ux-polish` and `visual-qa-loop` routing routine checks to `adw`.
+- **Thin 8-tool stdio MCP (`src/mcp.mjs`):** `adw_ls`, `adw_new`, `adw_check`, `adw_shot`, `adw_diff`, `adw_tokens`, `adw_pack`, `adw_inspect` (~5 KB schema).
+- **Agent skill packaging:** Canonical `SKILL.md` and `.agents/skills/design-workbench/SKILL.md`.
 
 **Verification (9 Dec 2026):**
-- Independent hostile line-by-line code review by **Claude Opus 5.5** (15 P1s + all P2s fixed and covered by regression tests).
-- **`npm test`: 11/11 passing in 5.5s** (`test/adw.test.mjs`: CLI, store, `deleteFrame`, auto `data-theme`, contrast + `--states`, tokens DTCG 2025.10, `odiff` diff + layout-diff, live URL + WebKit, warm daemon concurrency, hostile static-server & pack XSS, 7-tool stdio MCP).
-- **Live real-world verification:** Migrated OrigamiTools (10/10 frames, 40/40 checks in `1.74s`, warm 1-frame 4-check pass in `168–173 ms`), migrated `learning-html/design` (6/6 frames + shared `s3`, 24/24 checks in `1.14s`), ran full create → edit → `check --engines chromium,webkit --states --strict-dark --steps` (`834ms`) → `--update-baseline` (`353ms`) → `--diff` (`365ms`) → `inspect` → `pack` (`398ms`) → `rm` cycle inside OrigamiTools, and verified offline `adw pack` live in Microsoft Edge over `file://`.
+- Independent line-by-line security and correctness code review (all P1/P2 findings fixed and covered by regression tests).
+- **`npm test`: 11/11 passing in 5.5s** (`test/adw.test.mjs`: CLI, store, `deleteFrame`, auto `data-theme`, contrast + `--states`, tokens DTCG 2025.10, `odiff` diff + layout-diff, live URL + WebKit, warm daemon concurrency, hostile static-server & pack XSS, stdio MCP).
+- **Live real-world verification:** Verified on multi-frame production HTML design workspaces (40/40 checks in `1.74s`, warm 1-frame 4-check pass in `168–173 ms`), full create → edit → `check --engines chromium,webkit --states --strict-dark --steps` → `--update-baseline` → `--diff` → `inspect` → `pack` → `rm` cycle, and offline `adw pack` in a desktop browser over `file://`.
 
 ## Activity label guidance
 

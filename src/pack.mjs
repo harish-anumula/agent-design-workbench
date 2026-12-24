@@ -174,19 +174,22 @@ function render() {
     const foot = el('div', 'card-foot');
     const pickBtn = el('button', 'btn pick' + (st.status === 'pick' ? ' on' : ''), 'Pick');
     pickBtn.onclick = () => {
-      state[item.id] = { ...st, status: st.status === 'pick' ? '' : 'pick' };
+      const cur = state[item.id] || { status: '', note: '' };
+      state[item.id] = { ...cur, status: cur.status === 'pick' ? '' : 'pick' };
       render();
     };
     const rejBtn = el('button', 'btn rej' + (st.status === 'reject' ? ' on' : ''), 'Reject');
     rejBtn.onclick = () => {
-      state[item.id] = { ...st, status: st.status === 'reject' ? '' : 'reject' };
+      const cur = state[item.id] || { status: '', note: '' };
+      state[item.id] = { ...cur, status: cur.status === 'reject' ? '' : 'reject' };
       render();
     };
     const noteInput = el('input', 'note');
     noteInput.setAttribute('placeholder', 'Quick note...');
     noteInput.value = st.note || '';
     noteInput.oninput = (e) => {
-      state[item.id] = { ...st, note: e.target.value };
+      const cur = state[item.id] || { status: '', note: '' };
+      state[item.id] = { ...cur, note: e.target.value };
       updateSummary();
     };
     foot.append(pickBtn, rejBtn, noteInput);
